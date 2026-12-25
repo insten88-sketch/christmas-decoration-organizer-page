@@ -132,3 +132,35 @@ create policy "hjemmets bilder: legge til" on storage.objects for insert to auth
   with check (bucket_id = 'bilder' and public.er_medlem(((storage.foldername(name))[1])::uuid));
 create policy "hjemmets bilder: slette" on storage.objects for delete to authenticated
   using (bucket_id = 'bilder' and public.er_medlem(((storage.foldername(name))[1])::uuid));
+
+-- ---- Kappleik (fase 5): aktivitetslogg og oppsett per hjem ----
+-- Hver registrerte handling i et hjem: pakket ned, pakket opp, scannet, lagt til
+create table public.aktivitet (
+  id bigint generated always as identity primary key,
+  hjem_id uuid not null references public.hjem (id) on delete cascade,
+  user_id uuid references auth.users (id) on delete set null,
+  slag text not null check (slag in ('ned','opp','scan','lagt')),
+  tid timestamptz not null default now()
+);
+create index aktivitet_hjem_tid on public.aktivitet (hjem_id, tid);
+alter table public.aktivitet enable row level security;
+revoke all on public.aktivitet from anon, authenticated;
+grant select, insert on public.aktivitet to authenticated;
+create policy "hjemmets aktivitet: se" on public.aktivitet for select to authenticated using (public.er_medlem(hjem_id));
+create policy "egen aktivitet: logg" on public.aktivitet for insert to authenticated
+  with check (public.er_medlem(hjem_id) and user_id = (select auth.uid()));
+
+-- Familiens kappleik: premie, hvilke utfordringer som teller, og perioden
+create table public.kappleik (
+  hjem_id uuid primary key references public.hjem (id) on delete cascade,
+  premie text check (char_length(premie) <= 200),
+  utfordringer text[] not null default array['ned','opp','scan'],
+  fra date,
+  til date,
+  endret timestamptz not null default now()
+);
+alter table public.kappleik enable row level security;
+revoke all on public.kappleik from anon, authenticated;
+grant select, insert, update on public.kappleik to authenticated;
+create policy "hjemmets kappleik" on public.kappleik for all to authenticated
+  using (public.er_medlem(hjem_id)) with check (public.er_medlem(hjem_id));

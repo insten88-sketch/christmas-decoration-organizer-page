@@ -37,16 +37,21 @@ select bli_med(:'k1') as hb \gset
 select 'B ser As pynt etter å ha blitt med: '||count(*)||', bilder: '||(select count(*) from storage.objects) from pynt;
 insert into pynt(hjem_id,samling,id,data) values(:'h1','boxes','b','{"n":1}');
 select 'delt: begge ser begge rader: '||count(*) from pynt;
+insert into aktivitet(hjem_id,user_id,slag) values(:'h1',:B,'ned'),(:'h1',:B,'scan');
+insert into kappleik(hjem_id,premie,utfordringer) values(:'h1','Kakao og film','{ned,opp}') on conflict(hjem_id) do update set premie=excluded.premie;
+select 'B logget aktivitet: '||count(*) from aktivitet;
 \echo '-- skal feile: ugyldig samling og for stor data'
 insert into pynt(hjem_id,samling,id,data) values(:'h1','annet','z','{}');
 insert into pynt(hjem_id,samling,id,data) values(:'h1','items','z',to_jsonb(repeat('a',9000)));
 select forlat(:'h1') \g /dev/null
-select 'B ser As pynt etter forlat: '||count(*) from pynt;
-\echo '-- skal feile: ukjent kode'
+select 'B ser As pynt etter forlat: '||count(*)||', aktivitet: '||(select count(*) from aktivitet) from pynt;
+\echo '-- skal feile: ukjent kode, og logging uten medlemskap'
 select bli_med('ZZZZZZ');
+insert into aktivitet(hjem_id,user_id,slag) values(:'h1',:B,'ned');
 select set_config('request.jwt.claim.sub',:A,false) \g /dev/null
+select 'A ser aktivitet: '||count(*)||', premie: '||(select premie from kappleik) from aktivitet;
 select slett_meg() \g /dev/null
-reset role; select 'etter sletting av A: brukere '||(select count(*) from auth.users)||', hjem '||(select count(*) from hjem)||', pynt '||(select count(*) from pynt);
+reset role; select 'etter sletting av A: brukere '||(select count(*) from auth.users)||', hjem '||(select count(*) from hjem)||', pynt '||(select count(*) from pynt)||', aktivitet '||(select count(*) from aktivitet);
 \echo '-- skal feile: ikke innlogget'
 set role anon; select count(*) from pynt; select slett_meg();
 S

@@ -31,3 +31,17 @@
 .hj-akt{display:flex;flex-direction:column;gap:5px;align-items:flex-end;flex:none}.hj-akt button{padding:5px 10px;font-size:14px}
 .namerke{font-size:13px;font-weight:700;color:#1f7a4d}[data-t=natt] .namerke{color:#8ccfb0}
 #ko-legg{margin:12px 0 4px}#ko-ny{margin:4px 0 8px;padding:12px;border:1px dashed #d98a3d66;border-radius:14px}#ko-ny .go,#ko-ny button{margin-top:10px;width:100%;min-height:46px}
+
+/* Kappleiken (fase 5) */
+#kapp{max-width:min(460px,92vw)}#kapp h2{font-family:'Luckiest Guy',cursive;color:#a9621f;margin:0 0 6px}[data-t=natt] #kapp h2{color:#e9a24e}
+#kp-premie-vis{font-size:16px;margin:4px 0}#kp-per{margin:0 0 10px;font-size:13px}
+#kp-stilling{display:grid;gap:6px;margin-bottom:12px}
+.kp-rad{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:8px 12px}
+.kp-rad.leder{border:2px solid #e7b53c;background:#fff6ec}[data-t=natt] .kp-rad.leder{background:#2a2114}
+.kp-nr{width:26px;text-align:center;font-weight:700;font-size:18px;flex:none}
+.kp-fig{flex:none;line-height:0}.kp-navn{flex:1;min-width:0}.kp-navn b{display:block}.kp-navn small{color:var(--mut);font-size:12px}
+.kp-sum{font-family:'Luckiest Guy',cursive;font-size:22px;color:#a9621f;flex:none}[data-t=natt] .kp-sum{color:#e9a24e}
+#kp-endre{margin-bottom:8px}
+#kp-opp{padding:12px;border:1px dashed #d98a3d66;border-radius:14px;margin-bottom:10px}#kp-opp .f{display:block;margin:8px 0}#kp-opp input[type=text],#kp-opp input:not([type]),#kp-premie{width:100%}
+.kp-hake{display:grid;grid-template-columns:1fr 1fr;gap:6px}.kp-hake label{display:flex;gap:6px;align-items:center;font-size:14px}
+.kp-dato{display:flex;gap:10px}.kp-dato .f{flex:1}#kp-lagre{width:100%;min-height:46px;margin-top:10px}

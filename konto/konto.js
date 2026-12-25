@@ -41,13 +41,15 @@ $('kf').onsubmit=async e=>{
   vis('post',`Vi har sendt en lenke til ${email}. Trykk på den for å ${s==='ny'?'fullføre pepperkakekontoen':'logge inn'}. Lenken virker en liten stund.`);
 };
 // ---- Hjem: last profil + medlemskap, og vis oppsett hvis det trengs
-let valgtAvatar='pepper';
+let valgtAvatar='pepper',valgtNavn='';
+const SLAG={ned:['Pakket ned','📦'],opp:['Funnet fram','🎄'],scan:['Scannet','📸'],lagt:['Lagt til','✨']};
+const KLASS=(o,n)=>{if(!o)return n.photo?'scan':'lagt';if(n.photo&&n.photo!==o.photo)return'scan';if(n.out===false&&n.box&&(o.out!==false||o.box!==n.box))return'ned';if(n.out===true&&o.out!==true)return'opp';return null};
 async function lastHjem(){
   const uid=bruker.id;
   const[{data:pr},{data:ms}]=await Promise.all([
-    sb.from('profil').select('avatar,aktivt_hjem').eq('user_id',uid).maybeSingle(),
+    sb.from('profil').select('avatar,navn,aktivt_hjem').eq('user_id',uid).maybeSingle(),
     sb.from('medlem').select('rolle,hjem:hjem_id(id,navn,adresse,kode)').eq('user_id',uid)]);
-  hjem=(ms||[]).map(m=>({...m.hjem,rolle:m.rolle})).filter(h=>h.id);valgtAvatar=pr?.avatar||'pepper';
+  hjem=(ms||[]).map(m=>({...m.hjem,rolle:m.rolle})).filter(h=>h.id);valgtAvatar=pr?.avatar||'pepper';valgtNavn=pr?.navn||'';
   aktivt=hjem.find(h=>h.id===pr?.aktivt_hjem)?.id||hjem[0]?.id||null;
 }
 function visAvatarvalg(container,valgt){
@@ -55,12 +57,14 @@ function visAvatarvalg(container,valgt){
 }
 function visOppsett(){
   $('k-kort').hidden=true;$('oppsett').hidden=false;$('inn').hidden=false;document.body.classList.add('ute');
-  visAvatarvalg($('o-avatar'),valgtAvatar);
+  visAvatarvalg($('o-avatar'),valgtAvatar);$('o-kallenavn').value=valgtNavn;
   $('o-liste').innerHTML=hjem.length?`<p class="pk-tips">Du er med i ${hjem.length} av 3 hjem. Legg til ett til, eller gå videre.</p>`:'';
   $('o-feil').textContent='';$('o-fortsett').hidden=!hjem.length;$('o-navn').focus?.();
 }
 $('o-avatar')?.addEventListener('click',e=>{const k=e.target.closest('[data-av]')?.dataset.av;if(k){valgtAvatar=k;visAvatarvalg($('o-avatar'),k)}});
-async function lagreAvatar(){try{await sb.from('profil').upsert({user_id:bruker.id,avatar:valgtAvatar})}catch{}}
+$('o-kallenavn')?.addEventListener('input',e=>valgtNavn=e.target.value.trim().slice(0,40));
+$('ko-kallenavn')?.addEventListener('change',async e=>{valgtNavn=e.target.value.trim().slice(0,40);await lagreAvatar()});
+async function lagreAvatar(){try{await sb.from('profil').upsert({user_id:bruker.id,avatar:valgtAvatar,navn:valgtNavn||null})}catch{}}
 $('o-lag')?.addEventListener('click',async()=>{
   const navn=$('o-navn').value.trim();if(!navn)return void($('o-feil').textContent='Gi huset et navn.');
   $('o-lag').disabled=true;$('o-feil').textContent='';await lagreAvatar();
@@ -89,8 +93,8 @@ function sky(hjemId,uid){
     if(c==='items')await lenker(m);if(M[c]&&(vent||r!==runde))return;M[c]=m;si(c);
   }
   async function lagre(c,id,d){
-    const old=M[c].get(id);d?M[c].set(id,d):M[c].delete(id);si(c);vent++;runde++;
-    try{const{error}=d?await T().upsert({hjem_id:hjemId,samling:c,id,data:d,endret_av:uid,endret:new Date().toISOString()},{onConflict:'hjem_id,samling,id'}):await T().delete().eq('hjem_id',hjemId).eq('samling',c).eq('id',id);if(error)throw error}
+    const old=M[c].get(id),slag=d&&c==='items'?KLASS(old,d):null;d?M[c].set(id,d):M[c].delete(id);si(c);vent++;runde++;
+    try{const{error}=d?await T().upsert({hjem_id:hjemId,samling:c,id,data:d,endret_av:uid,endret:new Date().toISOString()},{onConflict:'hjem_id,samling,id'}):await T().delete().eq('hjem_id',hjemId).eq('samling',c).eq('id',id);if(error)throw error;if(slag)sb.from('aktivitet').insert({hjem_id:hjemId,user_id:uid,slag}).then(()=>{},()=>{})}
     catch(e){old?M[c].set(id,old):M[c].delete(id);si(c);throw e}finally{vent--}
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)for(const c in M)hent(c).catch(()=>{})});
@@ -113,7 +117,7 @@ function startApp(){
   const m=lagret(sessionStorage,'mål');lagret(sessionStorage,'mål',null);if(m)history.replaceState(null,'','/'+m);else if(location.search)history.replaceState(null,'','/'+location.hash);
   if(!appLastet){appLastet=true;const s=document.createElement('script');s.src='js/app.js';s.onload=()=>{document.body.classList.remove('ute');$('inn').hidden=true};s.onerror=()=>{appLastet=false;vis('start');$('k-feil').textContent='Siden lot seg ikke laste. Prøv igjen.'};document.body.append(s)}
   else{document.body.classList.remove('ute');$('inn').hidden=true}
-  $('b-konto').hidden=false;visKonto();
+  $('b-konto').hidden=false;$('b-kapp').hidden=false;visKonto();
 }
 // ---- Kontodialog: avatar, hjem, invitasjonskode, bytte/forlate, logg ut, slett
 function visKonto(){
@@ -123,7 +127,7 @@ function visKonto(){
   $('ko-hjem').innerHTML=hjem.map(h=>`<div class="hj-rad${h.id===aktivt?' na':''}"><div><b>${esc(h.navn)}</b>${h.adresse?`<small>${esc(h.adresse)}</small>`:''}<span class="kode">Kode: ${esc(h.kode)}</span></div><div class="hj-akt">${h.id===aktivt?'<span class="namerke">Aktivt</span>':`<button data-bytt="${h.id}">Bytt hit</button>`}<button class="plain" data-forlat="${h.id}">Forlat</button></div></div>`).join('')||'<p class="pk-tips">Du har ingen hjem ennå.</p>';
   $('ko-legg').hidden=hjem.length>=3;
 }
-$('b-konto').onclick=()=>{$('ko-sl').hidden=true;$('ko-ny').hidden=true;$('ko-feil').textContent='';visAvatarvalg($('ko-avatarvalg'),valgtAvatar);$('konto').showModal()};
+$('b-konto').onclick=()=>{$('ko-sl').hidden=true;$('ko-ny').hidden=true;$('ko-feil').textContent='';$('ko-kallenavn').value=valgtNavn;visAvatarvalg($('ko-avatarvalg'),valgtAvatar);$('konto').showModal()};
 $('ko-lukk').onclick=()=>$('konto').close();
 $('ko-avatarvalg').addEventListener('click',async e=>{const k=e.target.closest('[data-av]')?.dataset.av;if(!k)return;valgtAvatar=k;visAvatarvalg($('ko-avatarvalg'),k);$('ko-avatar').innerHTML=tegn(fargeAv(k),52);await lagreAvatar()});
 $('ko-hjem').addEventListener('click',async e=>{
@@ -143,6 +147,41 @@ $('ko-ja').onclick=async()=>{
       for(;;){const{data,error}=await B.list(h.id,{limit:500});if(error)throw error;if(!data.length)break;const r=await B.remove(data.map(f=>h.id+'/'+f.name));if(r.error)throw r.error;if(!r.data?.length)throw 0}}
     const{error}=await sb.rpc('slett_meg');if(error)throw error;await sb.auth.signOut({scope:'local'});location.replace('/');
   }catch{$('ko-feil').textContent='Kontoen ble ikke slettet helt. Prøv igjen.';$('ko-ja').disabled=false}
+};
+// ---- Kappleiken: stilling mellom medlemmene, og familiens oppsett (premie + utfordringer) ----
+let kl={utfordringer:['ned','opp','scan'],premie:'',fra:null,til:null};
+const innafor=t=>{const d=String(t).slice(0,10);return(!kl.fra||d>=kl.fra)&&(!kl.til||d<=kl.til)};
+const navnAv=(id,p)=>p?.navn||(id===bruker.id?(bruker.email?.split('@')[0]||'Du'):'Pepperkake');
+async function visKappleik(){
+  const H=aktivt;$('kp-feil').textContent='';$('kp-stilling').innerHTML='<p class="pk-tips">Henter stillingen …</p>';
+  let ms,akt,klr;
+  try{[{data:ms},{data:akt},{data:klr}]=await Promise.all([
+    sb.from('medlem').select('user_id').eq('hjem_id',H),
+    sb.from('aktivitet').select('user_id,slag,tid').eq('hjem_id',H),
+    sb.from('kappleik').select('premie,utfordringer,fra,til').eq('hjem_id',H).maybeSingle()])}
+  catch{$('kp-stilling').innerHTML='';$('kp-feil').textContent='Fikk ikke kontakt. Prøv igjen.';return}
+  kl=klr||{utfordringer:['ned','opp','scan'],premie:'',fra:null,til:null};
+  const ids=(ms||[]).map(m=>m.user_id);
+  const{data:prs}=await sb.from('profil').select('user_id,avatar,navn').in('user_id',ids);
+  const prof=Object.fromEntries((prs||[]).map(p=>[p.user_id,p])),utf=kl.utfordringer||[];
+  const tall={};ids.forEach(i=>tall[i]={ned:0,opp:0,scan:0,lagt:0,sum:0});
+  (akt||[]).filter(a=>innafor(a.tid)).forEach(a=>{const t=tall[a.user_id];if(!t)return;t[a.slag]=(t[a.slag]||0)+1;if(utf.includes(a.slag))t.sum++});
+  const rang=ids.map(i=>({i,p:prof[i],t:tall[i]})).sort((x,y)=>y.t.sum-x.t.sum),led=rang[0]?.t.sum||0;
+  $('kp-premie-vis').innerHTML=kl.premie?`🏆 Premie: <b>${esc(kl.premie)}</b>`:'<span class="pk-tips">Ingen premie valgt ennå – familien bestemmer!</span>';
+  $('kp-per').textContent=kl.fra||kl.til?`Teller ${kl.fra?'fra '+kl.fra:''}${kl.til?' til '+kl.til:''}`.trim():'Teller alt som er registrert';
+  $('kp-stilling').innerHTML=rang.map((r,n)=>`<div class="kp-rad${n===0&&led>0?' leder':''}"><span class="kp-nr">${n===0&&led>0?'👑':n+1}</span><span class="kp-fig">${tegn(fargeAv(r.p?.avatar),40)}</span><div class="kp-navn"><b>${esc(navnAv(r.i,r.p))}</b><small>${utf.map(k=>`${SLAG[k][1]} ${r.t[k]}`).join('   ')}</small></div><span class="kp-sum">${r.t.sum}</span></div>`).join('')||'<p class="pk-tips">Ingen medlemmer ennå.</p>';
+  $('kp-premie').value=kl.premie||'';$('kp-fra').value=kl.fra||'';$('kp-til').value=kl.til||'';
+  [...$('kp-utf').querySelectorAll('input')].forEach(c=>c.checked=utf.includes(c.value));
+}
+$('b-kapp').onclick=()=>{$('kp-opp').hidden=true;$('kapp').showModal();visKappleik()};
+$('kp-lukk').onclick=()=>$('kapp').close();
+$('kp-endre').onclick=()=>{$('kp-opp').hidden=!$('kp-opp').hidden};
+$('kp-lagre').onclick=async()=>{
+  const utfordringer=[...$('kp-utf').querySelectorAll('input:checked')].map(c=>c.value);
+  if(!utfordringer.length)return void($('kp-feil').textContent='Velg minst én utfordring.');
+  $('kp-lagre').disabled=true;$('kp-feil').textContent='';
+  const{error}=await sb.from('kappleik').upsert({hjem_id:aktivt,premie:$('kp-premie').value.trim()||null,utfordringer,fra:$('kp-fra').value||null,til:$('kp-til').value||null,endret:new Date().toISOString()});
+  $('kp-lagre').disabled=false;if(error)return void($('kp-feil').textContent=feil(error));$('kp-opp').hidden=true;visKappleik();
 };
 (async()=>{
   vis('start');if(!sb){$('k-valg').hidden=true;$('k-gjest').hidden=true;$('k-t').textContent='Innloggingen er ikke koblet til ennå.';return}

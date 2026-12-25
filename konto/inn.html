@@ -7,17 +7,27 @@
 <p class="feil" id="k-feil" role="alert"></p><div class="under"><button class="plain" id="k-bytt" hidden></button></div></div>
 
 <div class="kort" id="oppsett" hidden><h1>Pepperkakehuset ditt</h1><p>Velg en pepperkake, og lag eller bli med i et hus. Pynten deles med alle i huset.</p>
-<p class="o-merk">Din pepperkake</p><div class="av-rad" id="o-avatar"></div><p id="o-liste" class="pk-tips"></p>
+<p class="o-merk">Din pepperkake</p><div class="av-rad" id="o-avatar"></div><label class="f">Kallenavn (vises i kappleiken)<input id="o-kallenavn" maxlength="40" autocomplete="nickname" placeholder="F.eks. Mamma"></label><p id="o-liste" class="pk-tips"></p>
 <div class="o-blokk"><p class="o-merk">Lag et nytt hus</p><label class="f">Navn på huset<input id="o-navn" maxlength="60" placeholder="F.eks. Hjemme hos oss"></label><label class="f">Adresse (valgfritt)<input id="o-adresse" maxlength="200" placeholder="Gate og nummer"></label><button class="go" id="o-lag">Lag huset</button></div>
 <div class="o-blokk"><p class="o-merk">eller bli med i et hus</p><label class="f">Invitasjonskode<input id="o-kode" maxlength="12" autocomplete="off" placeholder="F.eks. ABC123"></label><button id="o-bli">Bli med</button></div>
 <p class="feil" id="o-feil" role="alert"></p><div class="under"><button class="plain" id="o-fortsett" hidden>Gå videre</button></div></div></main>
 
 <dialog id="konto" aria-labelledby="ko-h"><div class="ko-topp"><span id="ko-avatar" class="ko-fig"></span><div><h2 id="ko-h">Pepperkakekontoen din</h2><p id="ko-e"></p></div></div>
 <p id="ko-gjest" class="pk-tips" hidden>Du er innlogget som gjest. Logg inn med e-post eller Google for å ikke miste pynten.</p>
-<p class="o-merk">Pepperkaken din</p><div class="av-rad" id="ko-avatarvalg"></div>
+<p class="o-merk">Pepperkaken din</p><div class="av-rad" id="ko-avatarvalg"></div><label class="f">Kallenavn<input id="ko-kallenavn" maxlength="40" autocomplete="nickname"></label>
 <p class="o-merk">Hjemmene dine</p><div id="ko-hjem"></div>
 <button id="ko-legg" hidden>Legg til et hjem</button>
 <div id="ko-ny" hidden><label class="f">Navn på nytt hus<input id="kn-navn" maxlength="60"></label><label class="f">Adresse (valgfritt)<input id="kn-adresse" maxlength="200"></label><button class="go" id="kn-lag">Lag huset</button><label class="f">eller bli med med kode<input id="kn-kode" maxlength="12" autocomplete="off"></label><button id="kn-bli">Bli med</button></div>
 <div class="acts"><button class="go" id="ko-ut">Logg ut</button><button id="ko-lukk">Lukk</button><button class="plain" id="ko-slett">Slett kontoen</button></div>
 <div id="ko-sl" hidden><p>Dette sletter kontoen din. Hjem der du er alene, slettes med all pynt og alle bilder. Det kan ikke angres.</p><button id="ko-ja">Ja, slett alt</button></div>
 <p class="feil" id="ko-feil" role="alert"></p></dialog>
+
+<dialog id="kapp" class="pepper" aria-labelledby="kp-h"><h2 id="kp-h">🏆 Kappleiken</h2>
+<p id="kp-premie-vis"></p><p id="kp-per" class="pk-tips"></p>
+<div id="kp-stilling"></div>
+<button id="kp-endre" class="plain">Premie og utfordringer</button>
+<div id="kp-opp" hidden><p class="o-merk">Hva skal familien kjempe om?</p><label class="f">Premie<input id="kp-premie" maxlength="200" placeholder="F.eks. velge julefilmen"></label>
+<p class="o-merk">Hvilke utfordringer teller?</p><div id="kp-utf" class="kp-hake"><label><input type="checkbox" value="ned">📦 Pakket ned</label><label><input type="checkbox" value="opp">🎄 Funnet fram</label><label><input type="checkbox" value="scan">📸 Scannet</label><label><input type="checkbox" value="lagt">✨ Lagt til</label></div>
+<div class="kp-dato"><label class="f">Fra (valgfritt)<input id="kp-fra" type="date"></label><label class="f">Til (valgfritt)<input id="kp-til" type="date"></label></div>
+<button class="go" id="kp-lagre">Lagre oppsettet</button></div>
+<div class="acts"><button id="kp-lukk">Lukk</button></div><p class="feil" id="kp-feil" role="alert"></p></dialog>
