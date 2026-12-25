@@ -1,0 +1,14 @@
+{
+  "name": "julepynten-var",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "bygg": "python3 konto/bygg.py",
+    "test": "node tester/pakk.js && node tester/linse.js && node tester/utseende.js && npm run bygg && node tester/innlogging.js"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "jsqr": "1.4.0",
+    "qrcode-generator": "1.4.4"
+  }
+}

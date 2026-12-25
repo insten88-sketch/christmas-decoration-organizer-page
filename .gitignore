@@ -1,0 +1,11 @@
+node_modules/
+nett/
+tester/ut/
+verktoy/o/
+verktoy/*.mid
+verktoy/len
+*.wav
+__pycache__/
+.env*
+.vercel/
+.DS_Store
