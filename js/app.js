@@ -80,9 +80,10 @@ const plain=()=>{const h=location.hash.slice(1);return VW.includes(h)?h:''};
 addEventListener('popstate',()=>{if(ready&&!/^#eske-/.test(location.hash)&&(plain()||'hjem')!==mode)go(plain(),{stille:true})});
 // Hva slags tid på året det er: oktober til lille julaften (finn fram), jula (nyt den), romjul til februar (pakk ned)
 function season(){
-  const n=new Date,y=n.getFullYear(),t=new Date(y,n.getMonth(),n.getDate()),a=new Date(y,11,24);a.setDate(24-a.getDay()-21);
-  const jul=t>=new Date(y,11,24)&&t<=new Date(y,11,26),ned=t>new Date(y,11,26)||t<=new Date(y,1,28),[end,w]=t>=a&&t<=new Date(y,11,24)?[new Date(y,11,24),'julaften']:t>new Date(y,11,24)||t<=new Date(y,0,13)?[new Date(t.getMonth()>5?y+1:y,0,13),'tjuendedag jul']:[a,'første søndag i advent'],d=Math.round((end-t)/864e5);
-  $('when').textContent=d>0?`${d} ${d===1?'dag':'dager'} til ${w}`:d===0?`I dag er det ${w}`:'';
+  const n=new Date,y=n.getFullYear(),t=new Date(y,n.getMonth(),n.getDate());
+  const jul=t>=new Date(y,11,24)&&t<=new Date(y,11,26),ned=t>new Date(y,11,26)||t<=new Date(y,1,28);
+  let je=new Date(y,11,24);if(t>je)je=new Date(y+1,11,24);const d=Math.round((je-t)/864e5);
+  $('when').textContent=d===0?'I dag er det julaften! 🎄':`${d} ${d===1?'dag':'dager'} til julaften`;
   return jul?'jul':ned?'pakk':n.getMonth()>=9?'finn':'rolig';
 }
 const opne=()=>boxes().filter(b=>!b.closed&&inBox(b.id).length);
@@ -470,6 +471,60 @@ document.addEventListener('click',e=>{
   else if('kf'in d){kf=d.kf;draw()}
 });
 lys(LS.get('lys')||(mork()?'natt':'dag'));matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(!LS.get('lys'))lys(mork()?'natt':'dag')});new MutationObserver(()=>{if(!LS.get('lys'))lys(mork()?'natt':'dag')}).observe(root,{attributes:true,attributeFilter:['data-theme']});snow(LS.get('sno')?LS.get('sno')==='1':!calm());mus();
+
+// ---- Tommy Tomte: maskot og guide. Enkle lyder, ingen tale.
+if(!window.__tommy_av){
+const FAKTA=[
+ 'Visste du at de aller første julekulene var av glass og kom fra Tyskland på 1800-tallet?',
+ 'Visste du at vi nisser helst vil ha grøt på julaften? Med en stor klatt smør oppi.',
+ 'Visste du at julestjernen – planten – egentlig kommer helt fra Mexico?',
+ 'Visste du at kristtornbærene er julemat for fuglene, men ikke for oss?',
+ 'Visste du at en vanlig julegran kan ha over hundre tusen nåler? Jeg har ikke tenkt å telle.',
+ 'Visste du at pepperkaker ble bakt i klostre for mer enn 600 år siden?',
+ 'Visste du at glitterremser før i tiden het «engelhår»?',
+ 'Visste du at de fleste mister pynt fordi eskene ikke er merket? Derfor er jeg her.',
+ 'Visste du at det å henge opp julestrømpe skal komme fra en gammel fortelling om gull i tørre sokker?'];
+const VITS=[
+ 'Hva sier den ene julekula til den andre? «Vi to henger sammen, vi!»',
+ 'Hvorfor er juletreet så dårlig til å sy? Det har bare nåler, ingen tråd.',
+ 'Hva er julenissens favorittmusikk? Wrap-musikk!',
+ 'Hvorfor gikk tomten til legen? Han hadde vondt i rygg-sekken.',
+ 'Hva sa den ene pakka til den andre? «Det er noe mellom oss … det er bare teip.»',
+ 'Hvorfor er pepperkakemannen redd for vinteren? Han knekker så lett.'];
+const SPRELL=[
+ 'Hehe … jeg flyttet nesten på en eske nå. Bare nesten.',
+ 'Jeg lover å holde orden på alt – så lenge dere merker eskene.',
+ 'Trykk på meg igjen, da! Jeg har flere på lur.'];
+const TIPS={
+ hjem:'Trykk på en modul for å begynne. Jeg følger med herfra!',
+ pakk:'Lite tips: skriv koden på eska med tusj før du lukker den.',
+ finn:'Du kan søke på rom, navn eller kode. Eller la meg trekke en pynt for deg!',
+ samling:'Ta bilde av pynten, så kjenner jeg den igjen og sorterer den for deg.',
+ handle:'Alt som er ødelagt eller tomt, havner her helt av seg selv.',
+ koder:'Last ned tusjmalen, så blir symbolene like hver gang.'};
+const MIX=[...FAKTA,...VITS,...SPRELL];
+const tom=document.createElement('div');tom.id='tommy';tom.hidden=true;tom.classList.add('vekk');
+tom.innerHTML='<div class="tb" id="tbub" role="status" aria-live="polite" hidden><p id="tbt"></p></div><button id="tknapp" aria-label="Snakk med Tommy Tomte"><img src="img/nisse.webp" alt="Tommy Tomte, en liten nisse med rød lue"><span class="tname">Tommy</span></button>';
+document.body.append(tom);
+const bub=tom.querySelector('#tbub'),btt=tom.querySelector('#tbt'),btn=tom.querySelector('#tknapp');
+let AC,sist='',nar=0,skjul=0,vis=false;
+function ac(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch{return null}}
+function lyd(ns){if(LS.get('mus')==='0')return;const c=ac();if(!c)return;let t=c.currentTime;for(const[f,d]of ns){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.08,t+.02);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02);t+=d*.55}}
+const apen=()=>!!document.querySelector('dialog[open]');
+function oppdater(){tom.classList.toggle('vekk',!vis||apen())}
+function si(t,ns){clearTimeout(skjul);btt.textContent=t;bub.hidden=false;nar=Date.now();if(ns!==false)lyd(ns||[[784,.16],[1047,.24]]);if(!calm())skjul=setTimeout(()=>{bub.hidden=true},Math.min(13000,4500+t.length*55))}
+function hopp(){if(calm())return;btn.classList.remove('hopp');void btn.offsetWidth;btn.classList.add('hopp')}
+function neste(){let t;do{t=one(MIX)}while(MIX.length>1&&t===sist);sist=t;hopp();si(t,FAKTA.includes(t)?[[1319,.13],[988,.11],[1319,.28]]:[[784,.16],[1047,.24]])}
+btn.onclick=()=>{if(ac()&&AC.state==='suspended')AC.resume();neste()};
+bub.onclick=()=>{bub.hidden=true};
+new MutationObserver(oppdater).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+let forrige=document.body.dataset.v;
+new MutationObserver(()=>{const v=document.body.dataset.v;if(v===forrige)return;forrige=v;if(vis&&!calm()&&!apen()&&TIPS[v]&&!SS.get('tt-'+v)){SS.set('tt-'+v,'1');setTimeout(()=>{if(!apen()&&document.body.dataset.v===v)si(TIPS[v])},1200)}}).observe(document.body,{attributes:true,attributeFilter:['data-v']});
+const vent=setInterval(()=>{if(!ready)return;clearInterval(vent);vis=true;tom.hidden=false;oppdater();setTimeout(()=>{if(!apen())si(one(['Hei, jeg er Tommy Tomte! Trykk på meg om du vil ha et tips eller en vits.','Hei hei! Tommy Tomte her – jeg hjelper dere å holde orden på pynten.']))},1700)},200);
+setInterval(()=>{if(vis&&!calm()&&!apen()&&bub.hidden&&!document.hidden&&Date.now()-nar>60000)neste()},40000);
+setInterval(()=>{if(vis&&!calm()&&!apen()&&bub.hidden&&!document.hidden&&Date.now()-nar>12000)hopp()},26000);
+}
+
 $('q-room').innerHTML=$('i-room').innerHTML=$('a-room').innerHTML=ROOMS.map(r=>`<option>${r}</option>`).join('');$('i-kat').innerHTML=KAT.map(k=>`<option value="${k[0]}">${k[2]}</option>`).join('');
 $('tmpl').innerHTML=KAT.map(k=>`<div>${sym(k[0])}<b>${k[1]} 1</b><small>${k[2]}</small></div>`).join('');
 const F=['q','q-name','q-room','i-name','i-kat','i-room','i-qty','i-note','b-place','b-name','b-note','b-early','b-code','rcode','h-text','i-bad','a-name','a-room'];let back=null;
