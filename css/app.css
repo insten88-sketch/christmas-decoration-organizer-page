@@ -75,3 +75,19 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--panel);max-width:non
 .fly{position:fixed;z-index:70;background:var(--red);color:#fff;font-weight:600;padding:9px 15px;border-radius:20px;pointer-events:none;white-space:nowrap}.fl{position:fixed;top:-16px;z-index:80;border-radius:50%;pointer-events:none}
 ::view-transition-old(root){animation:ut .22s ease-in both}::view-transition-new(root){animation:frem .42s cubic-bezier(.2,.9,.3,1) both}@keyframes ut{to{opacity:0;scale:.985}}@keyframes frem{from{opacity:0;translate:0 18px}}#bar{view-transition-name:bar}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Tommy Tomte: maskot og guide */
+#tommy{position:fixed;left:16px;bottom:calc(var(--nav,16px) + 16px);z-index:40;display:flex;flex-direction:column;align-items:flex-start;gap:7px;max-width:min(290px,76vw);pointer-events:none;transition:transform .45s cubic-bezier(.2,.9,.3,1),opacity .3s}
+#tommy>*{pointer-events:auto}
+#tommy.vekk{transform:translateY(175%);opacity:0;pointer-events:none}
+#tknapp{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 7px 13px #0007);-webkit-tap-highlight-color:transparent}
+#tknapp img{height:74px;width:auto;display:block;transform-origin:50% 90%;animation:tpust 4.6s ease-in-out infinite}
+#tknapp.hopp img{animation:thopp .55s cubic-bezier(.3,1.4,.5,1)}
+.tname{margin-top:-7px;font-family:'Luckiest Guy',cursive;font-size:13px;color:#fff;background:var(--red);padding:1px 11px;border-radius:20px;box-shadow:0 2px 6px #0006;letter-spacing:.4px}
+.tb{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:17px 17px 17px 5px;padding:11px 14px;font-size:15px;line-height:1.38;box-shadow:var(--sh);cursor:pointer;animation:tboble .32s cubic-bezier(.2,.9,.3,1)}
+.tb p{margin:0}
+.tb::after{content:"";position:absolute}
+@keyframes tpust{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-5px) rotate(1.5deg)}}
+@keyframes thopp{0%{transform:translateY(0) rotate(0)}35%{transform:translateY(-18px) rotate(-7deg)}65%{transform:translateY(0) rotate(5deg)}100%{transform:translateY(0) rotate(0)}}
+@keyframes tboble{from{opacity:0;transform:translateY(9px) scale(.9)}to{opacity:1;transform:none}}
+@media(max-width:560px){#tknapp img{height:64px}.tb{font-size:14px}}

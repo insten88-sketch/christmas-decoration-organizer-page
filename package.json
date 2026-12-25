@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "bygg": "python3 konto/bygg.py",
-    "test": "node tester/pakk.js && node tester/linse.js && node tester/utseende.js && npm run bygg && node tester/innlogging.js"
+    "test": "node tester/pakk.js && node tester/linse.js && node tester/utseende.js && node tester/tommy.js && node tester/nedtelling.js && npm run bygg && node tester/innlogging.js"
   },
   "devDependencies": {
     "@supabase/supabase-js": "2.121.0",

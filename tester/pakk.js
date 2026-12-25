@@ -1,6 +1,6 @@
 (async()=>{const{b,mk,ok}=await require('./h.js')();const S=(p,f)=>p.evaluate(f);
 let p=await mk({viewport:{width:1100,height:900}},{dato:'2026-12-28T12:00:00'});
-ok('romjul: én eske først',(await p.innerText('#cta1'))==='Start første eske'&&/16 dager til tjuendedag/.test(await p.innerText('#when')));
+ok('romjul: én eske først',(await p.innerText('#cta1'))==='Start første eske'&&/361 dager til julaften/.test(await p.innerText('#when')));
 await p.click('#cta1');await p.waitForTimeout(500);ok('arbeidsplass',await p.isVisible('#p1')&&!await p.isVisible('#p0'));
 await p.click('#pback');await p.waitForTimeout(400);await p.click('#newbox');await p.waitForTimeout(400);ok('tom eske brukes om igjen',await S(p,()=>Object.keys(S).filter(k=>k.startsWith('boxes/')).length)===1);
 await p.click('#pre button:text-is("+ Julekuler")');await p.click('#pre button:text-is("+ Trestjerne")');await p.waitForTimeout(800);
