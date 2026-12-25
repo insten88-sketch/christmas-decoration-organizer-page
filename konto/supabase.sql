@@ -1,29 +1,134 @@
--- Kjøres én gang i Supabase (SQL Editor). Hver bruker ser og endrer bare sitt eget.
+-- Kjøres én gang i Supabase (SQL Editor). Delt per hjem: medlemmer i samme hus deler pynt, esker og handleliste.
+
+-- Profil: pepperkake-avatar og hvilket hjem som er aktivt
+create table public.profil (
+  user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  avatar text not null default 'pepper' check (char_length(avatar) <= 24),
+  navn text check (char_length(navn) <= 40),
+  aktivt_hjem uuid
+);
+
+-- Hjem (pepperkakehus): navn, adresse og en invitasjonskode til å bli med
+create table public.hjem (
+  id uuid primary key default gen_random_uuid(),
+  navn text not null check (char_length(navn) between 1 and 60),
+  adresse text check (char_length(adresse) <= 200),
+  kode text not null unique,
+  laget_av uuid references auth.users (id) on delete set null,
+  laget timestamptz not null default now()
+);
+
+-- Medlemskap: hvem bor i hvilket hjem
+create table public.medlem (
+  hjem_id uuid not null references public.hjem (id) on delete cascade,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  rolle text not null default 'medlem' check (rolle in ('eier','medlem')),
+  blitt timestamptz not null default now(),
+  primary key (hjem_id, user_id)
+);
+
+-- Pynt, esker og handleliste hører til hjemmet, ikke personen
 create table public.pynt (
-  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  hjem_id uuid not null references public.hjem (id) on delete cascade,
   samling text not null check (samling in ('items', 'boxes', 'shop')),
   id text not null check (char_length(id) between 1 and 64),
   data jsonb not null check (octet_length(data::text) <= 8000),
-  primary key (user_id, samling, id)
+  endret_av uuid default auth.uid() references auth.users (id) on delete set null,
+  endret timestamptz not null default now(),
+  primary key (hjem_id, samling, id)
 );
-alter table public.pynt enable row level security;
-revoke all on public.pynt from anon, authenticated;
-grant select, insert, update, delete on public.pynt to authenticated;
-create policy "egen pynt" on public.pynt for all to authenticated
-  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
--- Bilder: privat lager, én mappe per bruker
+-- Er den innloggede medlem av hjemmet? Security definer så reglene ikke går i ring på medlem-tabellen.
+create function public.er_medlem(h uuid) returns boolean language sql security definer stable set search_path = ''
+  as $$ select exists (select 1 from public.medlem m where m.hjem_id = h and m.user_id = auth.uid()) $$;
+create function public.deler_hjem(u uuid) returns boolean language sql security definer stable set search_path = ''
+  as $$ select exists (select 1 from public.medlem a join public.medlem b on a.hjem_id = b.hjem_id
+         where a.user_id = auth.uid() and b.user_id = u) $$;
+
+alter table public.profil enable row level security;
+alter table public.hjem enable row level security;
+alter table public.medlem enable row level security;
+alter table public.pynt enable row level security;
+revoke all on public.profil, public.hjem, public.medlem, public.pynt from anon, authenticated;
+grant select, insert, update, delete on public.pynt to authenticated;
+grant select, insert, update on public.profil to authenticated;
+grant select on public.hjem, public.medlem to authenticated;
+grant delete on public.medlem to authenticated;
+
+-- Profil: egen profil, og medlemmer i samme hus kan se hverandres avatar og navn
+create policy "egen profil" on public.profil for all to authenticated
+  using (user_id = (select auth.uid()) or public.deler_hjem(user_id)) with check (user_id = (select auth.uid()));
+-- Hjem: medlemmer ser hjemmet; eier kan endre og slette
+create policy "se hjem" on public.hjem for select to authenticated using (public.er_medlem(id));
+create policy "endre hjem" on public.hjem for update to authenticated using (laget_av = (select auth.uid()));
+create policy "slette hjem" on public.hjem for delete to authenticated using (laget_av = (select auth.uid()));
+-- Medlem: se medlemmene i egne hjem; forlate selv
+create policy "se medlemmer" on public.medlem for select to authenticated using (public.er_medlem(hjem_id));
+create policy "forlate selv" on public.medlem for delete to authenticated using (user_id = (select auth.uid()));
+-- Pynt: bare medlemmer av hjemmet
+create policy "hjemmets pynt" on public.pynt for all to authenticated
+  using (public.er_medlem(hjem_id)) with check (public.er_medlem(hjem_id));
+
+-- Lag et nytt hjem (maks 3 per konto), bli eier, og gjør det aktivt
+create function public.lag_hjem(p_navn text, p_adresse text) returns uuid
+  language plpgsql security definer set search_path = '' as $$
+  declare h uuid; k text; n int;
+  begin
+    select count(*) into n from public.medlem where user_id = auth.uid();
+    if n >= 3 then raise exception 'for mange hjem' using errcode = 'P0001'; end if;
+    loop k := upper(substr(translate(replace(gen_random_uuid()::text,'-',''),'o0il','ABCD'),1,6));
+      exit when not exists (select 1 from public.hjem where kode = k); end loop;
+    insert into public.hjem (navn, adresse, kode, laget_av) values (left(p_navn,60), left(p_adresse,200), k, auth.uid()) returning id into h;
+    insert into public.medlem (hjem_id, user_id, rolle) values (h, auth.uid(), 'eier');
+    insert into public.profil (user_id, aktivt_hjem) values (auth.uid(), h)
+      on conflict (user_id) do update set aktivt_hjem = h;
+    return h;
+  end $$;
+
+-- Bli med i et hjem via invitasjonskode (maks 3 per konto)
+create function public.bli_med(p_kode text) returns uuid
+  language plpgsql security definer set search_path = '' as $$
+  declare h uuid; n int;
+  begin
+    select id into h from public.hjem where kode = upper(trim(p_kode));
+    if h is null then raise exception 'ukjent kode' using errcode = 'P0002'; end if;
+    if not exists (select 1 from public.medlem where hjem_id = h and user_id = auth.uid()) then
+      select count(*) into n from public.medlem where user_id = auth.uid();
+      if n >= 3 then raise exception 'for mange hjem' using errcode = 'P0001'; end if;
+      insert into public.medlem (hjem_id, user_id) values (h, auth.uid());
+    end if;
+    insert into public.profil (user_id, aktivt_hjem) values (auth.uid(), h)
+      on conflict (user_id) do update set aktivt_hjem = h;
+    return h;
+  end $$;
+
+-- Forlat et hjem. Siste medlem som går, tar hjemmet og pynten med seg.
+create function public.forlat(p_hjem uuid) returns void
+  language plpgsql security definer set search_path = '' as $$
+  begin
+    delete from public.medlem where hjem_id = p_hjem and user_id = auth.uid();
+    delete from public.hjem h where h.id = p_hjem and not exists (select 1 from public.medlem m where m.hjem_id = h.id);
+    update public.profil set aktivt_hjem = (select hjem_id from public.medlem where user_id = auth.uid() limit 1)
+      where user_id = auth.uid() and aktivt_hjem = p_hjem;
+  end $$;
+
+-- Slett kontoen. Du forlater alle hjem; hjem der du var alene, slettes med pynten.
+create function public.slett_meg() returns void language plpgsql security definer set search_path = '' as $$
+  begin
+    delete from public.hjem h where exists (select 1 from public.medlem m where m.hjem_id = h.id and m.user_id = auth.uid())
+      and (select count(*) from public.medlem m2 where m2.hjem_id = h.id) = 1;
+    delete from auth.users where id = auth.uid();
+  end $$;
+
+revoke execute on function public.lag_hjem(text,text), public.bli_med(text), public.forlat(uuid), public.slett_meg() from public, anon;
+grant execute on function public.lag_hjem(text,text), public.bli_med(text), public.forlat(uuid), public.slett_meg() to authenticated;
+
+-- Bilder: privat lager, én mappe per hjem. Alle medlemmer kan se og legge til.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
   values ('bilder', 'bilder', false, 2097152, array['image/jpeg']);
-create policy "egne bilder: se" on storage.objects for select to authenticated
-  using (bucket_id = 'bilder' and (storage.foldername(name))[1] = (select auth.uid())::text);
-create policy "egne bilder: legge til" on storage.objects for insert to authenticated
-  with check (bucket_id = 'bilder' and (storage.foldername(name))[1] = (select auth.uid())::text);
-create policy "egne bilder: slette" on storage.objects for delete to authenticated
-  using (bucket_id = 'bilder' and (storage.foldername(name))[1] = (select auth.uid())::text);
-
--- Sletter kontoen til den som er logget inn, og med den all pynten
-create function public.slett_meg() returns void language sql security definer set search_path = ''
-  as $$ delete from auth.users where id = (select auth.uid()) $$;
-revoke execute on function public.slett_meg() from public, anon;
-grant execute on function public.slett_meg() to authenticated;
+create policy "hjemmets bilder: se" on storage.objects for select to authenticated
+  using (bucket_id = 'bilder' and public.er_medlem(((storage.foldername(name))[1])::uuid));
+create policy "hjemmets bilder: legge til" on storage.objects for insert to authenticated
+  with check (bucket_id = 'bilder' and public.er_medlem(((storage.foldername(name))[1])::uuid));
+create policy "hjemmets bilder: slette" on storage.objects for delete to authenticated
+  using (bucket_id = 'bilder' and public.er_medlem(((storage.foldername(name))[1])::uuid));

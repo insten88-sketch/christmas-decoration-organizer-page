@@ -15,3 +15,19 @@
 #inn.pepper .kort>p{text-align:center}
 #k-gjest{min-height:auto;margin-top:2px;color:var(--mut)}
 #konto .pk-tips{background:#fff6ec;border:1px dashed #d98a3d;border-radius:12px;padding:10px 12px;color:#7a4a16;margin:0 0 14px}[data-t=natt] #konto .pk-tips{background:#2a211b;color:#e9a24e}
+
+/* Oppsett (avatar + hjem) og rikere kontodialog */
+#oppsett{max-height:92svh;overflow:auto}#oppsett h1{text-align:center;font-family:'Luckiest Guy',cursive;color:#a9621f}[data-t=natt] #oppsett h1{color:#e9a24e}
+.o-merk{font-weight:700;margin:16px 0 8px;font-size:15px}
+.av-rad{display:flex;flex-wrap:wrap;gap:8px}
+.av-knapp{border:2px solid var(--line);background:var(--soft);border-radius:14px;padding:4px;line-height:0;cursor:pointer}
+.av-knapp.valgt{border-color:#d98a3d;background:#fff6ec;box-shadow:0 0 0 3px #d98a3d44}[data-t=natt] .av-knapp.valgt{background:#2a211b}
+.o-blokk{margin-top:14px;padding-top:14px;border-top:1px dashed #d98a3d66}.o-blokk .go,.o-blokk button{margin-top:10px;width:100%;min-height:48px}
+#oppsett .f,#ko-ny .f{display:block;margin-top:10px}#oppsett input,#ko-ny input{width:100%}
+.ko-topp{display:flex;align-items:center;gap:12px;margin-bottom:6px}.ko-fig{flex:none;line-height:0}
+#ko-hjem{display:grid;gap:8px}.hj-rad{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 12px}
+.hj-rad.na{border:2px solid #d98a3d}.hj-rad b{display:block}.hj-rad small{display:block;color:var(--mut);font-size:13px}
+.hj-rad .kode{display:inline-block;margin-top:3px;font-size:12px;letter-spacing:.5px;color:var(--mut)}
+.hj-akt{display:flex;flex-direction:column;gap:5px;align-items:flex-end;flex:none}.hj-akt button{padding:5px 10px;font-size:14px}
+.namerke{font-size:13px;font-weight:700;color:#1f7a4d}[data-t=natt] .namerke{color:#8ccfb0}
+#ko-legg{margin:12px 0 4px}#ko-ny{margin:4px 0 8px;padding:12px;border:1px dashed #d98a3d66;border-radius:14px}#ko-ny .go,#ko-ny button{margin-top:10px;width:100%;min-height:46px}
