@@ -311,7 +311,7 @@ function camOff(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('vid').
 let tlf=false,nei=0;const idle=t=>{$('idlet').textContent=t;$('camon').hidden=tlf;$('kamtlf').hidden=!tlf};
 function kamNei(e,ms){
   const n=e?.name,sen=n==='NotAllowedError'&&ms>900&&!nei++;LS.set('nocam','1');
-  if(!sen&&matchMedia('(pointer:coarse)').matches){tlf=true;idle('Ta bildet med mobilkameraet, så kommer det rett hit.');if(navigator.userActivation?.isActive!==false)$('up2').click()}
+  if(!sen&&matchMedia('(pointer:coarse)').matches){tlf=true;idle('Direktekameraet virker ikke i Claude-appen. Åpne siden i nettleseren for levende bilde, eller ta et bilde med knappen under.')}
   else idle(sen?'Kameraet kom ikke i gang. Sa du ja, trykker du «Start kameraet» en gang til. Sa du nei, kan du laste opp bilder.':n==='NotFoundError'||n==='OverconstrainedError'?'Fant ikke noe kamera på denne enheten. Du kan laste opp bilder.':n==='NotReadableError'||n==='AbortError'?'Et annet program bruker kameraet. Lukk det og prøv igjen.':'Kameraet er sperret her. Åpne siden i nettleseren, og sjekk at claude.ai har lov til å bruke kameraet. Du kan også laste opp bilder.');
 }
 async function camOn(){
@@ -392,7 +392,7 @@ function fromHash(){const m=/^#eske-([\w-]+)$/.exec(location.hash);if(!m||!ready
 addEventListener('hashchange',fromHash);
 function openLens(igjen){
   if($('lens').open)return;$('lens').showModal();lmode(lm);camUI();tray();film();
-  if(igjen||!blind)idle(tlf?'Ta bildet med mobilkameraet, så kommer det rett hit.':igjen?'Nesten klart. Trykk «Start kameraet» en gang til.':'Start kameraet, pek på pynten og trykk på den røde knappen. Ta gjerne flere på rad.');
+  if(igjen||!blind)idle(tlf?'Åpne siden i nettleseren for levende bilde, eller ta et bilde med knappen under.':igjen?'Nesten klart. Trykk «Start kameraet» en gang til.':'Start kameraet, pek på pynten og trykk på den røde knappen. Ta gjerne flere på rad.');
 }
 const lensIn=m=>{if(!ready)return;lm=m;openLens();if(LS.get('nocam')==='0')camOn()};$('scan').onclick=()=>lensIn('les');$('lclose').onclick=()=>$('lens').close();
 $('lens').addEventListener('close',()=>{camOff();SS.set('lens','');$('dlg').open||document.body.append($('toast'));if(cands.length)line=`${cands.length} ting venter på godkjenning i linsa.`;draw()});
