@@ -307,14 +307,21 @@ async function files(l){const f=[...l].slice(0,10);if(l.length>10)toast('Tar de 
 for(const i of['up1','up2'])$(i).onchange=async e=>{const l=[...e.target.files];e.target.value='';if(!l.length)return;if(lm==='les')try{readBox(await load(l[0]))}catch{rsay('Bildet kunne ikke leses. Bruk JPG eller PNG.')}else await files(l)};
 function camUI(){const on=!!stream;$('vid').hidden=$('liv').hidden=!on;$('idle').hidden=on;watch()}
 function camOff(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('vid').srcObject=null;camUI()}
+// Claude-appene slipper ikke direktekameraet til. Da åpner samme trykk kameraet på telefonen i stedet.
+let tlf=false,nei=0;const idle=t=>{$('idlet').textContent=t;$('camon').hidden=tlf;$('kamtlf').hidden=!tlf};
+function kamNei(e,ms){
+  const n=e?.name,sen=n==='NotAllowedError'&&ms>900&&!nei++;LS.set('nocam','1');
+  if(!sen&&matchMedia('(pointer:coarse)').matches){tlf=true;idle('Ta bildet med mobilkameraet, så kommer det rett hit.');if(navigator.userActivation?.isActive!==false)$('up2').click()}
+  else idle(sen?'Kameraet kom ikke i gang. Sa du ja, trykker du «Start kameraet» en gang til. Sa du nei, kan du laste opp bilder.':n==='NotFoundError'||n==='OverconstrainedError'?'Fant ikke noe kamera på denne enheten. Du kan laste opp bilder.':n==='NotReadableError'||n==='AbortError'?'Et annet program bruker kameraet. Lukk det og prøv igjen.':'Kameraet er sperret her. Åpne siden i nettleseren, og sjekk at claude.ai har lov til å bruke kameraet. Du kan også laste opp bilder.');
+}
 async function camOn(){
-  SS.set('lens',Date.now());$('camon').disabled=true;
+  const t0=Date.now();SS.set('lens',t0);$('camon').disabled=true;
   try{
     if(!navigator.mediaDevices?.getUserMedia)throw 0;
     const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}}});
     if(!$('lens').open){s.getTracks().forEach(t=>t.stop());return}
     stream=s;$('vid').srcObject=s;s.getVideoTracks()[0].onended=camOff;LS.set('nocam','0');camUI();await $('vid').play().catch(()=>{});
-  }catch{LS.set('nocam',(+LS.get('nocam')||0)+1);$('idlet').textContent='Direktekameraet er ikke tilgjengelig her. Den røde knappen åpner kameraet på telefonen, eller du kan laste opp bilder.'}
+  }catch(e){kamNei(e,Date.now()-t0)}
   finally{$('camon').disabled=false}
 }
 $('camon').onclick=camOn;
@@ -383,9 +390,9 @@ $('tmplpdf').onclick=async()=>{try{await fonts();const[c,g]=page(1654,2340);g.fi
   KAT.forEach((k,i)=>{const x=110+i%3*490,y=310+(i/3|0)*490;g.lineWidth=3;g.strokeRect(x,y,454,450);symOn(g,k[0],x+117,y+30,220);g.textAlign='center';fit(g,k[1]+' 1',x+227,y+348,410,84,'"Luckiest Guy",Impact,sans-serif');fit(g,k[2],x+227,y+404,410,34,'Figtree,sans-serif');g.textAlign='start'});await save('tusjmal-julepynt.pdf',await pdf([c]))}catch{toast('Malen kunne ikke lages. Prøv igjen.')}};
 function fromHash(){const m=/^#eske-([\w-]+)$/.exec(location.hash);if(!m||!ready)return;try{history.replaceState(null,'','#finn')}catch{}if(D.boxes.has(m[1]))openBox(m[1],'Velkommen!');else{go('finn',{stille:true});toast('Fant ikke eska. Den kan være slettet.')}}
 addEventListener('hashchange',fromHash);
-function openLens(){
+function openLens(igjen){
   if($('lens').open)return;$('lens').showModal();lmode(lm);camUI();tray();film();
-  if(!blind)$('idlet').textContent=(+LS.get('nocam')||0)>1?'Den røde knappen åpner kameraet på telefonen, eller du kan laste opp bilder.':'Start kameraet, pek på pynten og trykk på den røde knappen. Ta gjerne flere på rad.';
+  if(igjen||!blind)idle(tlf?'Ta bildet med mobilkameraet, så kommer det rett hit.':igjen?'Nesten klart. Trykk «Start kameraet» en gang til.':'Start kameraet, pek på pynten og trykk på den røde knappen. Ta gjerne flere på rad.');
 }
 const lensIn=m=>{if(!ready)return;lm=m;openLens();if(LS.get('nocam')==='0')camOn()};$('scan').onclick=()=>lensIn('les');$('lclose').onclick=()=>$('lens').close();
 $('lens').addEventListener('close',()=>{camOff();SS.set('lens','');$('dlg').open||document.body.append($('toast'));if(cands.length)line=`${cands.length} ting venter på godkjenning i linsa.`;draw()});
@@ -476,7 +483,7 @@ const F=['q','q-name','q-room','i-name','i-kat','i-room','i-qty','i-note','b-pla
 function live(note){ready=true;$('msg').hidden=!note;$('msg').textContent=note||'';
   const s=back;back=null;if(s?.v){mode=VW.includes(s.mode)?s.mode:'hjem';work=!!s.work;how=s.how||'';room=s.room;cur=s.cur;drawn=s.drawn;lm=s.lm||'ny';if(s.edit){dlg(s.edit.kind,s.edit.id);wz=s.wz||1;}for(const k of F)if(k in s.v)typeof s.v[k]==='boolean'?$(k).checked=s.v[k]:$(k).value=s.v[k];if(s.edit&&K[s.bk]){bk=s.bk;kats();steg()}}
   draw();
-  if(s?.lens||Date.now()-(+SS.get('lens')||0)<9e4)openLens();fromHash()}
+  if(s?.lens||Date.now()-(+SS.get('lens')||0)<9e4)openLens(!s?.lens);fromHash()}
 async function start(s){
   back=s;mode=plain()||'hjem';draw();
   const slow=setTimeout(()=>{if(!ready){$('msg').hidden=false;$('msg').textContent='Det tar lengre tid enn vanlig å hente pynten. Sjekk nettforbindelsen.'}},10000);
