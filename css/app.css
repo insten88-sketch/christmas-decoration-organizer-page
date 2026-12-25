@@ -85,3 +85,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--panel);max-width:non
 .film .vis{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
 .film .mer{padding:4px 9px;min-height:30px;font-size:13px}
 #lagre{margin-left:10px}
+.tray.one .cand{display:none}.tray.one .cand.now{display:grid}
+.navf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.navf button{padding:8px 14px;min-height:40px}#counter{font-weight:600;color:var(--gold)}
+#listtog{margin-left:6px}
