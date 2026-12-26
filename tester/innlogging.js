@@ -10,7 +10,7 @@ const ny=(email,anon)=>{const u={id:`00000000-0000-4000-8000-${String(++nr).padS
 const homesOf=uid=>DB.members.filter(m=>m.user_id===uid);
 const erMed=(uid,h)=>DB.members.some(m=>m.user_id===uid&&m.hjem_id===h);
 const api=async r=>{const q=r.request(),u=new URL(q.url()),m=q.method(),p=u.pathname,hh=q.headers(),H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*','access-control-expose-headers':'content-range'},J=(s,x,extra)=>r.fulfill({status:s,headers:{...H,...extra,'content-type':'application/json'},body:x===undefined?'':JSON.stringify(x)});
-if(m==='OPTIONS')return J(200,{});if(DB.nede)return r.abort();let body={};try{body=q.postDataJSON()||{}}catch{}
+if(m==='OPTIONS')return J(200,{});if(DB.nede)return r.abort();let body={};try{body=q.postDataJSON()||{}}catch{}if(body.gotrue_meta_security)DB.cap=body.gotrue_meta_security.captcha_token;
 const uid=(()=>{try{return JSON.parse(Buffer.from(hh.authorization.split('.')[1],'base64url')).sub}catch{}})();const er=(s,c)=>J(s,{code:c,error_code:c,message:c,msg:c});
 const sp=u.searchParams,eqv=k=>sp.get(k)?.replace(/^eq\./,'');
 // --- auth
@@ -86,6 +86,11 @@ await p.click('#nav [data-go=hjem]');await p.waitForTimeout(200);await p.click('
 // 4) gjest
 let gj=await side();await gj.click('#k-gjest');await gj.waitForSelector('#oppsett:visible');ok('gjest -> oppsett',true);await gj.c.close();
 DB.anon=false;let ga=await side();await ga.click('#k-gjest');await ga.waitForSelector('#k-feil:not(:empty)');ok('gjest avskrudd forklares',/skrudd på/.test(await ga.innerText('#k-feil')));DB.anon=true;await ga.c.close();
+// 4b) robot-sjekk: med captcha-nøkkel sendes Turnstile-token med (falsk Turnstile, ekte CSP)
+const cap=async()=>{const c=await b.newContext({viewport:{width:1280,height:800}});await c.route('**/js/konfig.js',r=>r.fulfill({contentType:'text/javascript',body:"window.JULEPYNT={captcha:'test',url:'https://demo.supabase.co',key:'offentlig'}"}));await c.route('https://challenges.cloudflare.com/**',r=>r.fulfill({contentType:'text/javascript',body:"window.turnstile={n:0,render(e,o){this.o=o;setTimeout(()=>o.callback('tok'+ ++this.n),50);return'w'},reset(){setTimeout(()=>this.o.callback('tok'+ ++this.n),50)}};capKlar()"}));DB.cap=null;return side({},'',c)};
+let pc=await cap();await pc.click('#k-gjest');await pc.waitForSelector('#oppsett:visible');ok('robot-sjekk: gjest sender token',DB.cap==='tok1');await pc.c.close();
+pc=await cap();await pc.click('[data-steg=ny]');await pc.fill('#k-e','c@x.no');await pc.click('#k-ok');await pc.waitForSelector('text=Sjekk e-posten');ok('robot-sjekk: e-postlenke sender token',DB.cap==='tok1');await pc.c.close();
+ok('uten nøkkel: ingen token',(await(async()=>{DB.cap='x';const q=await side();await q.click('#k-gjest');await q.waitForSelector('#oppsett:visible');await q.c.close();return DB.cap===undefined||DB.cap===null})()));
 // 5) bare det som er koblet til, mobil, uten nett, avbrutt, utløpt
 DB.ext={google:false,email:true};let pe=await side({viewport:{width:375,height:667}});await pe.click('[data-steg=ny]');ok('bare det som er koblet til',!await pe.isVisible('#k-med')&&await pe.isVisible('#kf'));DB.ext={google:true,email:true};await pe.c.close();
 let pm=await side({viewport:{width:375,height:720},colorScheme:'light'});await pm.waitForTimeout(600);await pm.screenshot({path:o+'l-mob1.png'});await pm.click('[data-steg=ny]');await pm.waitForTimeout(300);await pm.screenshot({path:o+'l-mob2.png'});ok('bredde mobil',await pm.evaluate(()=>document.documentElement.scrollWidth)<=375);await pm.c.close();
