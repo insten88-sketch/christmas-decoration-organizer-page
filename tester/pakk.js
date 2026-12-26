@@ -1,6 +1,8 @@
 (async()=>{const{b,mk,ok}=await require('./h.js')();const S=(p,f)=>p.evaluate(f);
 let p=await mk({viewport:{width:1100,height:900}},{dato:'2026-12-28T12:00:00'});
 ok('romjul: én eske først',(await p.innerText('#cta1'))==='Start første eske'&&/361 dager til neste julaften/.test(await p.innerText('#when')));
+await p.click('#when');await p.waitForTimeout(300);ok('nedtellingen åpnes i et vindu',await p.evaluate(()=>document.getElementById('nedt').open&&/Julaften/.test(document.getElementById('nt-h').textContent)&&+document.getElementById('nt-d').textContent>=360&&/netter å sove/.test(document.getElementById('nt-sove').textContent)&&document.querySelectorAll('#nt-liste [data-mi]').length>=4));
+await p.click('#nt-liste [data-mi="0"]');ok('trykk på merkedag teller ned til den',await p.evaluate(()=>document.querySelector('#nt-liste [data-mi="0"]').getAttribute('aria-pressed')==='true'&&/Tjuendedag/.test(document.getElementById('nt-h').textContent)&&+document.getElementById('nt-d').textContent===15));await p.click('#nt-lukk');ok('nedtellingen lukkes',!await p.evaluate(()=>document.getElementById('nedt').open));
 await p.click('#cta1');await p.waitForTimeout(500);ok('arbeidsplass',await p.isVisible('#p1')&&!await p.isVisible('#p0'));
 await p.click('#pback');await p.waitForTimeout(400);await p.click('#newbox');await p.waitForTimeout(400);ok('tom eske brukes om igjen',await S(p,()=>Object.keys(S).filter(k=>k.startsWith('boxes/')).length)===1);
 await p.click('#pre button:text-is("+ Julekuler")');await p.click('#pre button:text-is("+ Trestjerne")');await p.waitForTimeout(800);

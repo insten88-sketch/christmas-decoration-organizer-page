@@ -83,7 +83,7 @@ function season(){
   const n=new Date,y=n.getFullYear(),t=new Date(y,n.getMonth(),n.getDate());
   const jul=t>=new Date(y,11,24)&&t<=new Date(y,11,26),ned=t>new Date(y,11,26)||t<=new Date(y,1,28);// Nedtellingen går alltid til julaften. Fra 1. juledag til tjuendedag (13. januar) står det «neste julaften», så det store tallet ikke virker feil.
   const ja=new Date(t>new Date(y,11,24)?y+1:y,11,24),d=Math.round((ja-t)/864e5);
-  $('when').textContent=d===0?'I dag er det julaften! 🎄':`${d} ${d===1?'dag':'dager'} til ${t>new Date(y,11,24)||t<=new Date(y,0,13)?'neste ':''}julaften`;
+  $('when').innerHTML='<span class="nt-ikon" aria-hidden="true">🎄</span>'+'<span class="nt-txt">'+(d===0?'I dag er det julaften!':`<b>${d}</b> ${d===1?'dag':'dager'} til ${t>new Date(y,11,24)||t<=new Date(y,0,13)?'neste ':''}julaften`)+'</span>'+'<span class="nt-pil" aria-hidden="true">›</span>';
   return jul?'jul':ned?'pakk':n.getMonth()>=9?'finn':'rolig';
 }
 const opne=()=>boxes().filter(b=>!b.closed&&inBox(b.id).length);
@@ -508,6 +508,27 @@ async function start(s){
 }
 $('sam-vis').onclick=e=>{const v=e.target.closest('[data-sv]')?.dataset.sv;if(v){LS.set('samvis',v);album()}};
 $('album').addEventListener('toggle',e=>{const d=e.target.closest?.('details.grpk');if(!d)return;d.open?samLukk.delete(d.dataset.k):samLukk.add(d.dataset.k);LS.set('samlukk',[...samLukk].join(','))},true);
+// ---- Nedtellingen: knappen på forsiden åpner et vindu med levende nedtelling og merkedager
+{const nd=$('nedt'),to=n=>String(n).padStart(2,'0'),DAG=864e5;let mal=0,tik=0,valgt=null;
+ const merk=()=>{const n=new Date,y=n.getFullYear(),i=new Date(y,n.getMonth(),n.getDate()),Y=i>new Date(y,11,24)?y+1:y,a=new Date(Y,11,24);a.setDate(24-a.getDay()-21);
+  const l=[['Første søndag i advent',a,'Da tennes det første lyset.'],['Luciadagen',new Date(Y,11,13),'Lussekatter og lystog.'],['Lille julaften',new Date(Y,11,23),'Pynt treet, hvis dere ikke har gjort det.'],['Julaften',new Date(Y,11,24,17),'Kirkeklokkene ringer jula inn kl. 17.'],['Tjuendedag jul',new Date(i.getMonth()===11?y+1:y,0,13),'Jula er slutt. Tid for å pakke ned pynten.']];
+  return l.filter(([,d])=>new Date(d.getFullYear(),d.getMonth(),d.getDate())>=i).sort((p,q)=>p[1]-q[1])};
+ const UKE=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],MND=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'],dato=d=>`${UKE[d.getDay()]} ${d.getDate()}. ${MND[d.getMonth()]} ${d.getFullYear()}`;
+ const om=d=>{const n=new Date,i=new Date(n.getFullYear(),n.getMonth(),n.getDate()),x=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-i)/DAG);return x===0?'i dag':x===1?'i morgen':`om ${x} dager`};
+ const TOM=d=>[`Bare ${d} netter igjen? Da rekker jeg å gjemme fjernkontrollen ${Math.max(1,Math.round(d/7))} ganger til. Hihi.`,'Jeg planlegger allerede hvor jeg skal gjemme pynten neste år. Ikke si det til noen.',d<25?'Nå er det nesten! Har dere funnet fram pynten? Trykk Finn fram, så sladrer jeg.':'Tips: Pakk ned pynten nå, så slipper dere å lete i desember. Jeg sier ikke hvem som gjemmer den.','Visste du? Jeg teller ned hele året. Det er det eneste jeg ikke jukser med.'][Math.floor(Math.random()*4)];
+ function tegn(){const n=new Date,[navn,d]=valgt||[],ms=Math.max(0,mal-n);const D=Math.floor(ms/DAG),T=Math.floor(ms/36e5)%24,M=Math.floor(ms/6e4)%60,S=Math.floor(ms/1e3)%60;
+  const sett=(id,v)=>{const e=$(id);if(e.textContent!==v){e.textContent=v;if(!calm()){e.classList.remove('flipp');void e.offsetWidth;e.classList.add('flipp')}}};
+  sett('nt-d',String(D));sett('nt-t',to(T));sett('nt-m',to(M));sett('nt-s',to(S));
+  if(ms===0){$('nt-sove').textContent=navn==='Julaften'?'God jul! 🎄 Klokkene har ringt jula inn.':'Det er i dag! 🎉';return}
+  const nt=Math.max(0,Math.ceil((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/DAG));$('nt-sove').textContent=nt===0?'Det er i dag!':nt===1?'Bare én natt å sove!':`${nt} netter å sove`;
+  const y=n.getFullYear(),forrige=new Date(n>new Date(y,11,24,17)?y:y-1,11,24,17),jul=merk().find(m=>m[0]==='Julaften')[1],p=Math.min(100,Math.max(0,Math.round((n-forrige)/(jul-forrige)*100)));$('nt-bar').style.width=p+'%';$('nt-barp').textContent=`Dere er ${p} % av veien fram til julaften.`}
+ function velg(m){valgt=m;mal=m[1];$('nt-h').textContent=m[0];$('nt-dato').textContent=dato(m[1])+(m[0]==='Julaften'?' kl. 17':'');
+  $('nt-liste').innerHTML=merk().map(([navn,d,tekst],k)=>`<li><button type="button" data-mi="${k}" aria-pressed="${navn===m[0]}"><b>${navn}</b><span>${dato(d)} · ${om(d)}</span><small>${tekst}</small></button></li>`).join('');tegn()}
+ $('when').onclick=()=>{const l=merk();velg(l.find(m=>m[0]==='Julaften'));$('nt-tommy').textContent=TOM(Math.round((mal-new Date)/DAG));nd.showModal?.();clearInterval(tik);tik=setInterval(tegn,1000)};
+ nd.addEventListener('close',()=>clearInterval(tik));$('nt-lukk').onclick=nd.querySelector('.nt-x').onclick=()=>nd.close();
+ nd.addEventListener('click',e=>{if(e.target===nd)nd.close();const b=e.target.closest('[data-mi]');if(b)velg(merk()[+b.dataset.mi])});
+ $('nt-del').onclick=async()=>{const t=`${$('nt-sove').textContent} til ${valgt[0].toLowerCase()}! 🎄 Følg nedtellingen i Christ-Mess?`;try{if(navigator.share){await navigator.share({title:'Christ-Mess?',text:window.JP?JP.t(t):t,url:HOME});return}}catch(e){if(e?.name==='AbortError')return}copy(t+' '+HOME,'Nedtellingen er kopiert')};
+}
 // ---- Tommy Tomte: alltid nede i hjørnet. Trykk = hjelp til siden som vises; ?-knappen = andre spørsmål og feil
 if(window.JP)JP.vern=()=>{const a=[];for(const i of D.items.values())a.push(i.name,i.note);for(const b of D.boxes.values())a.push(b.name,b.note,b.place);for(const s of D.shop.values())a.push(s.text);return a};
 const VITS=['Visste du? LED-lys bruker mye mindre strøm enn gamle lyspærer, og de blir nesten ikke varme.','Visste du? Vikle lysslyngen rundt et stykke papp før du pakker den ned. Da er den ikke en floke neste jul.','Visste du? Fukt er den verste fienden til pynten. Pakk eskene tørt, og helst ikke rett på et kaldt kjellergulv.','Visste du? Å lime en kule eller sy på et nytt bånd sparer både penger og søppel. Prøv å reparere før dere kjøper nytt.','Vits: Hva sier nissen når alt er på plass? Ho-ho-hold orden!','Vits: Hvorfor gikk juletreet til frisøren? Det trengte en trim før jul.','Vits: Hva kaller du en nisse som aldri finner pynten? En Christ-Mess-nisse. Det er derfor jeg finnes.','Vits: Hvorfor sladrer aldri nissen? Han holder tett om gavene hele året.'];

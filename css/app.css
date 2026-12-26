@@ -173,3 +173,23 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 @keyframes hopp{0%,86%,100%{transform:none}90%{transform:translateY(-12px) rotate(-4deg)}95%{transform:translateY(0) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){#tommy.forste,#tm:not([hidden]) #tm-txt,#tm:not([hidden]) .tm-vits,.tm-prikk i{animation:none}}
 #tommy.forste.unna{animation:none}
+/* Nedtellingen: innbydende knapp og eget vindu */
+.when-rad{margin:22px 0 0}.hi #when{font:inherit;font-size:16px;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:6px 14px 6px 8px;border-radius:999px;border:2px solid var(--gold);background:color-mix(in srgb,var(--panel) 90%,transparent);box-shadow:var(--sh);transition:transform .15s}
+.hi #when:hover{transform:translateY(-2px)}.hi #when b{font-family:var(--tusj);font-weight:400;font-size:24px;color:var(--red);letter-spacing:.5px;line-height:1}
+.nt-ikon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--red);font-size:18px;animation:nt-rist 4s ease-in-out infinite}.nt-pil{font-size:22px;color:var(--mut);margin-left:2px}
+@keyframes nt-rist{0%,88%,100%{rotate:0deg}92%{rotate:-14deg}96%{rotate:10deg}}
+#nedt{width:min(460px,calc(100% - 24px));border-radius:24px;overflow:hidden}#nedt .acts{padding:0 20px 18px}
+.nt-topp{position:relative;background:var(--red);color:#fff;text-align:center;padding:20px 50px 18px}.nt-topp .nt-x{color:#fff}.nt-over{margin:0;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;opacity:.9}
+#nt-h{font-family:var(--tusj);font-weight:400;font-size:34px;letter-spacing:1px;margin:2px 0}.nt-dato{margin:0;font-size:15px;opacity:.95}
+.nt-ur{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:16px 20px 6px}.nt-ur div{background:var(--soft);border-radius:14px;padding:10px 4px;text-align:center}
+.nt-ur b{display:block;font-family:var(--tusj);font-weight:400;font-size:30px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}.nt-ur small{font-size:13px;color:var(--mut)}
+.flipp{animation:flipp .35s ease}@keyframes flipp{0%{transform:translateY(-6px);opacity:.3}100%{transform:none;opacity:1}}
+.nt-sove{text-align:center;font-weight:600;font-size:17px;margin:8px 20px 10px}.nt-bar{margin:0 20px;height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.nt-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--gold),var(--red));border-radius:99px;transition:width .6s}
+#nedt .hint{margin:6px 20px 0;font-size:14px}#nedt h3{margin:16px 20px 0;font-size:17px}
+.nt-liste{list-style:none;margin:8px 20px 0;padding:0;display:grid;gap:6px}.nt-liste button{width:100%;text-align:left;display:grid;gap:1px;padding:9px 12px;border-radius:14px;border:2px solid var(--line);background:none;color:inherit;font:inherit;cursor:pointer;min-height:48px}
+.nt-liste button[aria-pressed=true]{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,transparent)}.nt-liste span{font-size:14px;color:var(--mut)}.nt-liste small{font-size:13px;color:var(--mut)}
+.nt-tommy{display:flex;gap:10px;align-items:flex-end;margin:14px 20px 12px}.nt-tommy img{height:62px;flex:none}.nt-tommy p{margin:0;background:var(--soft);border:2px solid var(--ink);border-radius:16px 16px 16px 4px;padding:9px 12px;font-size:15px;line-height:1.4}
+@media(prefers-reduced-motion:reduce){.nt-ikon,.flipp{animation:none}}
+.hi #when{margin:0;opacity:1}.when-rad{margin:16px 0 0}
+#nedt{max-height:calc(100svh - 24px);overflow:auto;overscroll-behavior:contain}
+.nt-liste button{justify-content:stretch;grid-template-columns:1fr}
