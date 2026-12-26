@@ -1,0 +1,84 @@
+# Funnlogg – Tomte-familien
+
+Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
+Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
+
+## Runde 1 – 2026-12-26
+Versjon: nynorsk som standard, ny topplinje (hjem, søk, hjelpemidler, Nissehuset), Tommy i hjørnet, nissetema i stedet for pepperkaker.
+Kjørt med `node tester/familien/brukertest.js` (app og nettversjon). Alle åtte fullførte oppgaven sin, unntatt Bestefar.
+
+| Profil | Oppgave | Resultat | Trykk |
+|---|---|---|---|
+| Mamma | Pakk én eske til kode, finn koden til familien | ✓ | 11 + 1 |
+| Pappa | Hvilken eske er stjerna i, og hvor står den? | ✓ | 1 + skriving |
+| Bestemor | Legg inn arvestykket med historien, finn det igjen | ✓ | 9 |
+| Bestefar | Merk «trenger reparasjon» fra Samlingen | ✗ | – |
+| Onkel | Bli med som gjest, finn hva som lagres | ✓ | 7 |
+| Tante | Tre ting på handlelista, kopier til melding | ✓ | 7 |
+| Søster | Nisselinsa: ta bilde og godkjenn | ✓ | 5 |
+| Bror | Utforsk, ingenting forsvinner ved et uhell | ✓ | 3 |
+
+### Mamma Tomte
+- ✅ Koden til familien ligger nå 1 trykk unna (Nissehuset i topplinja). Før lå den nederst på forsiden.
+- ⏳ **M** Ingen «Del invitasjon»-knapp. Koden må skrives av eller kopieres for hånd. *Forslag: Del-knapp med lenke som fyller ut koden (forbedring B).*
+- ⏳ **L** Koden i Nissehuset er bare 12 px. Den skal leses opp og sendes, så den bør være stor og ha en Kopier-knapp.
+- ⏳ **L** Å pakke én eske tar 11 trykk (kategori, plass og ferdig hver for seg). Det går greit, men kategori kan foreslås automatisk fra det som ligger i eska.
+
+### Pappa Tomte
+- ✅ Det nye søket viser eske og plass med én gang, før han trykker på noe mer.
+- ⏳ **M** Knappene i topplinja (søk, hjelpemidler, hjem) er 44 px. Med hansker trenger han 48 px. Menyen nederst er 54 px ✓.
+
+### Bestemor Tomte (150 % tekst, redusert bevegelse)
+- ✅ Ingen animasjoner og ingen snø når iPaden ber om rolig side. Minste skrift er 18,8 px.
+- ✅ Søk på «1962» finner arvestykket.
+- ⏳ **M** «Legg til» har ikke felt for historie/notat. Hun må lagre, åpne tingen igjen og skrive historien (+3 trykk). *Forslag: notatfelt i «Legg til».*
+
+### Bestefar Tomte (140 % tekst)
+- 💬 **H** Han kan ikke merke «trenger reparasjon» fra Samlingen. Bare «Ødelagt» finnes der, og reparasjon kan bare settes fra Nisselinsa. *Forslag i tråd med regelen om at begge ikke kan være på samtidig: ett valg med tre knapper: «I orden / Trenger reparasjon / Ødelagt».*
+- ⏳ **M** Med stor tekst kuttes nedtrekkslistene i redigeringsvinduet («Lys oç», «Kjøkke»). Feltene bør ligge under hverandre når teksten er stor.
+- ✅ «Fiksa» på Handlelista virker.
+- ⏳ **L** «18 dagar til tjuandedag» står med lys skrift rett på bildet og er vanskelig å lese.
+
+### Onkel Tomte (personvern 5/5)
+- ✅ Gjest uten e-post, med kode fra Mamma.
+- ✅ Tommy på innloggingskortet forteller hvem som ser pynten før han velger noe. I hjelpen står det hva som lagres om ham og hvordan han sletter kontoen.
+- ✅ «Kopier feilinfo» tar ikke med navn, hus eller e-post.
+- ⏳ **M** Personvernsvaret nevner ikke at robot-sjekken (Cloudflare) og lagringen (Supabase, Stockholm) er tredjeparter. Han vil spørre om det. *Forslag: én setning til i svaret.*
+
+### Tante Tomte
+- ✅ Tre ting lagt til, og den kopierte lista har alle tre. Den kopieres på nynorsk, og det brukerne har skrevet selv, endres ikke.
+- ⏳ **L** Hun vil heller trykke «Del» enn «Kopier». *Forslag: Del-knapp (Web Share) på telefon.*
+
+### Søster Tomte (liten iPhone, mørk modus)
+- ✅ Mørk modus på telefonen gir nattdrakt. Nisselinsa lagret 3 funn.
+- ⏳ **L** På 320 px vises ikke «Godkjenn» før hun har trykket «Sjå over» (5 trykk i stedet for 4).
+
+### Bror Tomte (9 år)
+- ✅ Tommy forklarer forsiden på 34 ord. «Tøm alt» spør først, og ingenting forsvant.
+- ✅ Han fant Nisselinsa i menyen nederst.
+- ⏳ **L** Menytekstene nederst er 12,5 px. Han leser best fra 14 px.
+- ⏳ **L** Forsiden har 44 ord på første skjermbilde. Målet hans er 40.
+
+### Felles
+- 🔧 **M** Tommy i hjørnet kunne dekke den nederste «Endre»-knappen i lister. Han går nå unna mens man ruller og kommer tilbake når man stopper.
+- ⏳ **M** Nynorsken lages av en ordliste over bokmålsteksten. Stikkprøvene er gode, men en som skriver nynorsk bør lese korrektur, særlig verbformer i sjeldne setninger.
+- 💬 Tittelforslaget «Christ-Mess» (se under).
+
+### Tittel: «Christ-Mess» – familien i rollen (vurdering, ikke måling)
+- **Søster og Tante:** liker det. Det er morsomt, kort og lett å dele.
+- **Mamma:** liker ironien («fra rot til orden»), men en engelsk tittel passer dårlig når nynorsk er hovedmålet.
+- **Pappa:** bryr seg ikke, bare han finner stjerna.
+- **Bestemor og Bestefar:** kan oppleve «Christ» som respektløst om jula, og forstår ikke ordspillet på engelsk.
+- **Onkel:** navnet brukes allerede av andre, så det blir vanskelig å finne og å eie.
+- **Bror:** klarer ikke å lese eller uttale det.
+
+### Hjelpemidler: gjort nå og senere
+**Gjort nå (gratis, i nettleseren):** tekststørrelse 100–175 %, sterkere kontrast, rolig side (ingen bevegelse, ingen snø), opplesing med enhetens egen stemme, nynorsk/bokmål, ingen beskjed bare med lyd, musikk/snø/natt samlet ett sted.
+**Senere (krever mer ressurser):**
+- Talestyring og diktering: nettleserens talegjenkjenning sender lyd til Google, og Onkel vil ha et valg.
+- Bedre norsk stemme (skytjeneste koster per tegn). I dag avhenger stemmen av enheten.
+- Lettlest versjon av alle tekster, testet med ekte brukere.
+- Tegnspråkvideoer i hjelpen.
+- Full gjennomgang av universell utforming (WCAG 2.1 AA) med skjermleser og hjelpemiddelbrukere.
+- Innstillingene følger kontoen på tvers av enheter (krever en endring i databasen). I dag lagres de per enhet.
+- Engelsk som tredje språk.

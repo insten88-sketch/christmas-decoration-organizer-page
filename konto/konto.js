@@ -6,12 +6,12 @@ const sb=C.url&&C.key?supabase.createClient(C.url,C.key,{auth:{flowType:'pkce'}}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const FEIL={captcha_failed:'Robot-sjekken feilet. Last siden på nytt og prøv igjen.',otp_expired:'Lenken er brukt eller utløpt. Be om en ny.',over_email_send_rate_limit:'Det er sendt for mange e-poster nå. Vent litt og prøv igjen.',over_request_rate_limit:'For mange forsøk. Vent litt og prøv igjen.',email_address_invalid:'E-postadressen ser ikke riktig ut.',signup_disabled:'Registrering er stengt akkurat nå.',anonymous_provider_disabled:'Gjeste-innlogging er ikke skrudd på ennå.',P0001:'Du kan være med i opptil tre hjem. Forlat ett først.',P0002:'Fant ingen hus med den koden. Sjekk at den er skrevet riktig.'};
 const feil=e=>FEIL[e?.code]||(e?.name==='AuthRetryableFetchError'?'Fikk ikke kontakt. Sjekk nettforbindelsen.':'Noe gikk galt. Prøv igjen.');
-// Pepperkake-avatarer: brun figur med glasur-skjerf i valgt farge
-const AVATARER=[['pepper','#e8c79a'],['rod','#d84b3d'],['gronn','#2fa66b'],['bla','#4a90d9'],['rosa','#e07aae'],['gull','#e7b53c']];
-const tegn=(f='#e8c79a',s=60)=>`<svg viewBox="0 0 64 64" width="${s}" height="${s}" aria-hidden="true"><g fill="#a9621f"><circle cx="32" cy="14" r="9"/><path d="M20 30c0-5 5-8 12-8s12 3 12 8v6c0 3-3 5-6 5l3 13c0 2-3 3-5 3h-8c-2 0-5-1-5-3l3-13c-3 0-6-2-6-5z"/><path d="M8 34l12-4 1 7-11 4c-2 .5-4-1-4-3s1-3 2-4z"/><path d="M56 34L44 30l-1 7 11 4c2 .5 4-1 4-3s-1-3-2-4z"/></g><g fill="#fff"><circle cx="28" cy="13" r="1.6"/><circle cx="36" cy="13" r="1.6"/><path d="M27 17q5 3 10 0" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></g><path d="M23 24h18l-2 4H25z" fill="${f}"/><circle cx="32" cy="36" r="2" fill="${f}"/><circle cx="32" cy="43" r="2" fill="${f}"/></svg>`;
-const fargeAv=a=>(AVATARER.find(x=>x[0]===a)||AVATARER[0])[1];
+// Nisse-avatarer i Tommy-stil: høy lue i valgt farge, dusk, pelskant, skjegg og nese. ID-ene er de samme som før, så lagrede valg virker.
+const AVATARER=[['rod','#d03a2f','rød'],['gronn','#2f9463','grønn'],['bla','#3f7fc8','blå'],['rosa','#d96aa2','rosa'],['gull','#dda12f','gul'],['pepper','#8a5a3c','brun']];
+const tegn=(f='#d03a2f',s=60)=>`<svg viewBox="0 0 64 64" width="${s}" height="${s}" aria-hidden="true"><path d="M33 3C27 9 18 22 13 35h38C47 24 40 10 33 3z" fill="${f}"/><path d="M33 3C29 10 24 22 21 35" stroke="#0002" stroke-width="2" fill="none"/><circle cx="33" cy="4.5" r="4" fill="#f4f1ec"/><path d="M13 47c0 9 8 15 19 15s19-6 19-15V40H13z" fill="#ece8e2"/><path d="M14 42c2 12 9 18 18 18s16-6 18-18" fill="#f7f5f1"/><rect x="9" y="32" width="46" height="10" rx="5" fill="#e3ded6"/><circle cx="32" cy="45" r="5" fill="#eeab95"/></svg>`;
+const avatarAv=a=>AVATARER.find(x=>x[0]===a)||AVATARER[0],fargeAv=a=>avatarAv(a)[1];
 // steg: [overskrift, tekst, knapp, felt]
-const STEG={start:['Julepynten vår','Pakk ned, finn fram, og ha orden på julepynten år etter år.'],ny:['Lag en pepperkakekonto','Det er gratis, og pynten deles bare med hjemmet ditt.','Send meg en lenke','e'],inn:['Logg inn','Velkommen tilbake!','Send meg en lenke','e'],post:['Sjekk e-posten','']};
+const STEG={start:['Julepynten vår','Pakk ned, finn fram, og ha orden på julepynten år etter år.'],ny:['Lag en nissekonto','Det er gratis, og pynten deles bare med hjemmet ditt.','Send meg en lenke','e'],inn:['Logg inn','Velkommen tilbake!','Send meg en lenke','e'],post:['Sjekk e-posten','']};
 let steg='',kilder=[],epost=false,bruker=null,hjem=[],aktivt=null;
 function vis(s,tekst){
   steg=s;const[h,t,k,f='']=STEG[s];$('k-h').textContent=h;$('k-t').textContent=tekst||t;$('k-valg').hidden=s!=='start';$('k-feil').textContent='';
@@ -44,16 +44,24 @@ async function gjest(){
 $('k-valg').onclick=e=>{const s=e.target.closest('button')?.dataset.steg;if(s){vis(s);($('k-med').querySelector('button')||$('k-e')).focus()}};
 $('k-med').onclick=e=>{const p=e.target.closest('button')?.dataset.med;if(p)med(p)};
 $('k-gjest').onclick=gjest;
+const spSync=()=>document.querySelectorAll('#k-sprak [data-sprak]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sprak===(window.JP?.inn.sprak||'nb')));spSync();
+$('k-sprak').onclick=e=>{const v=e.target.closest('[data-sprak]')?.dataset.sprak;if(v&&window.JP){JP.sett('sprak',v);spSync()}};
+window.tommyEkstra={faq:[
+ ['lagres','Hvor lagres pynten, og hva lagres om meg?','Pynten og bildene lagres i huset ditt, og bare de som er med i huset, ser dem. Om deg lagres bare kallenavnet, nissen du valgte og e-posten hvis du logget inn med den. Gjester har ingen e-post. Du kan slette kontoen din i <b>Nissehuset</b> øverst.'],
+ ['inviter','Hvordan blir familien med?','Trykk på <b>Nissehuset</b> øverst. Der står koden til huset. Send koden til familien. De velger <b>Fortsett som gjest</b> eller logger inn, og skriver koden under <b>Bli med</b>.'],
+ ['bilde','Hvordan legger jeg inn pynt med bilde?','Åpne <b>Samlingen</b> og trykk <b>Ta bilde</b>. Ta bilde av pynten og gi den et navn. Ingenting lagres før du godkjenner det.']],
+ sider:[['x:konto','Nissehuset','Kontoen din, huset og koden til familien']],gjor:id=>{if(id==='konto')$('b-konto').click()}};
+$('k-tommy').onclick=()=>{const t=$('k-tips'),vis=t.hidden;t.hidden=!vis;$('k-tommy').setAttribute('aria-expanded',vis)};
 $('k-bytt').onclick=()=>vis(steg==='inn'?'ny':'inn');
 $('kf').onsubmit=async e=>{
   e.preventDefault();const email=$('k-e').value.trim(),s=steg;$('k-feil').textContent='';travel(true);let r;
   const captchaToken=await capToken();if(captchaToken==='')return capFeil();$('k-feil').textContent='';
   try{r=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+'/',captchaToken}})}catch(x){r={error:x}}
   capBrukt();travel(false);if(r.error)return void($('k-feil').textContent=feil(r.error));
-  vis('post',`Vi har sendt en lenke til ${email}. Trykk på den for å ${s==='ny'?'fullføre pepperkakekontoen':'logge inn'}. Lenken virker en liten stund.`);
+  vis('post',`Vi har sendt en lenke til ${email}. Trykk på den for å ${s==='ny'?'fullføre nissekontoen':'logge inn'}. Lenken virker en liten stund.`);
 };
 // ---- Hjem: last profil + medlemskap, og vis oppsett hvis det trengs
-let valgtAvatar='pepper',valgtNavn='';
+let valgtAvatar='rod',valgtNavn='';
 const SLAG={ned:['Pakket ned','📦'],opp:['Funnet fram','🎄'],scan:['Scannet','📸'],lagt:['Lagt til','✨']};
 const KLASS=(o,n)=>{if(!o)return n.photo?'scan':'lagt';if(n.photo&&n.photo!==o.photo)return'scan';if(n.out===false&&n.box&&(o.out!==false||o.box!==n.box))return'ned';if(n.out===true&&o.out!==true)return'opp';return null};
 async function lastHjem(){
@@ -61,11 +69,11 @@ async function lastHjem(){
   const[{data:pr},{data:ms}]=await Promise.all([
     sb.from('profil').select('avatar,navn,aktivt_hjem').eq('user_id',uid).maybeSingle(),
     sb.from('medlem').select('rolle,hjem:hjem_id(id,navn,adresse,kode)').eq('user_id',uid)]);
-  hjem=(ms||[]).map(m=>({...m.hjem,rolle:m.rolle})).filter(h=>h.id);valgtAvatar=pr?.avatar||'pepper';valgtNavn=pr?.navn||'';
+  hjem=(ms||[]).map(m=>({...m.hjem,rolle:m.rolle})).filter(h=>h.id);valgtAvatar=pr?.avatar||'rod';valgtNavn=pr?.navn||'';
   aktivt=hjem.find(h=>h.id===pr?.aktivt_hjem)?.id||hjem[0]?.id||null;
 }
 function visAvatarvalg(container,valgt){
-  container.innerHTML=AVATARER.map(([k])=>`<button type="button" class="av-knapp${k===valgt?' valgt':''}" data-av="${k}" aria-pressed="${k===valgt}" aria-label="Pepperkake ${k}">${tegn(fargeAv(k),46)}</button>`).join('');
+  container.innerHTML=AVATARER.map(([k])=>`<button type="button" class="av-knapp${k===valgt?' valgt':''}" data-av="${k}" aria-pressed="${k===valgt}" aria-label="Nisse med ${avatarAv(k)[2]} lue">${tegn(fargeAv(k),46)}</button>`).join('');
 }
 function visOppsett(){
   $('k-kort').hidden=true;$('oppsett').hidden=false;$('inn').hidden=false;document.body.classList.add('ute');
@@ -129,19 +137,19 @@ function startApp(){
   const m=lagret(sessionStorage,'mål');lagret(sessionStorage,'mål',null);if(m)history.replaceState(null,'','/'+m);else if(location.search)history.replaceState(null,'','/'+location.hash);
   if(!appLastet){appLastet=true;const s=document.createElement('script');s.src='js/app.js';s.onload=()=>{document.body.classList.remove('ute');$('inn').hidden=true};s.onerror=()=>{appLastet=false;vis('start');$('k-feil').textContent='Siden lot seg ikke laste. Prøv igjen.'};document.body.append(s)}
   else{document.body.classList.remove('ute');$('inn').hidden=true}
-  $('b-konto').hidden=false;$('b-kapp').hidden=false;visKonto();
+  $('b-konto').hidden=false;$('b-kapp').hidden=false;visKonto();$('b-konto-fig').innerHTML=tegn(fargeAv(valgtAvatar),30);
 }
 // ---- Kontodialog: avatar, hjem, invitasjonskode, bytte/forlate, logg ut, slett
 function visKonto(){
-  $('ko-avatar').innerHTML=tegn(fargeAv(valgtAvatar),52);
+  $('ko-avatar').innerHTML=tegn(fargeAv(valgtAvatar),52);$('b-konto-fig').innerHTML=tegn(fargeAv(valgtAvatar),30);
   $('ko-e').textContent=bruker.email||(bruker.is_anonymous?'Gjest – ikke lagret ennå':'Innlogget');
   $('ko-gjest').hidden=!bruker.is_anonymous;
-  $('ko-hjem').innerHTML=hjem.map(h=>`<div class="hj-rad${h.id===aktivt?' na':''}"><div><b>${esc(h.navn)}</b>${h.adresse?`<small>${esc(h.adresse)}</small>`:''}<span class="kode">Kode: ${esc(h.kode)}</span></div><div class="hj-akt">${h.id===aktivt?'<span class="namerke">Aktivt</span>':`<button data-bytt="${h.id}">Bytt hit</button>`}<button class="plain" data-forlat="${h.id}">Forlat</button></div></div>`).join('')||'<p class="pk-tips">Du har ingen hjem ennå.</p>';
+  $('ko-hjem').innerHTML=hjem.map(h=>`<div class="hj-rad${h.id===aktivt?' na':''}"><div><b translate="no">${esc(h.navn)}</b>${h.adresse?`<small>${esc(h.adresse)}</small>`:''}<span class="kode">Kode: ${esc(h.kode)}</span></div><div class="hj-akt">${h.id===aktivt?'<span class="namerke">Aktivt</span>':`<button data-bytt="${h.id}">Bytt hit</button>`}<button class="plain" data-forlat="${h.id}">Forlat</button></div></div>`).join('')||'<p class="pk-tips">Du har ingen hjem ennå.</p>';
   $('ko-legg').hidden=hjem.length>=3;
 }
 $('b-konto').onclick=()=>{$('ko-sl').hidden=true;$('ko-ny').hidden=true;$('ko-feil').textContent='';$('ko-kallenavn').value=valgtNavn;visAvatarvalg($('ko-avatarvalg'),valgtAvatar);$('konto').showModal()};
 $('ko-lukk').onclick=()=>$('konto').close();
-$('ko-avatarvalg').addEventListener('click',async e=>{const k=e.target.closest('[data-av]')?.dataset.av;if(!k)return;valgtAvatar=k;visAvatarvalg($('ko-avatarvalg'),k);$('ko-avatar').innerHTML=tegn(fargeAv(k),52);await lagreAvatar()});
+$('ko-avatarvalg').addEventListener('click',async e=>{const k=e.target.closest('[data-av]')?.dataset.av;if(!k)return;valgtAvatar=k;visAvatarvalg($('ko-avatarvalg'),k);$('ko-avatar').innerHTML=tegn(fargeAv(k),52);$('b-konto-fig').innerHTML=tegn(fargeAv(k),30);await lagreAvatar()});
 $('ko-hjem').addEventListener('click',async e=>{
   const bytt=e.target.closest('[data-bytt]')?.dataset.bytt,forlat=e.target.closest('[data-forlat]')?.dataset.forlat;
   if(bytt){e.target.disabled=true;await sb.from('profil').upsert({user_id:bruker.id,aktivt_hjem:bytt});location.reload()}
@@ -163,7 +171,7 @@ $('ko-ja').onclick=async()=>{
 // ---- Kappleiken: stilling mellom medlemmene, og familiens oppsett (premie + utfordringer) ----
 let kl={utfordringer:['ned','opp','scan'],premie:'',fra:null,til:null};
 const innafor=t=>{const d=String(t).slice(0,10);return(!kl.fra||d>=kl.fra)&&(!kl.til||d<=kl.til)};
-const navnAv=(id,p)=>p?.navn||(id===bruker.id?(bruker.email?.split('@')[0]||'Du'):'Pepperkake');
+const navnAv=(id,p)=>p?.navn||(id===bruker.id?(bruker.email?.split('@')[0]||'Du'):'Nisse');
 async function visKappleik(){
   const H=aktivt;$('kp-feil').textContent='';$('kp-stilling').innerHTML='<p class="pk-tips">Henter stillingen …</p>';
   let ms,akt,klr;
@@ -181,7 +189,7 @@ async function visKappleik(){
   const rang=ids.map(i=>({i,p:prof[i],t:tall[i]})).sort((x,y)=>y.t.sum-x.t.sum),led=rang[0]?.t.sum||0;
   $('kp-premie-vis').innerHTML=kl.premie?`🏆 Premie: <b>${esc(kl.premie)}</b>`:'<span class="pk-tips">Ingen premie valgt ennå – familien bestemmer!</span>';
   $('kp-per').textContent=kl.fra||kl.til?`Teller ${kl.fra?'fra '+kl.fra:''}${kl.til?' til '+kl.til:''}`.trim():'Teller alt som er registrert';
-  $('kp-stilling').innerHTML=rang.map((r,n)=>`<div class="kp-rad${n===0&&led>0?' leder':''}"><span class="kp-nr">${n===0&&led>0?'👑':n+1}</span><span class="kp-fig">${tegn(fargeAv(r.p?.avatar),40)}</span><div class="kp-navn"><b>${esc(navnAv(r.i,r.p))}</b><small>${utf.map(k=>`${SLAG[k][1]} ${r.t[k]}`).join('   ')}</small></div><span class="kp-sum">${r.t.sum}</span></div>`).join('')||'<p class="pk-tips">Ingen medlemmer ennå.</p>';
+  $('kp-stilling').innerHTML=rang.map((r,n)=>`<div class="kp-rad${n===0&&led>0?' leder':''}"><span class="kp-nr">${n===0&&led>0?'👑':n+1}</span><span class="kp-fig">${tegn(fargeAv(r.p?.avatar),40)}</span><div class="kp-navn"><b translate="no">${esc(navnAv(r.i,r.p))}</b><small>${utf.map(k=>`${SLAG[k][1]} ${r.t[k]}`).join('   ')}</small></div><span class="kp-sum">${r.t.sum}</span></div>`).join('')||'<p class="pk-tips">Ingen medlemmer ennå.</p>';
   $('kp-premie').value=kl.premie||'';$('kp-fra').value=kl.fra||'';$('kp-til').value=kl.til||'';
   [...$('kp-utf').querySelectorAll('input')].forEach(c=>c.checked=utf.includes(c.value));
 }

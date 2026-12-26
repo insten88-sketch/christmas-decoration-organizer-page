@@ -4,6 +4,7 @@ module.exports=async()=>{const b=await chromium.launch({args:['--use-fake-device
 const mk=async(opt,cfg={})=>{const c=await b.newContext({viewport:{width:1280,height:800},...opt}),p=await c.newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>/undef|error/i.test(m.text())&&console.log('KONSOLL',m.text()));
 for(const f in LIB)await p.route('**/'+f,r=>r.fulfill({path:path.join(__dirname,'../node_modules',LIB[f]),contentType:'text/javascript'}));
 if(cfg.dato)await p.clock.setFixedTime(new Date(cfg.dato));
+await p.addInitScript(l=>{window.JP_STD={sprak:l}},cfg.sprak||'nb');
 await p.addInitScript(cfg=>{const s={...cfg.data||{}},subs=[],A={};let n=0;const snap=c=>({metadata:{fromCache:false},docs:Object.entries(s).filter(([k])=>k.startsWith(c+'/')).map(([k,v])=>({id:k.split('/')[1],data:()=>Object.freeze({...v})}))});const em=()=>subs.forEach(([c,f])=>f(snap(c)));window.S=s;window.A=A;window.calls=[];window.fail='';
 const db={doc:k=>({set:async v=>{if(Object.values(v).includes(undefined))console.log('undef',k);s[k]=v;em()},delete:async()=>{delete s[k];em()}}),collection:c=>({onSnapshot:f=>{subs.push([c,f]);setTimeout(()=>f(snap(c)),20)}})};
 const sample=async()=>{};sample.limits=async()=>({maxPromptBytes:1,...(cfg.img===false?{}:{images:{maxCount:5}})});sample.json=async(p,o)=>{calls.push([p.length,o.images.size]);await new Promise(r=>setTimeout(r,250));if(window.fail)throw{code:window.fail};return window.ans};
