@@ -30,7 +30,7 @@ const inBox=id=>items().filter(i=>i.box===id&&st(i)==='in'),of=s=>items().filter
 const bn=b=>b.code||'Eske '+b.no,ib=b=>b.code?'eska '+b.code:'eske '+b.no,nk=s=>String(s||'').toUpperCase().replace(/[^A-ZÆØÅ0-9]/g,''),byCode=s=>{const k=nk(s);return k&&boxes().find(b=>nk(bn(b))===k||!b.code&&k===String(b.no))},
 // kort merke til fliser: symbol og nummer når koden følger malen, ellers koden selv
 tile=b=>{const m=K[b.kat]&&String(b.code||'').match(/^(\S+) (\d+)$/);return m&&m[1]===K[b.kat][1]?sym(b.kat)+m[2]:b.code?sym(b.kat)+esc(String(b.code).slice(0,4)):esc(b.no)},
-qty=i=>i.qty>1?' × '+i.qty:'',one=a=>a[Math.random()*a.length|0],calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+qty=i=>i.qty>1?' × '+i.qty:'',one=a=>a[Math.random()*a.length|0],calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.classList.contains('rolig');
 const IN={Soverom:'på soverommet',Bad:'på badet',Stue:'i stua','Kjøkken':'på kjøkkenet',Gang:'i gangen',Ute:'ute',Annet:'et sted i huset'};
 
 const chain={};
@@ -93,7 +93,7 @@ function home(){
   else if(s==='jul'||s==='finn'&&out&&!inn){h='God jul!';p=out?`${ting(out)} er registrert framme. Resten kan vente til jula er over.`:'Nyt pynten nå. Når jula er over, begynner vi med blanke ark og én eske om gangen.';c1=['Ta bilde av det som står framme','ny'];c2=inn?['Finn noe i eskene','finn']:['Start første eske','pakk']}
   else if(s==='pakk'&&(out||!inn)){h=inn?'Skal vi ta en eske til?':'Klar for å pakke ned jula?';p=out?`${ting(out)} står framme.`:'Blanke ark: finn fram én tom eske, så tar vi det derfra.';c1=[inn?'Pakk neste eske':'Start første eske','pakk'];c2=['Rydd en gammel eske','gammel']}
   else if(inn){h=s==='pakk'?'Jula er i boks':s==='finn'?'Nå skal det pyntes!':'Pynten sover trygt';p=`${ting(inn)} ligger i ${D.boxes.size===1?'én eske':D.boxes.size+' esker'}. ${s==='finn'?'Hva skal fram først?':'Jeg vet hvor alt er.'}`;c1=['Finn fram pynten','finn'];c2=['Skann en eske','les']}
-  else{h='Julepynten vår';p='Åpne en eske, ta bilde av innholdet, så holder jeg orden på resten.';c1=['Rydd en gammel eske','gammel'];c2=['Ta bilde av pynt','ny']}
+  else{h='Christ-Mess?';p='Åpne en eske, ta bilde av innholdet, så holder jeg orden på resten.';c1=['Rydd en gammel eske','gammel'];c2=['Ta bilde av pynt','ny']}
   $('h1').textContent=h;$('hst').textContent=line||p;[[$('cta1'),c1],[$('cta2'),c2]].forEach(([e,c])=>{e.hidden=false;e.textContent=c[0];e.dataset.do=c[1]});
   const n=need().length+extra().length;
   $('mods').innerHTML=[['data-go="pakk"','eske-lukket','Pakk ned',opne().length?`${opne().length} åpen${opne().length>1?'e esker':' eske'}`:'Én eske om gangen'],['data-go="finn"','eske-apen','Finn fram',inn?`${ting(inn)} i ${D.boxes.size===1?'1 eske':D.boxes.size+' esker'}`:'Søk eller skann en eske'],['data-lens="ny"','krans','Nisselinsa',cands.length?`${cands.length} venter på godkjenning`:'Pek på pynten, så kjenner jeg den igjen'],['data-go="samling"','kule-gold','Samlingen',D.items.size?ting(D.items.size):'Alt dere har, i kategorier'],['data-go="handle"','kule-red','Handlelista',n?`${ting(n)} å skaffe`:'Ødelagt eller borte havner her'],['data-go="koder"','lapp','Koder og QR','Tusjkoder og merkelapper']].map(([a,i,t,u])=>`<button ${a}><img src="img/${i}.webp" alt="" loading="lazy"><b>${t}</b><small>${u}</small></button>`).join('');
@@ -132,7 +132,7 @@ const HP=['Batterier','Lyspærer','Skjøteledning til ute','Pyntekroker','Nye es
 const need=()=>items().filter(i=>(i.broken||i.lost||i.fix)&&!i.skip),extra=()=>vals('shop').sort((a,b)=>cmp(a.text,b.text));
 function shop(){
   const n=need(),x=extra(),t=n.length+x.length;
-  $('hp').textContent=t?`${t} ting å skaffe før neste jul.`:'Tom liste. Det dere melder som ødelagt eller ikke finner, havner her av seg selv.';$('hcopy').hidden=!t;
+  $('hp').textContent=t?`${t} ting å skaffe før neste jul.`:'Tom liste. Det dere melder som ødelagt eller ikke finner, havner her av seg selv.';{const f=items().reduce((s,i)=>s+(i.fiksa||0),0);$('h-gronn').hidden=!f;$('h-gronn').textContent=f?`♻️ Dere har reparert ${f} ting i stedet for å kjøpe nytt. Bra for lommeboka og for jorda.`:''}$('hcopy').hidden=!t;$('hdel').hidden=!t||!navigator.share;
   $('shop').innerHTML=n.map(i=>`<li>${thumb(i)||`<span class="ic">${sym(katOf(i))}</span>`}<div><b>${esc(i.name+qty(i))}</b><small>${i.broken?'Ødelagt':i.fix?'Trenger reparasjon':'Ikke funnet'}${i.note?', '+esc(i.note):''}</small></div><button class="go" data-bought="${esc(i.id)}">Kjøpt</button><button data-fixed="${esc(i.id)}">${i.broken||i.fix?'Fikset':'Funnet'}</button><button data-skip="${esc(i.id)}">Ikke kjøp</button></li>`).join('')
     +x.map(s=>`<li><span class="ic">${sym('miks')}</span><div><b>${esc(s.text)}</b></div><button class="go" data-got="${esc(s.id)}">Kjøpt</button><button data-unshop="${esc(s.id)}">Fjern</button></li>`).join('');
   const have=new Set(x.map(s=>String(s.text).toLowerCase()));$('hpre').innerHTML=HP.map((p,i)=>have.has(p.toLowerCase())?'':`<button data-hp="${i}">+ ${p}</button>`).join('');
@@ -178,7 +178,7 @@ function draw(){
   if(key&&!document.querySelector('dialog[open]')&&document.activeElement===document.body)[...document.querySelectorAll(`[data-${key[0].replace(/[A-Z]/g,m=>'-'+m.toLowerCase())}]`)].find(e=>e.dataset[key[0]]===key[1]&&e.offsetParent)?.focus({preventScroll:true});
 }
 const b2=b=>b.code?`${K[b.kat]?sym(b.kat):''}${esc(b.code)}`:'Eske '+esc(b.no);
-let noPhoto=false,whole=false,kf='';
+let noPhoto=false,whole=false,kf='';const samLukk=new Set((LS.get('samlukk')||'').split(',').filter(Boolean)),samVis=()=>LS.get('samvis')||(innerWidth<700||document.documentElement.classList.contains('stor')?'liste':'kort');
 function album(){
   const a=items(),n=a.filter(src).length;
   $('npp').hidden=n===a.length&&!noPhoto;$('nophoto').setAttribute('aria-pressed',noPhoto);$('nophoto').className=noPhoto?'go':'';
@@ -187,7 +187,8 @@ function album(){
   $('kf').innerHTML=!a.length?'':`<button data-kf="" aria-pressed="${!kf}">Alle</button>`+KAT.filter(k=>kn(k[0])).map(k=>`<button data-kf="${k[0]}" aria-pressed="${kf===k[0]}">${sym(k[0])}${k[2]} (${kn(k[0])})</button>`).join('');
   const l=a.filter(i=>(!noPhoto||!src(i))&&(!kf||katOf(i)===kf)),m=new Set(whole?l:l.slice(0,90));$('almore').hidden=m.size===l.length;
   const cardOf=i=>{const s=st(i);return`<button class="card" data-edit="${esc(i.id)}"><span class="pic">${src(i)?`<img src="${esc(src(i))}" alt="">`:sym(katOf(i))}</span><span>${esc(i.name+qty(i))}${bad(i)}<small>${s==='in'?esc(bn(D.boxes.get(i.box))):s==='lost'?'Etterlyst':'Framme '+IN[roomOf(i)]}</small></span></button>`};
-  $('album').innerHTML=KAT.map(k=>{const g=[...m].filter(i=>katOf(i)===k[0]);return g.length?`<div class="grpk"><h2>${sym(k[0])}${k[2]}</h2><div class="album">${g.map(cardOf).join('')}</div></div>`:''}).join('')||(a.length?'<p>Alt har bilde nå.</p>':EMPTY('Samlingen er tom. Ta bilde av pynten, så foreslår jeg navn og kategori.'));
+  const sv=samVis();$('album').classList.toggle('liste',sv==='liste');document.querySelectorAll('#sam-vis [data-sv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sv===sv));
+  $('album').innerHTML=KAT.map(k=>{const g=[...m].filter(i=>katOf(i)===k[0]);return g.length?`<details class="grpk" data-k="${k[0]}"${samLukk.has(k[0])?'':' open'}><summary><h2>${sym(k[0])}${k[2]} <small>${g.length}</small></h2></summary><div class="album">${g.map(cardOf).join('')}</div></details>`:''}).join('')||(a.length?'<p>Alt har bilde nå.</p>':EMPTY('Samlingen er tom. Ta bilde av pynten, så foreslår jeg navn og kategori.'));
 }
 const words=i=>{const b=st(i)==='in'&&D.boxes.get(i.box);return[i.name,i.note,roomOf(i),IN[roomOf(i)],K[katOf(i)][2],b&&bn(b)+' '+b.name+' '+b.place].join(' ').toLowerCase()};
 function hit(i){const s=st(i),b=D.boxes.get(i.box);return`<div class="hit${src(i)?' p':''}">${s==='in'?`<button class="n" data-box="${esc(b.id)}" aria-label="Åpne ${esc(ib(b))}">${tile(b)}</button>`:'<span class="n">'+(s==='lost'?'?':'✓')+'</span>'}${thumb(i)}<div><b>${esc(i.name+qty(i))}</b>${bad(i)}<small>${s==='in'?esc(`${bn(b)}, ${b.place||'plass ikke notert'}`):s==='lost'?'Etterlyst':'Står framme '+IN[roomOf(i)]}</small>${i.note?`<small>${esc(i.note)}</small>`:''}</div>${s==='out'?`<button data-edit="${esc(i.id)}">Endre</button>`:`<button class="go" data-found="${esc(i.id)}">Fant den!</button>`}</div>`}
@@ -205,9 +206,9 @@ $('b-prev').onclick=()=>{wz--;steg()};
 function dlg(kind,id){
   const I=kind==='item',B=['shut','box'].includes(kind),o=id&&D[I?'items':'boxes'].get(id);if(!o&&!['add','wipe'].includes(kind))return $('dlg').open&&$('dlg').close();
   const ny=!$('dlg').open||edit?.id!==id||edit.kind!==kind;edit={kind,id};$('dlg').dataset.k=kind;$('fi').hidden=!I;$('fb').hidden=!B;$('fa').hidden=kind!=='add';$('dv').hidden=I||B||kind==='add';$('dp').textContent='';if(!['view','done'].includes(kind))$('dtop').innerHTML='';
-  if(I){$('dh').textContent=o.name;$('i-name').value=o.name;$('i-room').value=roomOf(o);$('i-kat').value=katOf(o);$('i-bad').checked=!!o.broken;$('i-qty').value=o.qty||1;$('i-note').value=o.note||'';pic(o)}
+  if(I){$('dh').textContent=o.name;$('i-name').value=o.name;$('i-room').value=roomOf(o);$('i-kat').value=katOf(o);$((o.broken?'i-bad':o.fix?'i-fix':'i-ok')).checked=true;$('i-qty').value=o.qty||1;$('i-note').value=o.note||'';pic(o)}
   else if(kind==='add'){$('dh').textContent='Legg til pynt';$('dp').textContent='Den regnes som framme til du pakker den ned.';adds()}
-  else if(kind==='wipe'){$('dh').textContent='Start på nytt?';$('dp').textContent=`Dere har ${D.items.size} ting, ${D.boxes.size} esker og ${D.shop.size} egne punkter på handlelista.`;$('dv').innerHTML=`<div class="valg">${D.boxes.size?'<button data-tom="esker"><b>Tøm bare eskene</b><small>Eskene slettes. All pynten beholdes og regnes som framme.</small></button>':''}<button data-tom="alt" class="far"><b>Slett alt</b><small>Pynt, bilder, esker og handleliste. Du kan angre rett etterpå.</small></button></div><div class="acts"><button data-close>Avbryt</button></div>`}
+  else if(kind==='wipe'){const hus=window.tommyEkstra?.hus?.()||'';$('dh').textContent='Start på nytt?';$('dp').textContent=`Dere har ${D.items.size} ting, ${D.boxes.size} esker og ${D.shop.size} egne punkter på handlelista.`;$('dv').innerHTML=`<div class="valg">${D.boxes.size?'<button data-tom="esker"><b>Tøm bare eskene</b><small>Eskene slettes. All pynten beholdes og regnes som framme.</small></button>':''}<button data-tom="alt" class="far"${hus?' disabled':''}><b>Slett alt</b><small>Pynt, bilder, esker og handleliste${hus?' – for alle i huset':''}. Du kan angre rett etterpå.</small></button></div>${hus?`<label class="f tom-sikker"><span>Alle i huset mister pynten. Skriv <b translate="no">${esc(hus)}</b> for å slette alt.</span><input id="tom-navn" autocomplete="off" spellcheck="false"></label>`:''}<div class="acts"><button data-close>Avbryt</button></div>`;if(hus)$('tom-navn').oninput=e=>{$('dv').querySelector('[data-tom=alt]').disabled=e.target.value.trim().toLowerCase()!==hus.trim().toLowerCase()}}
   else if(kind==='view'){
     if(ny)eske(o,true);const l=inBox(id);$('dh').textContent=o.name||bn(o);$('dp').textContent=o.place||'Plass ikke notert';
     $('dv').innerHTML=(o.note?`<div class="note"><b>${mode==='pakk'?'Hilsen til neste jul':'Hilsen fra sist dere pakket'}</b>${esc(o.note)}</div>`:'')+`<ul class="rows">${l.map(i=>`<li>${thumb(i)||`<span class="ic">${sym(katOf(i))}</span>`}<div><b>${esc(i.name+qty(i))}</b>${bad(i)}<small>${esc([roomOf(i),i.note].filter(Boolean).join(' · '))}</small></div><button class="go" data-found="${esc(i.id)}">${mode==='pakk'?'Ta ut':'Fant den!'}</button><button data-lost="${esc(i.id)}">Ikke her</button></li>`).join('')||'<li>Eska er tom.</li>'}</ul><div class="acts">${l.length>1?'<button data-allout>Ta ut alt</button>':''}<button data-more>Pakk mer oppi</button><button data-label>Merkelapp med QR</button><button data-ebox>Endre eska</button><button data-close>Lukk</button></div>`}
@@ -218,8 +219,8 @@ function dlg(kind,id){
   if(!$('dlg').open)$('dlg').showModal();if(ny)$('dlg').scrollTop=0;
 }
 const adds=()=>{const have=new Set(items().map(i=>String(i.name).toLowerCase()));$('apre').innerHTML=PRE.map(([n],i)=>have.has(n.toLowerCase())?'':`<button type="button" data-pre="${i}">+ ${n}</button>`).join('')};
-const framme=(name,rm)=>{act([['items',uid(),{name,room:rm,kat:guess(name,rm),qty:1,box:'',note:'',out:true,lost:false}]],name+' er lagt til');adds()};
-$('fa').onsubmit=e=>{e.preventDefault();const n=$('a-name').value.trim();if(!n||!ready)return;$('a-name').value='';framme(n,$('a-room').value);$('a-name').focus()};
+const framme=(name,rm,note='')=>{act([['items',uid(),{name,room:rm,kat:guess(name,rm),qty:1,box:'',note,out:true,lost:false}]],name+' er lagt til');adds()};
+$('fa').onsubmit=e=>{e.preventDefault();const n=$('a-name').value.trim();if(!n||!ready)return;$('a-name').value='';framme(n,$('a-room').value,$('a-note').value.trim());$('a-note').value='';$('a-name').focus()};
 $('addnew').onclick=()=>{if(ready)dlg('add')};$('wipe').onclick=()=>dlg('wipe');
 function pic(o){const u=src(o);$('i-img').hidden=$('i-nop').hidden=!u;if(u)$('i-img').src=u;else $('i-img').removeAttribute('src');$('i-pht').textContent=u?'Nytt bilde':'Legg til bilde'}
 const close=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{edit=null;document.body.append($('toast'))});
@@ -421,7 +422,7 @@ $('lens').addEventListener('click',e=>{
   const r=b.getBoundingClientRect();drop(c);act(ch,`${name} er i samlingen`);savePhoto(id,shot);fly(r,$('lclose'),name);
   line=one([`${name} er med i samlingen!`,'Et riktig blinkskudd.','Den kler kamera.']);draw();
 });
-$('fi').onsubmit=e=>{e.preventDefault();const o=D.items.get(edit?.id),name=$('i-name').value.trim();if(!o||!name)return;act([['items',o.id,{...o,name,kat:$('i-kat').value,room:$('i-room').value,qty:Math.max(1,+$('i-qty').value||1),note:$('i-note').value.trim(),broken:$('i-bad').checked,skip:$('i-bad').checked&&!o.broken?false:!!o.skip}]],$('i-bad').checked&&!o.broken?name+' er satt på handlelista':name+' er lagret');close()};
+$('fi').onsubmit=e=>{e.preventDefault();const o=D.items.get(edit?.id),name=$('i-name').value.trim();if(!o||!name)return;act([['items',o.id,{...o,name,kat:$('i-kat').value,room:$('i-room').value,qty:Math.max(1,+$('i-qty').value||1),note:$('i-note').value.trim(),broken:$('i-bad').checked,fix:$('i-fix').checked,skip:($('i-bad').checked&&!o.broken)||($('i-fix').checked&&!o.fix)?false:!!o.skip}]],($('i-bad').checked&&!o.broken)||($('i-fix').checked&&!o.fix)?name+' er satt på handlelista':name+' er lagret');close()};
 $('i-del').onclick=()=>{const o=D.items.get(edit?.id);if(o)act([['items',o.id,null]],o.name+' er slettet');close()};
 $('fb').onsubmit=e=>{e.preventDefault();const o=D.boxes.get(edit?.id);if(!o)return;const s=edit.kind==='shut';if(s&&wz===2){wz=3;return steg()}
   const code=$('b-code').value.trim().toUpperCase().replace(/\s+/g,' '),hit=byCode(code);
@@ -433,7 +434,7 @@ $('b-code').oninput=()=>$('b-code').setCustomValidity('');
 $('b-del').onclick=()=>{const o=D.boxes.get(edit?.id);if(o)act([['boxes',o.id,null]],`${bn(o)} er slettet. Pynten regnes som framme.`);close()};
 $('qf').onsubmit=e=>{e.preventDefault();const name=$('q-name').value.trim();if(!name||!ready)return;const r=$('q-name').getBoundingClientRect(),old=of('out').find(i=>i.name.toLowerCase()===name.toLowerCase());$('q-name').value='';pack([old||{id:uid(),name,room:$('q-room').value,kat:guess(name,$('q-room').value),qty:1,note:''}],r,old?old.name:name)};
 $('q-name').oninput=()=>{const p=PRE.find(p=>p[0].toLowerCase()===$('q-name').value.trim().toLowerCase());if(p)$('q-room').value=p[1]};
-const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);toast(ok)}catch{toast('Nettleseren tillot ikke kopiering')}};
+const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(window.JP?JP.t(t):t);toast(ok)}catch{toast('Nettleseren tillot ikke kopiering')}};
 $('q').oninput=()=>{drawn='';draw()};$('shut').onclick=()=>{const a=active();if(a)dlg('shut',a.id)};
 // En tom, åpen eske brukes om igjen, så det ikke hoper seg opp
 function startb(){const e=boxes().find(b=>!b.closed&&!b.code&&!inBox(b.id).length);if(e)cur=e.id;else{const n=newBox();cur=n[1];act([n],`Eske ${n[2].no} er klar`)}go('pakk',{work:true})}
@@ -444,7 +445,8 @@ $('prevc').onclick=()=>{if(idx>0){idx--;showCard()}};$('nextc').onclick=()=>{if(
 $('draw').onclick=()=>{const l=of('in').filter(i=>i.id!==drawn),i=one(l.length?l:of('in'));if(!i)return;$('q').value='';drawn=i.id;const b=D.boxes.get(i.box);line=`Oppdrag: finn ${i.name}! Den er i ${ib(b)}.`;draw()};
 $('same').onclick=()=>{const l=of('out').filter(i=>D.boxes.has(i.box)),bs=new Set(l.map(i=>i.box));line='Alt på sin gamle plass. Sjekk eskene og teip igjen.';act([...l.map(i=>['items',i.id,{...i,out:false}]),...[...bs].map(b=>['boxes',b,{...D.boxes.get(b),closed:false}])],l.length+' ting er lagt i eskene fra i fjor')};
 $('hf').onsubmit=e=>{e.preventDefault();const t=$('h-text').value.trim();if(!t||!ready)return;$('h-text').value='';putShop(t)};
-$('hcopy').onclick=()=>copy('Handleliste til jul\n'+[...need().map(i=>'- '+i.name+qty(i)+(i.broken?' (ødelagt)':i.fix?' (reparasjon)':' (ikke funnet)')+(i.note?', '+i.note:'')),...extra().map(s=>'- '+s.text)].join('\n'),'Handlelista er kopiert');
+const hTekst=()=>'Handleliste til jul\n'+[...need().map(i=>'- '+i.name+qty(i)+(i.broken?' (ødelagt)':i.fix?' (reparasjon)':' (ikke funnet)')+(i.note?', '+i.note:'')),...extra().map(s=>'- '+s.text)].join('\n');$('hcopy').onclick=()=>copy(hTekst(),'Handlelista er kopiert');
+$('hdel').onclick=async()=>{const t=hTekst();try{await navigator.share({title:'Handleliste til jul',text:window.JP?JP.t(t):t})}catch(e){if(e?.name!=='AbortError')copy(t,'Handlelista er kopiert')}};
 $('nophoto').onclick=()=>{noPhoto=!noPhoto;draw()};$('alall').onclick=()=>{whole=true;draw()};
 
 document.addEventListener('click',e=>{
@@ -478,12 +480,12 @@ document.addEventListener('click',e=>{
   else if(d.bought||d.fixed||d.skip){const i=D.items.get(d.bought||d.fixed||d.skip);if(!i)return;
     if(d.skip)act([['items',i.id,{...i,skip:true}]],i.name+' er tatt av handlelista');
     else if(i.lost&&!i.broken&&!i.fix&&d.fixed)find([i],r);
-    else{line=d.bought?`Ny ${i.name}? Den skal få stå fint.`:`${i.name} er som ny. Nesten.`;act([['items',i.id,{...i,broken:false,lost:false,fix:false,skip:false,out:i.lost?true:!!i.out}]],i.name+(d.bought?' er kjøpt':' er fikset'))}}
+    else{line=d.bought?`Ny ${i.name}? Den skal få stå fint.`:`${i.name} er som ny. Nesten.`;act([['items',i.id,{...i,broken:false,lost:false,fix:false,skip:false,out:i.lost?true:!!i.out,...(d.fixed&&(i.broken||i.fix)?{fiksa:(i.fiksa||0)+1}:{})}]],i.name+(d.bought?' er kjøpt':' er fikset'))}}
   else if(d.got||d.unshop){const s=D.shop.get(d.got||d.unshop);if(s)act([['shop',s.id,null]],s.text+(d.got?' er kjøpt':' er fjernet'))}
   else if(d.hp)putShop(HP[d.hp])
   else if('kf'in d){kf=d.kf;draw()}
 });
-lys(LS.get('lys')||(mork()?'natt':'dag'));matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(!LS.get('lys'))lys(mork()?'natt':'dag')});new MutationObserver(()=>{if(!LS.get('lys'))lys(mork()?'natt':'dag')}).observe(root,{attributes:true,attributeFilter:['data-theme']});snow(LS.get('sno')?LS.get('sno')==='1':!calm());mus();
+lys(LS.get('lys')||(mork()?'natt':'dag'));matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(!LS.get('lys'))lys(mork()?'natt':'dag')});new MutationObserver(()=>{if(!LS.get('lys'))lys(mork()?'natt':'dag')}).observe(root,{attributes:true,attributeFilter:['data-theme']});snow(!document.documentElement.classList.contains('rolig')&&(LS.get('sno')?LS.get('sno')==='1':!calm()));mus();
 $('q-room').innerHTML=$('i-room').innerHTML=$('a-room').innerHTML=ROOMS.map(r=>`<option>${r}</option>`).join('');$('i-kat').innerHTML=KAT.map(k=>`<option value="${k[0]}">${k[2]}</option>`).join('');
 $('tmpl').innerHTML=KAT.map(k=>`<div>${sym(k[0])}<b>${k[1]} 1</b><small>${k[2]}</small></div>`).join('');
 const F=['q','q-name','q-room','i-name','i-kat','i-room','i-qty','i-note','b-place','b-name','b-note','b-early','b-code','rcode','h-text','i-bad','a-name','a-room'];let back=null;
@@ -503,6 +505,74 @@ async function start(s){
     if(ready)draw();else if(got.size===3){clearTimeout(slow);live()}
   },()=>{clearTimeout(slow);$('msg').hidden=false;$('msg').textContent='Mistet kontakten med lagringen. Last siden på nytt.'});
 }
-const hot=window.claude?.hot;hot?.snapshot(()=>({mode,work,how,wz,room,cur,drawn,edit,bk,lm,lens:$('lens').open,v:Object.fromEntries(F.map(k=>[k,$(k).type==='checkbox'?$(k).checked:$(k).value]))}));
+$('sam-vis').onclick=e=>{const v=e.target.closest('[data-sv]')?.dataset.sv;if(v){LS.set('samvis',v);album()}};
+$('album').addEventListener('toggle',e=>{const d=e.target.closest?.('details.grpk');if(!d)return;d.open?samLukk.delete(d.dataset.k):samLukk.add(d.dataset.k);LS.set('samlukk',[...samLukk].join(','))},true);
+// ---- Tommy Tomte: alltid nede i hjørnet. Trykk = hjelp til siden som vises; ?-knappen = andre spørsmål og feil
+if(window.JP)JP.vern=()=>{const a=[];for(const i of D.items.values())a.push(i.name,i.note);for(const b of D.boxes.values())a.push(b.name,b.note,b.place);for(const s of D.shop.values())a.push(s.text);return a};
+const VITS=['Visste du? LED-lys bruker mye mindre strøm enn gamle lyspærer, og de blir nesten ikke varme.','Visste du? Vikle lysslyngen rundt et stykke papp før du pakker den ned. Da er den ikke en floke neste jul.','Visste du? Fukt er den verste fienden til pynten. Pakk eskene tørt, og helst ikke rett på et kaldt kjellergulv.','Visste du? Å lime en kule eller sy på et nytt bånd sparer både penger og søppel. Prøv å reparere før dere kjøper nytt.','Vits: Hva sier nissen når alt er på plass? Ho-ho-hold orden!','Vits: Hvorfor gikk juletreet til frisøren? Det trengte en trim før jul.','Vits: Hva kaller du en nisse som aldri finner pynten? En Christ-Mess-nisse. Det er derfor jeg finnes.','Vits: Hvorfor sladrer aldri nissen? Han holder tett om gavene hele året.'];
+const TOMMY={
+hjem:['Hei, jeg er Tommy!','<p>Her velger du hva du vil gjøre.</p><p><b>Pakk ned</b> når jula er over. <b>Finn fram</b> når du leter etter noe.</p><p>Trykk på meg på hver side, så forteller jeg hva du kan gjøre der.</p>'],
+pakk:['Slik pakker du ned','<ol><li>Trykk <b>Start en ny eske</b>.</li><li>Legg tingene i eska.</li><li>Trykk <b>Lukk eska</b>, og skriv koden på eska med tusj.</li></ol><p>Da finner dere alt igjen neste jul.</p>'],
+finn:['Slik finner du pynten','<p>Skriv hva du leter etter, for eksempel <b>stjerne</b> eller <b>stua</b>.</p><p>Jeg sier hvilken eske det ligger i, og hvor eska står. Fant du det? Trykk <b>Funnet</b>.</p>'],
+samling:['All pynten deres','<p>Trykk på en ting for å endre navn, rom, antall eller notat. Der kan du også merke den som ødelagt.</p><p><b>Ta bilde</b> åpner Nisselinsa, som kan legge inn mange ting på en gang.</p>'],
+handle:['Handlelista','<p>Her står det som er ødelagt, borte eller trenger reparasjon, og det dere har skrevet selv.</p><p>Trykk <b>Fikset</b> eller <b>Funnet</b> når det er i orden. <b>Kopier lista</b> lar deg lime den inn i en melding.</p>'],
+koder:['Koder og merkelapper','<p>Her lager du koder til eskene.</p><p>Skriv koden på eska med tusj, eller skriv ut merkelapper med QR-kode. Når du skanner koden, ser du hva som er i eska.</p>']};
+const HJELP=[
+['hva','Hva betyr Christ-Mess?','Navnet er en spøk. Jula blir lett et rot, og rot heter «mess» på engelsk. Spørsmålstegnet er ironien: her blir det nettopp ikke rot. Christ-Mess? er et sted å holde orden på julepynten: hva som ligger i hvilken eske, og hvor eska står. Neste jul søker du, så sier jeg hvor du finner det.'],
+['angre','Kan jeg ødelegge noe?','Det er trygt å prøve. Etter de fleste endringer kommer en <b>Angre</b>-knapp nederst på skjermen, og før store slettinger spør appen deg først.'],
+['finn','Hvordan finner jeg en ting raskt?','Trykk på forstørrelsesglasset øverst, og skriv hva du leter etter. Søket leter i pynten, eskene, handlelista og hjelpen.'],
+['bilde','Hvordan legger jeg inn pynt med bilde?','Åpne <b>Samlingen</b> og trykk <b>Ta bilde</b>. Nisselinsa foreslår hva det er, og ingenting lagres før du godkjenner det.'],
+['se','Teksten er for liten, eller skjermen beveger seg for mye.','Trykk på hjelpemiddel-knappen øverst. Der kan du gjøre teksten større, få sterkere kontrast, slå av snø og bevegelse, få siden lest opp og velge nynorsk eller bokmål.'],
+['lagres','Hvor lagres pynten?','Pynten lagres i Claude, sammen med denne siden.']];
+const tmB=$('tommy'),tmP=$('tm'),tale=window.speechSynthesis;
+function tmVis(vis){tmP.hidden=!vis;tmB.setAttribute('aria-expanded',vis);if(!vis){tale?.cancel();return}
+ const[h,t]=TOMMY[mode]||TOMMY.hjem;$('tm-h').textContent=h;$('tm-txt').innerHTML=t;{const n=+(LS.get('tm-vits')||0);$('tm-vits').textContent=VITS[n%VITS.length];LS.set('tm-vits',String(n+1))}$('tm-hei').hidden=true;LS.set('tm-sett','1');$('tm-les').hidden=!tale;
+ if(!calm()){tmB.classList.remove('vink');void tmB.offsetWidth;tmB.classList.add('vink')}tmP.querySelector('.tm-x').focus()}
+if(LS.get('tm-sett')!=='1'){$('tm-hei').hidden=false;setTimeout(()=>{$('tm-hei').hidden=true},12000)}
+let tmTrykk=[];tmB.onclick=()=>{const n=Date.now();tmTrykk=[...tmTrykk.filter(t=>n-t<1500),n];if(tmTrykk.length>=3){tmTrykk=[];tmVis(false);if(!calm()){tmB.classList.remove('vink','dans');void tmB.offsetWidth;tmB.classList.add('dans')}toast('🎶 Tommy tar en liten julesving!');return}tmVis(tmP.hidden)};tmP.querySelector('.tm-x').onclick=()=>{tmVis(false);tmB.focus()};
+$('tm-mer').onclick=()=>{tmVis(false);visHjelp()};$('tm-les').onclick=()=>les($('tm-h').innerText+'. '+$('tm-txt').innerText);
+function visHjelp(apne){const f=[...HJELP];(window.tommyEkstra?.faq||[]).forEach(e=>{const i=f.findIndex(x=>x[0]===e[0]);i<0?f.push(e):f[i]=e});
+ $('hj-faq').innerHTML=f.map(([k,q,a])=>`<details data-k="${k}"${k===apne?' open':''}><summary>${q}</summary><p>${a}</p></details>`).join('');if(!$('hjelp').open)$('hjelp').showModal()}
+$('hj-lukk').onclick=()=>$('hjelp').close();
+$('hj-kopi').onclick=()=>copy(['Christ-Mess? – feilinfo','Versjon: '+JP.versjon,'Tid: '+new Date().toISOString(),'Side: '+mode+(document.querySelector('dialog[open]:not(#hjelp)')?.id?' + '+document.querySelector('dialog[open]:not(#hjelp)').id:''),'Nettleser: '+navigator.userAgent,'Skjerm: '+innerWidth+'×'+innerHeight+' (×'+(devicePixelRatio||1)+')','Innstillinger: '+JSON.stringify(window.JP?.inn||{}),'Lagring: '+(ready?'klar':'ikke klar')+(db?'':' (ingen)'),'Feil:',...((window.JP?.FEIL||[]).length?JP.FEIL.map(x=>'- '+x):['- ingen registrert'])].join('\n'),'Feilinfo er kopiert');
+// ---- Søk i hele appen (topplinja)
+const SIDER=[['hjem','Hjem','Forsiden'],['pakk','Pakk ned','Legg pynten i esker'],['finn','Finn fram','Finn pynten igjen'],['samling','Samlingen','All pynten deres'],['handle','Handlelista','Det som er ødelagt, borte eller skal kjøpes'],['koder','Koder og QR','Merkelapper og tusjkoder til eskene']];
+const sok=$('sok'),sq=$('s-q');
+function sokVis(vis){sok.hidden=!vis;$('b-sok').setAttribute('aria-expanded',vis);if(vis){sq.focus();sokTegn()}}
+$('b-sok').onclick=()=>sokVis(sok.hidden);sq.oninput=()=>sokTegn();
+sq.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('s-res').querySelector('button')?.click()}};
+function sokTegn(){const q=sq.value.trim().toLowerCase(),r=$('s-res'),T=s=>window.JP?JP.t(s):s,m=(...a)=>a.some(x=>x&&(String(x).toLowerCase().includes(q)||String(T(x)).toLowerCase().includes(q)));
+ if(!q){r.innerHTML='<p class="tom">Skriv for eksempel stjerne, TRE 1, lyspærer eller hjelp.</p>';return}
+ const g=[],grp=(n,l)=>{if(l.length)g.push(`<h3>${n}</h3>`+l.slice(0,8).map(([k,a,b])=>`<button data-s="${esc(k)}"><span>${a}</span><small>${b}</small></button>`).join(''))};
+ const hvor=i=>{const b=D.boxes.get(i.box);return[i.lost?'Borte':'',i.broken?'Ødelagt':i.fix?'Trenger reparasjon':'',b&&!i.out?'I '+ib(b)+(b.place?' på '+esc(b.place):''):'Står framme'+(i.room?' · '+esc(i.room):'')].filter(Boolean).join(' · ')};
+ grp('Pynt',items().filter(i=>m(i.name,i.note,i.room)).map(i=>['i:'+i.id,esc(i.name)+qty(i),hvor(i)]));
+ grp('Esker',boxes().filter(b=>m(b.code,b.name,b.place,b.note,'eske '+b.no)).map(b=>['b:'+b.id,esc(bn(b))+(b.name?' · '+esc(b.name):''),(b.place?esc(b.place)+' · ':'')+items().filter(i=>i.box===b.id&&!i.out).length+' ting']));
+ grp('Handlelista',vals('shop').filter(s=>m(s.text)).map(s=>['h:'+s.id,esc(s.text),'På handlelista']));
+ const v=[...SIDER.filter(([,a,b])=>m(a,b)).map(([k,a,b])=>['v:'+k,a,b]),...(m('hjelpemidler','tekststørrelse','kontrast','opplesing','språk','nynorsk','bokmål','musikk','snø')?[['x:hm','Hjelpemidler','Tekststørrelse, kontrast, opplesing og språk']]:[]),...(m('tommy','hjelp','feil')?[['x:tommy','Spør Tommy','Hjelp til siden du er på']]:[]),...(window.tommyEkstra?.sider||[]).filter(([,a,b])=>m(a,b))];
+ const f=[...HJELP,...(window.tommyEkstra?.faq||[])].filter(([,q2,a])=>m(q2,a.replace(/<[^>]+>/g,''))).map(([k,q2])=>['f:'+k,q2,'Hjelp fra Tommy']);
+ grp('Sider og hjelp',[...v,...f]);
+ r.innerHTML=g.join('')||`<p class="tom">Fant ingenting som passer «${esc(sq.value.trim())}». Prøv et annet ord, eller spør Tommy.</p>`}
+$('s-res').onclick=e=>{const k=e.target.closest('[data-s]')?.dataset.s;if(!k)return;const[t,id]=[k.slice(0,1),k.slice(2)];sokVis(false);
+ if(t==='i'||t==='b'){const o=t==='i'?D.items.get(id):D.boxes.get(id);$('q').value=t==='i'?o?.name||'':bn(o||{});drawn='';go('finn')}
+ else if(t==='h')go('handle');else if(t==='v')go(id);else if(t==='f')visHjelp(id);else if(id==='hm')visHm();else if(id==='tommy')tmVis(true);else window.tommyEkstra?.gjor?.(id)};
+// ---- Hjelpemidler: språk, tekst, kontrast, opplesing, rolig side
+function les(t){if(!tale)return;tale.cancel();const u=new SpeechSynthesisUtterance(String(t).slice(0,4000)),v=tale.getVoices();u.voice=v.find(x=>/^n[bon]/i.test(x.lang))||null;u.lang=u.voice?.lang||'nb-NO';u.rate=.95;u.onend=u.onerror=()=>{$('hm-stopp').hidden=true};$('hm-stopp').hidden=false;tale.speak(u)}
+function stemmeInfo(){if(!tale){$('hm-li').textContent='Nettleseren din kan ikke lese opp tekst.';$('hm-les').disabled=true;return}const v=tale.getVoices().find(x=>/^n[bon]/i.test(x.lang));$('hm-li').textContent=v?'Leser med stemmen '+v.name+'.':'Fant ingen norsk stemme på enheten. Opplesingen kan høres utenlandsk ut.'}
+if(tale)tale.onvoiceschanged=stemmeInfo;
+function hmSync(){const I=window.JP?.inn||{};document.querySelectorAll('#hm-sprak [data-sprak]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sprak===(I.sprak||'nb')));document.querySelectorAll('#hm-tekst [data-tekst]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tekst===+(I.tekst||1)));$('hm-kontrast').checked=!!I.kontrast;$('hm-rolig').checked=!!I.rolig}
+function visHm(){hmSync();stemmeInfo();$('hm').showModal()}
+$('b-hm').onclick=visHm;$('hm-lukk').onclick=()=>$('hm').close();$('hm').onclose=()=>{tale?.cancel()};
+$('hm-sprak').onclick=e=>{const v=e.target.closest('[data-sprak]')?.dataset.sprak;if(v&&window.JP){JP.sett('sprak',v);hmSync()}};
+$('hm-tekst').onclick=e=>{const v=e.target.closest('[data-tekst]')?.dataset.tekst;if(v&&window.JP){JP.sett('tekst',+v);hmSync();if(sno)size()}};
+$('hm-kontrast').onchange=e=>window.JP?.sett('kontrast',e.target.checked);
+const snoNa=()=>snow(!document.documentElement.classList.contains('rolig')&&(LS.get('sno')?LS.get('sno')==='1':!calm()));
+$('hm-rolig').onchange=e=>{window.JP?.sett('rolig',e.target.checked);snoNa()};
+$('hm-null').onclick=()=>{window.JP?.null();hmSync();snoNa()};
+$('hm-les').onclick=()=>les(document.querySelector('.view:not([hidden])')?.innerText||'');$('hm-stopp').onclick=()=>{tale?.cancel();$('hm-stopp').hidden=true};
+let tmRull;addEventListener('scroll',()=>{if(!tmP.hidden)return;tmB.classList.add('unna');clearTimeout(tmRull);tmRull=setTimeout(()=>tmB.classList.remove('unna'),900)},{passive:true});
+// felles: Escape og trykk utenfor lukker Tommy og søket; Tommy i snakkeboblene åpner hjelpen hans
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!tmP.hidden){tmVis(false);tmB.focus()}if(!sok.hidden){sokVis(false);$('b-sok').focus()}});
+document.addEventListener('click',e=>{if(e.target.closest('.say img')){tmVis(true);return}if(!tmP.hidden&&!e.target.closest('#tm,#tommy'))tmVis(false);if(!sok.hidden&&!e.target.closest('#sok,#b-sok'))sokVis(false)});
+const hot=window.claude?.hot;hot?.snapshot(()=>({mode,work,how,wz,room,cur,drawn,edit,bk,lm,lens:$('lens').open,v:Object.fromEntries(F.map(k=>[k,/checkbox|radio/.test($(k).type)?$(k).checked:$(k).value]))}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }

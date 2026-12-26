@@ -9,12 +9,13 @@ def ed(s,*rs):
 for d in('css','img','audio'):shutil.copytree(os.path.join(A,d),os.path.join(U,d),dirs_exist_ok=True)
 os.makedirs(os.path.join(U,'js'),exist_ok=True)
 for f,t in(('konto.js','js/konto.js'),('konto.css','css/konto.css')):shutil.copy(os.path.join(K,f),os.path.join(U,t))
+shutil.copy(os.path.join(A,'js/tilpass.js'),os.path.join(U,'js/tilpass.js'))
 shutil.copy(os.path.join(A,'vercel.json'),os.path.join(U,'vercel.json'))
 shutil.copy(os.path.join(A,'node_modules/@supabase/supabase-js/dist/umd/supabase.js'),os.path.join(U,'js/supabase.js'))
 if not os.path.exists(os.path.join(U,'js/konfig.js')):shutil.copy(os.path.join(K,'konfig.js'),os.path.join(U,'js/konfig.js'))
-h=les(A,'index.html');h=re.sub(r'<meta name="claude:search"[^>]*>','<meta name="description" content="Hold orden på julepynten: pakk ned, merk eskene og finn alt igjen neste jul."><link rel="icon" href="img/kule-red.webp">',h)
+h=les(A,'index.html');h=re.sub(r'<meta name="claude:search"[^>]*>','<meta name="description" content="Hold orden på julepynten: pakk ned, merk eskene og finn alt igjen neste jul.">',h)
 h=ed(h,('<link rel="stylesheet" href="css/app.css">','<link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/konto.css">'),('<body data-v="hjem">','<body data-v="hjem" class="ute">\n'+les(K,'inn.html')),
- ('<p class="fot">','<p class="fot"><button class="plain" id="b-kapp" hidden>🏆 Kappleiken</button><button class="plain" id="b-konto" hidden>Kontoen din</button>'),('<script src="js/app.js"></script>','<script src="js/supabase.js"></script><script src="js/konfig.js"></script><script src="js/konto.js"></script>'),
+ ('<p class="fot">','<p class="fot"><button class="plain" id="b-kapp" hidden>🏆 Kappleiken</button>'),('<span>Hjelpemidler</span></button></div></header>','<span>Hjelpemidler</span></button><button id="b-konto" hidden aria-label="Nissehuset: kontoen din"><b id="b-konto-fig" aria-hidden="true"></b><span>Nissehuset</span></button></div></header>'),('<script src="js/app.js"></script>','<script src="js/supabase.js"></script><script src="js/konfig.js"></script><script src="js/konto.js"></script>'),
  ('Bilder sendes til Claude for gjenkjenning og bruker litt av kvoten din. Bare det du godkjenner, blir lagret.','Bare det du godkjenner, blir lagret.'),('<p id="idlet"></p>','<p id="idlet">Ta bilde av pynten og skriv hva det er. Automatisk gjenkjenning kommer senere.</p>'))
 j=ed(les(A,'js/app.js'),("?'/_blob/'+i.photo:''","?window.claude.bilde(i.photo):''"),("const HOME='https://claude.ai/artifact/73mwoBaTMUZAeb84MJN1qL'","const HOME=location.origin+'/'"),("stream=null,blind=''","stream=null,blind='images_unavailable'"),
  ("'Pek på pynten, så kjenner jeg den igjen'","'Ta bilde av pynten'"),(", så foreslår jeg navn og kategori.'"," og gi den et navn.'"),("QR-kode: pek på den, så åpner eska seg selv. Tusjkode: ta bilde av den med den røde knappen.","QR-kode: pek på den, så åpner eska seg selv. Tusjkode: skriv den under."))

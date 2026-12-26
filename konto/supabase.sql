@@ -3,7 +3,7 @@
 -- Profil: pepperkake-avatar og hvilket hjem som er aktivt
 create table public.profil (
   user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
-  avatar text not null default 'pepper' check (char_length(avatar) <= 24),
+  avatar text not null default 'rod' check (char_length(avatar) <= 24),
   navn text check (char_length(navn) <= 40),
   aktivt_hjem uuid
 );

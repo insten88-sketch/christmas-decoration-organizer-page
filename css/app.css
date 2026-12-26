@@ -89,3 +89,67 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--panel);max-width:non
 .navf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
 .navf button{padding:8px 14px;min-height:40px}#counter{font-weight:600;color:var(--gold)}
 #listtog{margin-left:6px}
+/* Topplinja: heim, søk, hjelpemiddel. Tommy Tomte nede i hjørnet. */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.brand{display:flex;align-items:center;gap:8px}.b-hus{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#verktoy{margin-left:auto}#verktoy button{display:flex;align-items:center;gap:6px;min-height:44px}#verktoy [aria-expanded=true]{background:var(--soft);border-radius:12px}
+@media(max-width:370px){.b-navn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#bar{padding:0 10px}}
+#sok{position:fixed;z-index:21;top:62px;right:max(10px,env(safe-area-inset-right));width:min(440px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:12px}
+#s-q{width:100%;font-size:17px;padding:12px 14px;border-radius:12px}
+#s-res{max-height:min(62svh,480px);overflow:auto;margin-top:6px}
+#s-res h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:12px 6px 4px}
+#s-res button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:12px;min-height:44px;font-weight:600}
+#s-res button:hover,#s-res button:focus-visible{background:var(--soft)}#s-res small{display:block;color:var(--mut);font-size:14px;font-weight:400}#s-res .tom{color:var(--mut);padding:8px 6px;margin:0}
+#tommy{position:fixed;z-index:30;right:max(10px,env(safe-area-inset-right));bottom:calc(var(--nav) + 10px + env(safe-area-inset-bottom));border:0;background:none;padding:0;line-height:0;cursor:pointer;filter:drop-shadow(0 4px 8px #0005)}
+#tommy img{height:78px;width:auto;transform-origin:50% 100%;transition:transform .2s}#tommy:hover img{transform:rotate(-5deg) scale(1.05)}#tommy.vink img{animation:vink .6s ease-in-out}
+@keyframes vink{30%{transform:rotate(-10deg)}65%{transform:rotate(8deg)}}
+.tm-hei{position:absolute;right:calc(100% + 4px);bottom:34px;white-space:nowrap;background:var(--red);color:#fff;font-size:15px;font-weight:600;line-height:1.2;padding:8px 12px;border-radius:14px 14px 4px 14px;box-shadow:var(--sh)}
+#tm{position:fixed;z-index:31;right:max(10px,env(safe-area-inset-right));bottom:calc(var(--nav) + 96px + env(safe-area-inset-bottom));width:min(360px,calc(100% - 20px));max-height:calc(100svh - var(--nav) - 170px);overflow:auto;background:var(--panel);color:var(--ink);border-radius:20px 20px 6px 20px;box-shadow:var(--sh),0 0 0 1px var(--line);padding:16px 18px 10px}
+#tm h2{font-size:19px;margin:0 34px 8px 0;font-family:var(--ser)}#tm p,#tm li{font-size:16px;line-height:1.45;margin:0 0 8px}#tm ol{padding-left:22px;margin:0 0 8px}
+.tm-x{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;font-size:28px;line-height:1;color:var(--mut)}
+.tm-bunn{border-top:1px solid var(--line);margin-top:8px;padding-top:6px;display:flex;flex-direction:column;align-items:flex-start}
+#tm-les{border:0;background:none;padding:6px 0;min-height:44px}
+#tm-mer{display:flex;align-items:center;gap:10px;border:0;background:none;padding:6px 0;text-align:left;font-weight:600;min-height:44px}
+.tm-q{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:18px}
+body::after{content:"";display:block;height:96px}
+#hjelp,#hm{width:min(520px,calc(100% - 24px));margin:auto;border-radius:24px;padding:22px 22px 18px;max-height:calc(100svh - 24px);overflow:auto}
+#hjelp h2,#hm h2{margin:0 0 10px;font-family:var(--ser)}#hjelp h3,#hm h3{font-size:16px;margin:18px 0 8px}
+#hj-faq details{border-bottom:1px solid var(--line)}#hj-faq summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px;display:flex;align-items:center}#hj-faq p{margin:0 0 12px;line-height:1.5}#hjelp ol{padding-left:22px;line-height:1.5}
+.valg{display:flex;flex-wrap:wrap;gap:6px}.valg button{min-height:44px;padding:8px 14px;border-radius:12px}.valg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hm-l{margin:0 0 6px;font-weight:600}.hm-bryt{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:8px}.hm-bryt input{width:22px;height:22px;flex:none}
+.hm-rad{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.hm-rad button{min-height:44px}
+#hm .hm-sett{flex-wrap:wrap;margin-top:8px}#hm .hm-sett button{width:auto;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--soft);display:flex;align-items:center;gap:8px}
+#hm .hm-sett span{position:static;width:auto;height:auto;overflow:visible;clip-path:none}#hm .acts,#hjelp .acts{margin-top:18px}
+.kontrast{--mut:#2c3a35;--line:#62756e}.kontrast[data-t=natt]{--mut:#ebe4d6;--line:#9aaca5}
+.kontrast #bar::before{background:var(--panel)!important;backdrop-filter:none!important}.kontrast :focus-visible{outline:3px solid #f0a400!important;outline-offset:2px}
+.kontrast button,.kontrast input,.kontrast select,.kontrast textarea{border-color:var(--ink)}.kontrast .say p,.kontrast #tm{box-shadow:0 0 0 2px var(--ink)}
+.rolig *,.rolig *::before,.rolig *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+#tommy{background:var(--panel);border-radius:24px 24px 18px 18px;padding:6px 8px 0;box-shadow:0 0 0 2px var(--red),var(--sh)}#tommy img{height:70px}
+#tommy{transition:transform .25s,opacity .25s}#tommy.unna{transform:translateX(calc(100% + 16px));opacity:0;pointer-events:none}
+/* v2.0 Samlinga: tilstand, liste/kort, kategoriar som kan leggjast saman, topp på éi rad */
+.tilst{border:1px solid var(--line);border-radius:14px;padding:8px 12px 4px;margin:0}.tilst legend{font-weight:600;font-size:15px;padding:0 4px}
+.tilst label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px}.tilst input{width:22px;height:22px;flex:none;margin:0}.tilst .hint{margin:2px 0 6px;font-size:14px}
+.alrad{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}.alrad .hint{margin:0}.sam-vis button{min-height:40px;padding:6px 14px}
+details.grpk>summary{list-style:none;cursor:pointer;display:block;min-height:48px}details.grpk>summary h2{min-height:48px;margin-bottom:6px}details.grpk>summary::-webkit-details-marker{display:none}
+details.grpk>summary h2::after{content:"";margin-left:auto;width:10px;height:10px;border-right:2.5px solid var(--mut);border-bottom:2.5px solid var(--mut);rotate:45deg;translate:0 -3px;transition:rotate .2s}
+details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.grpk h2 small{font-size:15px;color:var(--mut);font-family:Figtree,system-ui,sans-serif;font-weight:500}
+#album.liste .grpk{margin-top:18px}#album.liste .album{grid-template-columns:1fr;gap:6px}
+#album.liste .card{flex-direction:row;align-items:center;padding:6px 10px 6px 6px;border-radius:14px;gap:12px;min-height:56px}
+#album.liste .card .pic{width:48px;height:48px;flex:none;font-size:28px;border-radius:10px}#album.liste .card>span:last-child{padding:0}
+#album.liste .card small{display:block}
+@media(max-width:560px){[data-v=samling] .sh{display:grid;grid-template-columns:1fr 1fr;gap:10px}[data-v=samling] .sh h1{grid-column:1/-1;margin:0}[data-v=samling] .sh button{width:100%;min-height:48px}}
+.stor form .f,.stor form .ck{grid-column:1/-1}
+/* v2.0 småfunn: 48 px i topplinja, lesbar nedtelling, større menytekst, sikker tømming */
+#verktoy button,.brand,#b-konto{min-height:48px;min-width:48px}
+.hi #when{opacity:1;display:inline-block;background:color-mix(in srgb,var(--panel) 86%,transparent);padding:6px 12px;border-radius:12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@media(max-width:900px){#nav button{font-size:14px;letter-spacing:-.2px}}@media(max-width:350px){#nav button{font-size:13px;letter-spacing:-.4px}}
+.tom-sikker{margin:6px 0 4px;font-weight:500}.tom-sikker input{font-size:17px}#dv [data-tom]:disabled{opacity:.45}
+.ver{margin:14px 0 0;text-align:center;font-size:13px;color:var(--mut)}
+/* v2.0 merkevare: spørsmålsteiknet er ei julekule */
+.spm{display:inline-block;width:.56em;height:.96em;vertical-align:-.1em;margin-left:.04em;overflow:visible}
+.spm path{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}.spm rect{fill:var(--gold)}.spm circle{fill:var(--red)}.spm .gl{fill:#fff;opacity:.75}
+.brand:hover .spm,#k-h .spm{transform-origin:50% 0;animation:sving 2.4s ease-in-out 1}
+@keyframes sving{20%{rotate:9deg}45%{rotate:-7deg}70%{rotate:4deg}100%{rotate:0deg}}
+.tm-vits{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:15px;line-height:1.45}
+.gronn{margin:-6px 0 14px;color:var(--ok);font-weight:600}
+#tommy.dans{animation:dans 1.4s ease-in-out}@keyframes dans{15%{transform:translateY(-14px) rotate(-12deg)}35%{transform:translateY(0) rotate(10deg)}55%{transform:translateY(-10px) rotate(-8deg)}75%{transform:translateY(0) rotate(6deg)}100%{transform:none}}
