@@ -11,7 +11,7 @@ const AVATARER=[['rod','#d03a2f','rød'],['gronn','#2f9463','grønn'],['bla','#3
 const tegn=(f='#d03a2f',s=60)=>`<svg viewBox="0 0 64 64" width="${s}" height="${s}" aria-hidden="true"><path d="M33 3C27 9 18 22 13 35h38C47 24 40 10 33 3z" fill="${f}"/><path d="M33 3C29 10 24 22 21 35" stroke="#0002" stroke-width="2" fill="none"/><circle cx="33" cy="4.5" r="4" fill="#f4f1ec"/><path d="M13 47c0 9 8 15 19 15s19-6 19-15V40H13z" fill="#ece8e2"/><path d="M14 42c2 12 9 18 18 18s16-6 18-18" fill="#f7f5f1"/><rect x="9" y="32" width="46" height="10" rx="5" fill="#e3ded6"/><circle cx="32" cy="45" r="5" fill="#eeab95"/></svg>`;
 const avatarAv=a=>AVATARER.find(x=>x[0]===a)||AVATARER[0],fargeAv=a=>avatarAv(a)[1];
 // steg: [overskrift, tekst, knapp, felt]
-const STEG={start:['Julepynten vår','Pakk ned, finn fram, og ha orden på julepynten år etter år.'],ny:['Lag en nissekonto','Det er gratis, og pynten deles bare med hjemmet ditt.','Send meg en lenke','e'],inn:['Logg inn','Velkommen tilbake!','Send meg en lenke','e'],post:['Sjekk e-posten','']};
+const STEG={start:['Christ-Mess?','Pakk ned, finn fram, og ha orden på julepynten år etter år.'],ny:['Lag en nissekonto','Det er gratis, og pynten deles bare med hjemmet ditt.','Send meg en lenke','e'],inn:['Logg inn','Velkommen tilbake!','Send meg en lenke','e'],post:['Sjekk e-posten','']};
 let steg='',kilder=[],epost=false,bruker=null,hjem=[],aktivt=null;
 function vis(s,tekst){
   steg=s;const[h,t,k,f='']=STEG[s];$('k-h').textContent=h;$('k-t').textContent=tekst||t;$('k-valg').hidden=s!=='start';$('k-feil').textContent='';

@@ -1,6 +1,6 @@
 # christmas-decoration-organizer-page
 
-**Julepynten vår**: en norsk nettside for å pakke ned julepynten og finne den igjen neste jul. Esker får tusjkoder (TRE 1, NISSE 2) og QR-lapper, pynt registreres med kamera, og ødelagte ting havner på handlelista. Siden har dag- og nattversjon, snø og julemusikk.
+**Christ-Mess?** (tidligere «Julepynten vår»): en norsk nettside for å pakke ned julepynten og finne den igjen neste jul. Esker får tusjkoder (TRE 1, NISSE 2) og QR-lapper, pynt registreres med kamera, og ødelagte ting havner på handlelista. Siden har dag- og nattversjon, snø og julemusikk.
 
 | Mappe | Innhold |
 | --- | --- |

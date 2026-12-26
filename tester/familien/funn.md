@@ -62,9 +62,10 @@ Kjørt med `node tester/familien/brukertest.js` (app og nettversjon). Alle åtte
 ### Felles
 - 🔧 **M** Tommy i hjørnet kunne dekke den nederste «Endre»-knappen i lister. Han går nå unna mens man ruller og kommer tilbake når man stopper.
 - ⏳ **M** Nynorsken lages av en ordliste over bokmålsteksten. Stikkprøvene er gode, men en som skriver nynorsk bør lese korrektur, særlig verbformer i sjeldne setninger.
-- 💬 Tittelforslaget «Christ-Mess» (se under).
+- ✅ Tittel valgt: «Christ-Mess?» (se under).
 
 ### Tittel: «Christ-Mess» – familien i rollen (vurdering, ikke måling)
+**Beslutning 2026-12-26:** Tittelen blir «Christ-Mess?». Spørsmålstegnet er der for ironien, og Tommy forklarer ordspillet under «Hva betyr Christ-Mess?» i hjelpen. Neste runde: sjekk om Bestemor, Bestefar og Bror forstår det.
 - **Søster og Tante:** liker det. Det er morsomt, kort og lett å dele.
 - **Mamma:** liker ironien («fra rot til orden»), men en engelsk tittel passer dårlig når nynorsk er hovedmålet.
 - **Pappa:** bryr seg ikke, bare han finner stjerna.
