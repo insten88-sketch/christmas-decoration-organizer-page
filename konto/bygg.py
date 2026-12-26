@@ -8,7 +8,8 @@ def ed(s,*rs):
     return s
 for d in('css','img','audio'):shutil.copytree(os.path.join(A,d),os.path.join(U,d),dirs_exist_ok=True)
 os.makedirs(os.path.join(U,'js'),exist_ok=True)
-for f,t in(('konto.js','js/konto.js'),('konto.css','css/konto.css'),('vercel.json','vercel.json')):shutil.copy(os.path.join(K,f),os.path.join(U,t))
+for f,t in(('konto.js','js/konto.js'),('konto.css','css/konto.css')):shutil.copy(os.path.join(K,f),os.path.join(U,t))
+shutil.copy(os.path.join(A,'vercel.json'),os.path.join(U,'vercel.json'))
 shutil.copy(os.path.join(A,'node_modules/@supabase/supabase-js/dist/umd/supabase.js'),os.path.join(U,'js/supabase.js'))
 if not os.path.exists(os.path.join(U,'js/konfig.js')):shutil.copy(os.path.join(K,'konfig.js'),os.path.join(U,'js/konfig.js'))
 h=les(A,'index.html');h=re.sub(r'<meta name="claude:search"[^>]*>','<meta name="description" content="Hold orden på julepynten: pakk ned, merk eskene og finn alt igjen neste jul."><link rel="icon" href="img/kule-red.webp">',h)

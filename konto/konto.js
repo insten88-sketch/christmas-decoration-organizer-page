@@ -4,7 +4,7 @@ const lagret=(s,k,v)=>{try{if(v===undefined)return s.getItem(k);v===null?s.remov
 root.dataset.t=lagret(localStorage,'lys')||(matchMedia('(prefers-color-scheme:dark)').matches?'natt':'dag');
 const sb=C.url&&C.key?supabase.createClient(C.url,C.key,{auth:{flowType:'pkce'}}):null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const FEIL={otp_expired:'Lenken er brukt eller utløpt. Be om en ny.',over_email_send_rate_limit:'Det er sendt for mange e-poster nå. Vent litt og prøv igjen.',over_request_rate_limit:'For mange forsøk. Vent litt og prøv igjen.',email_address_invalid:'E-postadressen ser ikke riktig ut.',signup_disabled:'Registrering er stengt akkurat nå.',anonymous_provider_disabled:'Gjeste-innlogging er ikke skrudd på ennå.',P0001:'Du kan være med i opptil tre hjem. Forlat ett først.',P0002:'Fant ingen hus med den koden. Sjekk at den er skrevet riktig.'};
+const FEIL={captcha_failed:'Robot-sjekken feilet. Last siden på nytt og prøv igjen.',otp_expired:'Lenken er brukt eller utløpt. Be om en ny.',over_email_send_rate_limit:'Det er sendt for mange e-poster nå. Vent litt og prøv igjen.',over_request_rate_limit:'For mange forsøk. Vent litt og prøv igjen.',email_address_invalid:'E-postadressen ser ikke riktig ut.',signup_disabled:'Registrering er stengt akkurat nå.',anonymous_provider_disabled:'Gjeste-innlogging er ikke skrudd på ennå.',P0001:'Du kan være med i opptil tre hjem. Forlat ett først.',P0002:'Fant ingen hus med den koden. Sjekk at den er skrevet riktig.'};
 const feil=e=>FEIL[e?.code]||(e?.name==='AuthRetryableFetchError'?'Fikk ikke kontakt. Sjekk nettforbindelsen.':'Noe gikk galt. Prøv igjen.');
 // Pepperkake-avatarer: brun figur med glasur-skjerf i valgt farge
 const AVATARER=[['pepper','#e8c79a'],['rod','#d84b3d'],['gronn','#2fa66b'],['bla','#4a90d9'],['rosa','#e07aae'],['gull','#e7b53c']];
@@ -25,10 +25,21 @@ async function med(provider){
   if(/^#eske-[\w-]+$/.test(location.hash))lagret(sessionStorage,'mål',location.hash);travel(true);
   const{error}=await sb.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+'/'}});if(error){travel(false);$('k-feil').textContent=feil(error)}
 }
+// ---- Robot-sjekk (Cloudflare Turnstile): bare når konfig.js har captcha-nøkkel. Hvert token brukes én gang.
+let capT='',capW,capV=[];
+function capLast(){
+  if(!C.captcha||$('cap-js'))return;
+  window.capKlar=()=>{capW=turnstile.render('#k-cap',{sitekey:C.captcha,appearance:'interaction-only',callback:t=>{capT=t;capV.splice(0).forEach(f=>f(t))},'expired-callback':()=>{capT=''},'error-callback':()=>{capT=''}})};
+  const s=document.createElement('script');s.id='cap-js';s.async=true;s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=capKlar';document.head.append(s);
+}
+const capToken=()=>!C.captcha?Promise.resolve(undefined):capT?Promise.resolve(capT):new Promise(f=>{$('k-feil').textContent='Et øyeblikk – sjekker at du ikke er en robot …';capV.push(f);setTimeout(()=>f(''),15000)});
+const capBrukt=()=>{capT='';if(capW!==undefined)window.turnstile?.reset(capW)};
+const capFeil=()=>{travel(false);$('k-feil').textContent='Robot-sjekken ble ikke ferdig. Last siden på nytt og prøv igjen.'};
 async function gjest(){
   if(/^#eske-[\w-]+$/.test(location.hash))lagret(sessionStorage,'mål',location.hash);travel(true);$('k-feil').textContent='';
-  let r;try{r=await sb.auth.signInAnonymously()}catch(x){r={error:x}}
-  travel(false);if(r.error)return void($('k-feil').textContent=feil(r.error));apne(r.data.user)
+  const captchaToken=await capToken();if(captchaToken==='')return capFeil();$('k-feil').textContent='';
+  let r;try{r=await sb.auth.signInAnonymously({options:{captchaToken}})}catch(x){r={error:x}}
+  capBrukt();travel(false);if(r.error)return void($('k-feil').textContent=feil(r.error));apne(r.data.user)
 }
 $('k-valg').onclick=e=>{const s=e.target.closest('button')?.dataset.steg;if(s){vis(s);($('k-med').querySelector('button')||$('k-e')).focus()}};
 $('k-med').onclick=e=>{const p=e.target.closest('button')?.dataset.med;if(p)med(p)};
@@ -36,8 +47,9 @@ $('k-gjest').onclick=gjest;
 $('k-bytt').onclick=()=>vis(steg==='inn'?'ny':'inn');
 $('kf').onsubmit=async e=>{
   e.preventDefault();const email=$('k-e').value.trim(),s=steg;$('k-feil').textContent='';travel(true);let r;
-  try{r=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+'/'}})}catch(x){r={error:x}}
-  travel(false);if(r.error)return void($('k-feil').textContent=feil(r.error));
+  const captchaToken=await capToken();if(captchaToken==='')return capFeil();$('k-feil').textContent='';
+  try{r=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+'/',captchaToken}})}catch(x){r={error:x}}
+  capBrukt();travel(false);if(r.error)return void($('k-feil').textContent=feil(r.error));
   vis('post',`Vi har sendt en lenke til ${email}. Trykk på den for å ${s==='ny'?'fullføre pepperkakekontoen':'logge inn'}. Lenken virker en liten stund.`);
 };
 // ---- Hjem: last profil + medlemskap, og vis oppsett hvis det trengs
@@ -186,6 +198,7 @@ $('kp-lagre').onclick=async()=>{
 (async()=>{
   vis('start');if(!sb){$('k-valg').hidden=true;$('k-gjest').hidden=true;$('k-t').textContent='Innloggingen er ikke koblet til ennå.';return}
   const{data}=await sb.auth.getSession();if(data.session)return apne(data.session.user);
+  capLast();
   try{const r=await fetch(C.url+'/auth/v1/settings',{headers:{apikey:C.key}});if(!r.ok)throw 0;const x=(await r.json()).external||{};kilder=['google'].filter(k=>x[k]);epost=x.email!==false}catch{epost=true;$('k-feil').textContent='Fikk ikke kontakt. Sjekk nettforbindelsen.'}
   $('k-med').innerHTML=kilder.map(k=>`<button type="button" data-med="${k}">${LOGO[k]}Fortsett med Google</button>`).join('');
   const q=new URLSearchParams(location.search);
