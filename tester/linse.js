@@ -8,7 +8,9 @@ await p.click('#nextc');await p.waitForTimeout(100);ok('kan bla fram og tilbake'
 await p.click('#listtog');await p.waitForTimeout(150);ok('vis alle i liste',await p.locator('.cand:visible').count()===3);
 await p.click('#tocam');await p.waitForTimeout(150);await p.click('#film .mer');await p.waitForTimeout(200);ok('kan legge til ting som ikke ble funnet',await p.locator('.cand:visible').count()===4);
 await p.click('#tocam');await p.waitForTimeout(150);await S(p,()=>{window.fail='rate_limited'});await p.click('#shot');await p.waitForSelector('#film .feil');ok('kvotefeil forklares',/Kvoten/.test(await p.innerText('#film')));await S(p,()=>{window.fail=''});
-await p.click('#see');await p.waitForTimeout(150);await p.locator('.cand [data-brk]').first().click();await p.locator('.cand').nth(1).locator('[data-fix]').click();await p.locator('.cand').nth(2).locator('[data-mark]').click();
+await p.click('#see');await p.waitForTimeout(150);
+await p.locator('.cand').first().locator('[data-brk]').click();await p.waitForTimeout(80);await p.locator('.cand').first().locator('[data-fix]').click();await p.waitForTimeout(80);ok('ødelagt og reparasjon utelukker hverandre',await S(p,()=>document.querySelector('.cand [data-brk]').getAttribute('aria-pressed')==='false'&&document.querySelector('.cand [data-fix]').getAttribute('aria-pressed')==='true'));
+await p.locator('.cand [data-brk]').first().click();await p.locator('.cand').nth(1).locator('[data-fix]').click();await p.locator('.cand').nth(2).locator('[data-mark]').click();
 const n0=await S(p,()=>Object.keys(S).length);await p.click('#lagre');await p.waitForTimeout(300);ok('godkjenn lagrer merkede og lukker linsa',await S(p,()=>Object.keys(S).length)===n0+2&&await S(p,()=>document.getElementById('lens').open)===false);
 ok('bilde lagret',await p.waitForFunction(()=>Object.keys(window.A).length>=2).then(()=>true,()=>false));
 const fl=await S(p,()=>Object.values(S));ok('ødelagt og reparasjon lagret',fl.some(v=>v.broken)&&fl.some(v=>v.fix));
