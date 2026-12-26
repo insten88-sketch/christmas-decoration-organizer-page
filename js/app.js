@@ -80,9 +80,10 @@ const plain=()=>{const h=location.hash.slice(1);return VW.includes(h)?h:''};
 addEventListener('popstate',()=>{if(ready&&!/^#eske-/.test(location.hash)&&(plain()||'hjem')!==mode)go(plain(),{stille:true})});
 // Hva slags tid på året det er: oktober til lille julaften (finn fram), jula (nyt den), romjul til februar (pakk ned)
 function season(){
-  const n=new Date,y=n.getFullYear(),t=new Date(y,n.getMonth(),n.getDate()),a=new Date(y,11,24);a.setDate(24-a.getDay()-21);
-  const jul=t>=new Date(y,11,24)&&t<=new Date(y,11,26),ned=t>new Date(y,11,26)||t<=new Date(y,1,28),[end,w]=t>=a&&t<=new Date(y,11,24)?[new Date(y,11,24),'julaften']:t>new Date(y,11,24)||t<=new Date(y,0,13)?[new Date(t.getMonth()>5?y+1:y,0,13),'tjuendedag jul']:[a,'første søndag i advent'],d=Math.round((end-t)/864e5);
-  $('when').textContent=d>0?`${d} ${d===1?'dag':'dager'} til ${w}`:d===0?`I dag er det ${w}`:'';
+  const n=new Date,y=n.getFullYear(),t=new Date(y,n.getMonth(),n.getDate());
+  const jul=t>=new Date(y,11,24)&&t<=new Date(y,11,26),ned=t>new Date(y,11,26)||t<=new Date(y,1,28);// Nedtellingen går alltid til julaften. Fra 1. juledag til tjuendedag (13. januar) står det «neste julaften», så det store tallet ikke virker feil.
+  const ja=new Date(t>new Date(y,11,24)?y+1:y,11,24),d=Math.round((ja-t)/864e5);
+  $('when').textContent=d===0?'I dag er det julaften! 🎄':`${d} ${d===1?'dag':'dager'} til ${t>new Date(y,11,24)||t<=new Date(y,0,13)?'neste ':''}julaften`;
   return jul?'jul':ned?'pakk':n.getMonth()>=9?'finn':'rolig';
 }
 const opne=()=>boxes().filter(b=>!b.closed&&inBox(b.id).length);
