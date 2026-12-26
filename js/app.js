@@ -512,12 +512,12 @@ $('album').addEventListener('toggle',e=>{const d=e.target.closest?.('details.grp
 if(window.JP)JP.vern=()=>{const a=[];for(const i of D.items.values())a.push(i.name,i.note);for(const b of D.boxes.values())a.push(b.name,b.note,b.place);for(const s of D.shop.values())a.push(s.text);return a};
 const VITS=['Visste du? LED-lys bruker mye mindre strøm enn gamle lyspærer, og de blir nesten ikke varme.','Visste du? Vikle lysslyngen rundt et stykke papp før du pakker den ned. Da er den ikke en floke neste jul.','Visste du? Fukt er den verste fienden til pynten. Pakk eskene tørt, og helst ikke rett på et kaldt kjellergulv.','Visste du? Å lime en kule eller sy på et nytt bånd sparer både penger og søppel. Prøv å reparere før dere kjøper nytt.','Vits: Hva sier nissen når alt er på plass? Ho-ho-hold orden!','Vits: Hvorfor gikk juletreet til frisøren? Det trengte en trim før jul.','Vits: Hva kaller du en nisse som aldri finner pynten? En Christ-Mess-nisse. Det er derfor jeg finnes.','Vits: Hvorfor sladrer aldri nissen? Han holder tett om gavene hele året.'];
 const TOMMY={
-hjem:['Hei, jeg er Tommy!','<p>Her velger du hva du vil gjøre.</p><p><b>Pakk ned</b> når jula er over. <b>Finn fram</b> når du leter etter noe.</p><p>Trykk på meg på hver side, så forteller jeg hva du kan gjøre der.</p>'],
-pakk:['Slik pakker du ned','<ol><li>Trykk <b>Start en ny eske</b>.</li><li>Legg tingene i eska.</li><li>Trykk <b>Lukk eska</b>, og skriv koden på eska med tusj.</li></ol><p>Da finner dere alt igjen neste jul.</p>'],
-finn:['Slik finner du pynten','<p>Skriv hva du leter etter, for eksempel <b>stjerne</b> eller <b>stua</b>.</p><p>Jeg sier hvilken eske det ligger i, og hvor eska står. Fant du det? Trykk <b>Funnet</b>.</p>'],
-samling:['All pynten deres','<p>Trykk på en ting for å endre navn, rom, antall eller notat. Der kan du også merke den som ødelagt.</p><p><b>Ta bilde</b> åpner Nisselinsa, som kan legge inn mange ting på en gang.</p>'],
-handle:['Handlelista','<p>Her står det som er ødelagt, borte eller trenger reparasjon, og det dere har skrevet selv.</p><p>Trykk <b>Fikset</b> eller <b>Funnet</b> når det er i orden. <b>Kopier lista</b> lar deg lime den inn i en melding.</p>'],
-koder:['Koder og merkelapper','<p>Her lager du koder til eskene.</p><p>Skriv koden på eska med tusj, eller skriv ut merkelapper med QR-kode. Når du skanner koden, ser du hva som er i eska.</p>']};
+hjem:['Psst! Jeg er Tommy Tomte 😏','<p>I 300 år har jeg gjemt julepynten for folk. Nå hjelper jeg deg å finne den igjen. Mest.</p><p><b>Pakk ned</b> når jula er over. <b>Finn fram</b> når noe er borte. Trykk på meg overalt!</p>'],
+pakk:['Pakk ned, og ikke jukse!','<ol><li>Trykk <b>Start en ny eske</b>.</li><li>Legg tingene oppi. Jeg teller!</li><li>Trykk <b>Lukk eska</b>, og skriv koden på eska med tusj. Stor skrift, takk. Nissebriller er små.</li></ol>'],
+finn:['Hvor ble det av …?','<p>Skriv hva du leter etter, for eksempel <b>stjerne</b>. Jeg sladrer om hvilken eske det ligger i, og hvor eska står.</p><p>Fant du det? Trykk <b>Funnet</b>. Og nei, det var ikke jeg som gjemte det.</p>'],
+samling:['Skattkammeret!','<p>Trykk på en ting for å endre navn, rom, antall eller tilstand. Ødelagt? Jeg var ikke der. Ærlig!</p><p><b>Ta bilde</b> åpner Nisselinsa. Den ser nesten like mye som meg.</p>'],
+handle:['Handlelista (ikke ønskelista!)','<p>Her havner det som er ødelagt, borte eller trenger reparasjon, pluss det dere skriver selv.</p><p>Prøv å fikse før dere kjøper nytt. Trykk <b>Fikset</b> eller <b>Funnet</b>, eller <b>Del lista</b>.</p>'],
+koder:['Hemmelige nissekoder','<p>Skriv koden på eska med tusj, eller skriv ut merkelapper med QR-kode.</p><p>Skann koden neste jul, så ser du hva som er i eska uten å åpne den. Nissemagi!</p>']};
 const HJELP=[
 ['hva','Hva betyr Christ-Mess?','Navnet er en spøk. Jula blir lett et rot, og rot heter «mess» på engelsk. Spørsmålstegnet er ironien: her blir det nettopp ikke rot. Christ-Mess? er et sted å holde orden på julepynten: hva som ligger i hvilken eske, og hvor eska står. Neste jul søker du, så sier jeg hvor du finner det.'],
 ['angre','Kan jeg ødelegge noe?','Det er trygt å prøve. Etter de fleste endringer kommer en <b>Angre</b>-knapp nederst på skjermen, og før store slettinger spør appen deg først.'],
@@ -527,9 +527,10 @@ const HJELP=[
 ['lagres','Hvor lagres pynten?','Pynten lagres i Claude, sammen med denne siden.']];
 const tmB=$('tommy'),tmP=$('tm'),tale=window.speechSynthesis;
 function tmVis(vis){tmP.hidden=!vis;tmB.setAttribute('aria-expanded',vis);if(!vis){tale?.cancel();return}
- const[h,t]=TOMMY[mode]||TOMMY.hjem;$('tm-h').textContent=h;$('tm-txt').innerHTML=t;{const n=+(LS.get('tm-vits')||0);$('tm-vits').textContent=VITS[n%VITS.length];LS.set('tm-vits',String(n+1))}$('tm-hei').hidden=true;LS.set('tm-sett','1');$('tm-les').hidden=!tale;
+ const[h,t]=TOMMY[mode]||TOMMY.hjem;$('tm-h').textContent=h;$('tm-txt').innerHTML=t;{const n=+(LS.get('tm-vits')||0);$('tm-vits').textContent=VITS[n%VITS.length];LS.set('tm-vits',String(n+1))}$('tm-hei').hidden=true;tmB.classList.remove('forste');clearTimeout(tmP.tid);if(!calm()){tmP.classList.add('skriv');tmP.tid=setTimeout(()=>tmP.classList.remove('skriv'),700)}LS.set('tm-sett','1');$('tm-les').hidden=!tale;
  if(!calm()){tmB.classList.remove('vink');void tmB.offsetWidth;tmB.classList.add('vink')}tmP.querySelector('.tm-x').focus()}
-if(LS.get('tm-sett')!=='1'){$('tm-hei').hidden=false;setTimeout(()=>{$('tm-hei').hidden=true},12000)}
+// Første besøk: Tommy Tomte titter fram, større, og sier hei til han blir trykket på
+if(LS.get('tm-sett')!=='1'){$('tm-hei').hidden=false;tmB.classList.add('forste')}
 let tmTrykk=[];tmB.onclick=()=>{const n=Date.now();tmTrykk=[...tmTrykk.filter(t=>n-t<1500),n];if(tmTrykk.length>=3){tmTrykk=[];tmVis(false);if(!calm()){tmB.classList.remove('vink','dans');void tmB.offsetWidth;tmB.classList.add('dans')}toast('🎶 Tommy tar en liten julesving!');return}tmVis(tmP.hidden)};tmP.querySelector('.tm-x').onclick=()=>{tmVis(false);tmB.focus()};
 $('tm-mer').onclick=()=>{tmVis(false);visHjelp()};$('tm-les').onclick=()=>les($('tm-h').innerText+'. '+$('tm-txt').innerText);
 function visHjelp(apne){const f=[...HJELP];(window.tommyEkstra?.faq||[]).forEach(e=>{const i=f.findIndex(x=>x[0]===e[0]);i<0?f.push(e):f[i]=e});
@@ -550,7 +551,7 @@ function sokTegn(){const q=sq.value.trim().toLowerCase(),r=$('s-res'),T=s=>windo
  grp('Esker',boxes().filter(b=>m(b.code,b.name,b.place,b.note,'eske '+b.no)).map(b=>['b:'+b.id,esc(bn(b))+(b.name?' · '+esc(b.name):''),(b.place?esc(b.place)+' · ':'')+items().filter(i=>i.box===b.id&&!i.out).length+' ting']));
  grp('Handlelista',vals('shop').filter(s=>m(s.text)).map(s=>['h:'+s.id,esc(s.text),'På handlelista']));
  const v=[...SIDER.filter(([,a,b])=>m(a,b)).map(([k,a,b])=>['v:'+k,a,b]),...(m('hjelpemidler','tekststørrelse','kontrast','opplesing','språk','nynorsk','bokmål','musikk','snø')?[['x:hm','Hjelpemidler','Tekststørrelse, kontrast, opplesing og språk']]:[]),...(m('tommy','hjelp','feil')?[['x:tommy','Spør Tommy','Hjelp til siden du er på']]:[]),...(window.tommyEkstra?.sider||[]).filter(([,a,b])=>m(a,b))];
- const f=[...HJELP,...(window.tommyEkstra?.faq||[])].filter(([,q2,a])=>m(q2,a.replace(/<[^>]+>/g,''))).map(([k,q2])=>['f:'+k,q2,'Hjelp fra Tommy']);
+ const f=[...HJELP,...(window.tommyEkstra?.faq||[])].filter(([,q2,a])=>m(q2,a.replace(/<[^>]+>/g,''))).map(([k,q2])=>['f:'+k,q2,'Hjelp fra Tommy Tomte']);
  grp('Sider og hjelp',[...v,...f]);
  r.innerHTML=g.join('')||`<p class="tom">Fant ingenting som passer «${esc(sq.value.trim())}». Prøv et annet ord, eller spør Tommy.</p>`}
 $('s-res').onclick=e=>{const k=e.target.closest('[data-s]')?.dataset.s;if(!k)return;const[t,id]=[k.slice(0,1),k.slice(2)];sokVis(false);
