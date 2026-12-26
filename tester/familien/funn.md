@@ -3,7 +3,40 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
-## Runde 1 – 2026-12-26
+## Runde 2 – 2026-12-26 (versjon 2.0)
+Versjon: «Christ-Mess?» med julekule-logo, tre tilstander i Samlingen, notat i «Legg til», liste eller kort, deling av invitasjon og handleliste, sikker tømming i delte hus, vitser og tips fra Tommy, telling av reparasjoner.
+Kjørt med `npm run brukertest`. **Alle åtte fullførte, og ingen sjekk feilet.** Testen sjekker nå 36 ting, mot 25 i runde 1.
+
+| Profil | Oppgave | Resultat | Trykk (runde 1 → 2) |
+|---|---|---|---|
+| Mamma | Pakk én eske til kode, inviter familien | ✓ | 11 + 1 → 11 + 2 (Del invitasjon) |
+| Pappa | Hvilken eske er stjerna i, og hvor står den? | ✓ | 1 + skriving |
+| Bestemor | Legg inn arvestykket med historien, finn det igjen | ✓ | 9 → 7 |
+| Bestefar | Merk «trenger reparasjon» fra Samlingen | ✓ (var ✗) | – → 4 |
+| Onkel | Bli med som gjest, finn hva som lagres | ✓ | 7 |
+| Tante | Tre ting på handlelista, del til melding | ✓ | 7 → 8 (Del lista) |
+| Søster | Nisselinsa: ta bilde og godkjenn | ✓ | 5 |
+| Bror | Utforsk, ingenting forsvinner ved et uhell | ✓ | 3 → 4 (danset med Tommy) |
+
+**Løst fra runde 1**
+- ✅ Bestefar: tre valg, «I orden / Trenger reparasjon / Ødelagt», som ikke kan være på samtidig.
+- ✅ Bestefar: med stor tekst ligger nedtrekkslistene under hverandre (100 % bredde).
+- ✅ Bestefar: nedtellingen står på et lyst felt og er lett å lese.
+- ✅ Bestemor: historien skrives rett i «Legg til». Samlingen viser kompakt liste med stor tekst, og kategoriene kan lukkes.
+- ✅ Mamma: koden står med 19 px skrift, og det finnes knappene «Kopier» og «Del invitasjon». Lenken `/?kode=…` fyller ut koden for den som blir invitert.
+- ✅ Tante: «Del lista» åpner delingsmenyen på telefonen. Uten delingsmeny finnes «Kopier lista».
+- ✅ Onkel: personvernsvaret nevner Supabase (Stockholm), Cloudflare Turnstile og Vercel, og sier at appen ikke har sporing.
+- ✅ Pappa: knappene i topplinja er 48 px.
+- ✅ Bror: menyteksten er 14 px, Tommy har vitser og «Visste du?», og tre raske trykk får ham til å danse (ikke med rolig side).
+- ✅ Felles: i et delt hus må man skrive husnavnet for å «Slette alt», fordi det rammer alle i huset.
+
+**Fortsatt åpent**
+- ⏳ **L** Pappa: «Skann ei eske» og «Endre» i Finn fram er 44 px. Det er nok etter WCAG, men under hans 48 px med hansker.
+- ⏳ **L** Bror: forsiden har 44 ord, og målet hans er 40. Mesteparten er menyen.
+- ⏳ **L** Søster (320 px skjerm): menyteksten er 13 px for å få plass til fem knapper.
+- ⏳ **M** En som skriver nynorsk bør lese korrektur, nå også på vitsene.
+- 💬 Bestemor, Bestefar og Bror kan ikke testes på om de forstår ordspillet i «Christ-Mess?». Tommy forklarer det i hjelpen. Det bør spørres om i en ekte brukertest.
+
 Versjon: nynorsk som standard, ny topplinje (hjem, søk, hjelpemidler, Nissehuset), Tommy i hjørnet, nissetema i stedet for pepperkaker.
 Kjørt med `node tester/familien/brukertest.js` (app og nettversjon). Alle åtte fullførte oppgaven sin, unntatt Bestefar.
 

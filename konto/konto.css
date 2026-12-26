@@ -52,3 +52,6 @@
 #b-konto b{line-height:0}#b-konto svg{width:30px;height:30px;stroke:none}
 .k-sprak{display:flex;justify-content:center;gap:6px;margin:14px 0 0}.k-sprak button{min-height:40px;padding:6px 12px;border-radius:12px;font-size:14px}.k-sprak [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ute>#tommy,.ute>#tm,.ute>#sok{display:none!important}
+.hj-rad .kode{font-size:15px;color:var(--ink)}.hj-rad .kode b{font-size:19px;letter-spacing:1.5px;font-family:ui-monospace,Menlo,monospace}
+.hj-del{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.hj-del button{min-height:40px;padding:6px 12px;font-size:14px}
+#ko-feil.ok{color:var(--ok)}

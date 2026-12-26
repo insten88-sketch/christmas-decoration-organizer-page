@@ -132,7 +132,7 @@ const HP=['Batterier','Lyspærer','Skjøteledning til ute','Pyntekroker','Nye es
 const need=()=>items().filter(i=>(i.broken||i.lost||i.fix)&&!i.skip),extra=()=>vals('shop').sort((a,b)=>cmp(a.text,b.text));
 function shop(){
   const n=need(),x=extra(),t=n.length+x.length;
-  $('hp').textContent=t?`${t} ting å skaffe før neste jul.`:'Tom liste. Det dere melder som ødelagt eller ikke finner, havner her av seg selv.';$('hcopy').hidden=!t;
+  $('hp').textContent=t?`${t} ting å skaffe før neste jul.`:'Tom liste. Det dere melder som ødelagt eller ikke finner, havner her av seg selv.';{const f=items().reduce((s,i)=>s+(i.fiksa||0),0);$('h-gronn').hidden=!f;$('h-gronn').textContent=f?`♻️ Dere har reparert ${f} ting i stedet for å kjøpe nytt. Bra for lommeboka og for jorda.`:''}$('hcopy').hidden=!t;$('hdel').hidden=!t||!navigator.share;
   $('shop').innerHTML=n.map(i=>`<li>${thumb(i)||`<span class="ic">${sym(katOf(i))}</span>`}<div><b>${esc(i.name+qty(i))}</b><small>${i.broken?'Ødelagt':i.fix?'Trenger reparasjon':'Ikke funnet'}${i.note?', '+esc(i.note):''}</small></div><button class="go" data-bought="${esc(i.id)}">Kjøpt</button><button data-fixed="${esc(i.id)}">${i.broken||i.fix?'Fikset':'Funnet'}</button><button data-skip="${esc(i.id)}">Ikke kjøp</button></li>`).join('')
     +x.map(s=>`<li><span class="ic">${sym('miks')}</span><div><b>${esc(s.text)}</b></div><button class="go" data-got="${esc(s.id)}">Kjøpt</button><button data-unshop="${esc(s.id)}">Fjern</button></li>`).join('');
   const have=new Set(x.map(s=>String(s.text).toLowerCase()));$('hpre').innerHTML=HP.map((p,i)=>have.has(p.toLowerCase())?'':`<button data-hp="${i}">+ ${p}</button>`).join('');
@@ -178,7 +178,7 @@ function draw(){
   if(key&&!document.querySelector('dialog[open]')&&document.activeElement===document.body)[...document.querySelectorAll(`[data-${key[0].replace(/[A-Z]/g,m=>'-'+m.toLowerCase())}]`)].find(e=>e.dataset[key[0]]===key[1]&&e.offsetParent)?.focus({preventScroll:true});
 }
 const b2=b=>b.code?`${K[b.kat]?sym(b.kat):''}${esc(b.code)}`:'Eske '+esc(b.no);
-let noPhoto=false,whole=false,kf='';
+let noPhoto=false,whole=false,kf='';const samLukk=new Set((LS.get('samlukk')||'').split(',').filter(Boolean)),samVis=()=>LS.get('samvis')||(innerWidth<700||document.documentElement.classList.contains('stor')?'liste':'kort');
 function album(){
   const a=items(),n=a.filter(src).length;
   $('npp').hidden=n===a.length&&!noPhoto;$('nophoto').setAttribute('aria-pressed',noPhoto);$('nophoto').className=noPhoto?'go':'';
@@ -187,7 +187,8 @@ function album(){
   $('kf').innerHTML=!a.length?'':`<button data-kf="" aria-pressed="${!kf}">Alle</button>`+KAT.filter(k=>kn(k[0])).map(k=>`<button data-kf="${k[0]}" aria-pressed="${kf===k[0]}">${sym(k[0])}${k[2]} (${kn(k[0])})</button>`).join('');
   const l=a.filter(i=>(!noPhoto||!src(i))&&(!kf||katOf(i)===kf)),m=new Set(whole?l:l.slice(0,90));$('almore').hidden=m.size===l.length;
   const cardOf=i=>{const s=st(i);return`<button class="card" data-edit="${esc(i.id)}"><span class="pic">${src(i)?`<img src="${esc(src(i))}" alt="">`:sym(katOf(i))}</span><span>${esc(i.name+qty(i))}${bad(i)}<small>${s==='in'?esc(bn(D.boxes.get(i.box))):s==='lost'?'Etterlyst':'Framme '+IN[roomOf(i)]}</small></span></button>`};
-  $('album').innerHTML=KAT.map(k=>{const g=[...m].filter(i=>katOf(i)===k[0]);return g.length?`<div class="grpk"><h2>${sym(k[0])}${k[2]}</h2><div class="album">${g.map(cardOf).join('')}</div></div>`:''}).join('')||(a.length?'<p>Alt har bilde nå.</p>':EMPTY('Samlingen er tom. Ta bilde av pynten, så foreslår jeg navn og kategori.'));
+  const sv=samVis();$('album').classList.toggle('liste',sv==='liste');document.querySelectorAll('#sam-vis [data-sv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sv===sv));
+  $('album').innerHTML=KAT.map(k=>{const g=[...m].filter(i=>katOf(i)===k[0]);return g.length?`<details class="grpk" data-k="${k[0]}"${samLukk.has(k[0])?'':' open'}><summary><h2>${sym(k[0])}${k[2]} <small>${g.length}</small></h2></summary><div class="album">${g.map(cardOf).join('')}</div></details>`:''}).join('')||(a.length?'<p>Alt har bilde nå.</p>':EMPTY('Samlingen er tom. Ta bilde av pynten, så foreslår jeg navn og kategori.'));
 }
 const words=i=>{const b=st(i)==='in'&&D.boxes.get(i.box);return[i.name,i.note,roomOf(i),IN[roomOf(i)],K[katOf(i)][2],b&&bn(b)+' '+b.name+' '+b.place].join(' ').toLowerCase()};
 function hit(i){const s=st(i),b=D.boxes.get(i.box);return`<div class="hit${src(i)?' p':''}">${s==='in'?`<button class="n" data-box="${esc(b.id)}" aria-label="Åpne ${esc(ib(b))}">${tile(b)}</button>`:'<span class="n">'+(s==='lost'?'?':'✓')+'</span>'}${thumb(i)}<div><b>${esc(i.name+qty(i))}</b>${bad(i)}<small>${s==='in'?esc(`${bn(b)}, ${b.place||'plass ikke notert'}`):s==='lost'?'Etterlyst':'Står framme '+IN[roomOf(i)]}</small>${i.note?`<small>${esc(i.note)}</small>`:''}</div>${s==='out'?`<button data-edit="${esc(i.id)}">Endre</button>`:`<button class="go" data-found="${esc(i.id)}">Fant den!</button>`}</div>`}
@@ -205,9 +206,9 @@ $('b-prev').onclick=()=>{wz--;steg()};
 function dlg(kind,id){
   const I=kind==='item',B=['shut','box'].includes(kind),o=id&&D[I?'items':'boxes'].get(id);if(!o&&!['add','wipe'].includes(kind))return $('dlg').open&&$('dlg').close();
   const ny=!$('dlg').open||edit?.id!==id||edit.kind!==kind;edit={kind,id};$('dlg').dataset.k=kind;$('fi').hidden=!I;$('fb').hidden=!B;$('fa').hidden=kind!=='add';$('dv').hidden=I||B||kind==='add';$('dp').textContent='';if(!['view','done'].includes(kind))$('dtop').innerHTML='';
-  if(I){$('dh').textContent=o.name;$('i-name').value=o.name;$('i-room').value=roomOf(o);$('i-kat').value=katOf(o);$('i-bad').checked=!!o.broken;$('i-qty').value=o.qty||1;$('i-note').value=o.note||'';pic(o)}
+  if(I){$('dh').textContent=o.name;$('i-name').value=o.name;$('i-room').value=roomOf(o);$('i-kat').value=katOf(o);$((o.broken?'i-bad':o.fix?'i-fix':'i-ok')).checked=true;$('i-qty').value=o.qty||1;$('i-note').value=o.note||'';pic(o)}
   else if(kind==='add'){$('dh').textContent='Legg til pynt';$('dp').textContent='Den regnes som framme til du pakker den ned.';adds()}
-  else if(kind==='wipe'){$('dh').textContent='Start på nytt?';$('dp').textContent=`Dere har ${D.items.size} ting, ${D.boxes.size} esker og ${D.shop.size} egne punkter på handlelista.`;$('dv').innerHTML=`<div class="valg">${D.boxes.size?'<button data-tom="esker"><b>Tøm bare eskene</b><small>Eskene slettes. All pynten beholdes og regnes som framme.</small></button>':''}<button data-tom="alt" class="far"><b>Slett alt</b><small>Pynt, bilder, esker og handleliste. Du kan angre rett etterpå.</small></button></div><div class="acts"><button data-close>Avbryt</button></div>`}
+  else if(kind==='wipe'){const hus=window.tommyEkstra?.hus?.()||'';$('dh').textContent='Start på nytt?';$('dp').textContent=`Dere har ${D.items.size} ting, ${D.boxes.size} esker og ${D.shop.size} egne punkter på handlelista.`;$('dv').innerHTML=`<div class="valg">${D.boxes.size?'<button data-tom="esker"><b>Tøm bare eskene</b><small>Eskene slettes. All pynten beholdes og regnes som framme.</small></button>':''}<button data-tom="alt" class="far"${hus?' disabled':''}><b>Slett alt</b><small>Pynt, bilder, esker og handleliste${hus?' – for alle i huset':''}. Du kan angre rett etterpå.</small></button></div>${hus?`<label class="f tom-sikker"><span>Alle i huset mister pynten. Skriv <b translate="no">${esc(hus)}</b> for å slette alt.</span><input id="tom-navn" autocomplete="off" spellcheck="false"></label>`:''}<div class="acts"><button data-close>Avbryt</button></div>`;if(hus)$('tom-navn').oninput=e=>{$('dv').querySelector('[data-tom=alt]').disabled=e.target.value.trim().toLowerCase()!==hus.trim().toLowerCase()}}
   else if(kind==='view'){
     if(ny)eske(o,true);const l=inBox(id);$('dh').textContent=o.name||bn(o);$('dp').textContent=o.place||'Plass ikke notert';
     $('dv').innerHTML=(o.note?`<div class="note"><b>${mode==='pakk'?'Hilsen til neste jul':'Hilsen fra sist dere pakket'}</b>${esc(o.note)}</div>`:'')+`<ul class="rows">${l.map(i=>`<li>${thumb(i)||`<span class="ic">${sym(katOf(i))}</span>`}<div><b>${esc(i.name+qty(i))}</b>${bad(i)}<small>${esc([roomOf(i),i.note].filter(Boolean).join(' · '))}</small></div><button class="go" data-found="${esc(i.id)}">${mode==='pakk'?'Ta ut':'Fant den!'}</button><button data-lost="${esc(i.id)}">Ikke her</button></li>`).join('')||'<li>Eska er tom.</li>'}</ul><div class="acts">${l.length>1?'<button data-allout>Ta ut alt</button>':''}<button data-more>Pakk mer oppi</button><button data-label>Merkelapp med QR</button><button data-ebox>Endre eska</button><button data-close>Lukk</button></div>`}
@@ -218,8 +219,8 @@ function dlg(kind,id){
   if(!$('dlg').open)$('dlg').showModal();if(ny)$('dlg').scrollTop=0;
 }
 const adds=()=>{const have=new Set(items().map(i=>String(i.name).toLowerCase()));$('apre').innerHTML=PRE.map(([n],i)=>have.has(n.toLowerCase())?'':`<button type="button" data-pre="${i}">+ ${n}</button>`).join('')};
-const framme=(name,rm)=>{act([['items',uid(),{name,room:rm,kat:guess(name,rm),qty:1,box:'',note:'',out:true,lost:false}]],name+' er lagt til');adds()};
-$('fa').onsubmit=e=>{e.preventDefault();const n=$('a-name').value.trim();if(!n||!ready)return;$('a-name').value='';framme(n,$('a-room').value);$('a-name').focus()};
+const framme=(name,rm,note='')=>{act([['items',uid(),{name,room:rm,kat:guess(name,rm),qty:1,box:'',note,out:true,lost:false}]],name+' er lagt til');adds()};
+$('fa').onsubmit=e=>{e.preventDefault();const n=$('a-name').value.trim();if(!n||!ready)return;$('a-name').value='';framme(n,$('a-room').value,$('a-note').value.trim());$('a-note').value='';$('a-name').focus()};
 $('addnew').onclick=()=>{if(ready)dlg('add')};$('wipe').onclick=()=>dlg('wipe');
 function pic(o){const u=src(o);$('i-img').hidden=$('i-nop').hidden=!u;if(u)$('i-img').src=u;else $('i-img').removeAttribute('src');$('i-pht').textContent=u?'Nytt bilde':'Legg til bilde'}
 const close=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{edit=null;document.body.append($('toast'))});
@@ -421,7 +422,7 @@ $('lens').addEventListener('click',e=>{
   const r=b.getBoundingClientRect();drop(c);act(ch,`${name} er i samlingen`);savePhoto(id,shot);fly(r,$('lclose'),name);
   line=one([`${name} er med i samlingen!`,'Et riktig blinkskudd.','Den kler kamera.']);draw();
 });
-$('fi').onsubmit=e=>{e.preventDefault();const o=D.items.get(edit?.id),name=$('i-name').value.trim();if(!o||!name)return;act([['items',o.id,{...o,name,kat:$('i-kat').value,room:$('i-room').value,qty:Math.max(1,+$('i-qty').value||1),note:$('i-note').value.trim(),broken:$('i-bad').checked,skip:$('i-bad').checked&&!o.broken?false:!!o.skip}]],$('i-bad').checked&&!o.broken?name+' er satt på handlelista':name+' er lagret');close()};
+$('fi').onsubmit=e=>{e.preventDefault();const o=D.items.get(edit?.id),name=$('i-name').value.trim();if(!o||!name)return;act([['items',o.id,{...o,name,kat:$('i-kat').value,room:$('i-room').value,qty:Math.max(1,+$('i-qty').value||1),note:$('i-note').value.trim(),broken:$('i-bad').checked,fix:$('i-fix').checked,skip:($('i-bad').checked&&!o.broken)||($('i-fix').checked&&!o.fix)?false:!!o.skip}]],($('i-bad').checked&&!o.broken)||($('i-fix').checked&&!o.fix)?name+' er satt på handlelista':name+' er lagret');close()};
 $('i-del').onclick=()=>{const o=D.items.get(edit?.id);if(o)act([['items',o.id,null]],o.name+' er slettet');close()};
 $('fb').onsubmit=e=>{e.preventDefault();const o=D.boxes.get(edit?.id);if(!o)return;const s=edit.kind==='shut';if(s&&wz===2){wz=3;return steg()}
   const code=$('b-code').value.trim().toUpperCase().replace(/\s+/g,' '),hit=byCode(code);
@@ -444,7 +445,8 @@ $('prevc').onclick=()=>{if(idx>0){idx--;showCard()}};$('nextc').onclick=()=>{if(
 $('draw').onclick=()=>{const l=of('in').filter(i=>i.id!==drawn),i=one(l.length?l:of('in'));if(!i)return;$('q').value='';drawn=i.id;const b=D.boxes.get(i.box);line=`Oppdrag: finn ${i.name}! Den er i ${ib(b)}.`;draw()};
 $('same').onclick=()=>{const l=of('out').filter(i=>D.boxes.has(i.box)),bs=new Set(l.map(i=>i.box));line='Alt på sin gamle plass. Sjekk eskene og teip igjen.';act([...l.map(i=>['items',i.id,{...i,out:false}]),...[...bs].map(b=>['boxes',b,{...D.boxes.get(b),closed:false}])],l.length+' ting er lagt i eskene fra i fjor')};
 $('hf').onsubmit=e=>{e.preventDefault();const t=$('h-text').value.trim();if(!t||!ready)return;$('h-text').value='';putShop(t)};
-$('hcopy').onclick=()=>copy('Handleliste til jul\n'+[...need().map(i=>'- '+i.name+qty(i)+(i.broken?' (ødelagt)':i.fix?' (reparasjon)':' (ikke funnet)')+(i.note?', '+i.note:'')),...extra().map(s=>'- '+s.text)].join('\n'),'Handlelista er kopiert');
+const hTekst=()=>'Handleliste til jul\n'+[...need().map(i=>'- '+i.name+qty(i)+(i.broken?' (ødelagt)':i.fix?' (reparasjon)':' (ikke funnet)')+(i.note?', '+i.note:'')),...extra().map(s=>'- '+s.text)].join('\n');$('hcopy').onclick=()=>copy(hTekst(),'Handlelista er kopiert');
+$('hdel').onclick=async()=>{const t=hTekst();try{await navigator.share({title:'Handleliste til jul',text:window.JP?JP.t(t):t})}catch(e){if(e?.name!=='AbortError')copy(t,'Handlelista er kopiert')}};
 $('nophoto').onclick=()=>{noPhoto=!noPhoto;draw()};$('alall').onclick=()=>{whole=true;draw()};
 
 document.addEventListener('click',e=>{
@@ -478,7 +480,7 @@ document.addEventListener('click',e=>{
   else if(d.bought||d.fixed||d.skip){const i=D.items.get(d.bought||d.fixed||d.skip);if(!i)return;
     if(d.skip)act([['items',i.id,{...i,skip:true}]],i.name+' er tatt av handlelista');
     else if(i.lost&&!i.broken&&!i.fix&&d.fixed)find([i],r);
-    else{line=d.bought?`Ny ${i.name}? Den skal få stå fint.`:`${i.name} er som ny. Nesten.`;act([['items',i.id,{...i,broken:false,lost:false,fix:false,skip:false,out:i.lost?true:!!i.out}]],i.name+(d.bought?' er kjøpt':' er fikset'))}}
+    else{line=d.bought?`Ny ${i.name}? Den skal få stå fint.`:`${i.name} er som ny. Nesten.`;act([['items',i.id,{...i,broken:false,lost:false,fix:false,skip:false,out:i.lost?true:!!i.out,...(d.fixed&&(i.broken||i.fix)?{fiksa:(i.fiksa||0)+1}:{})}]],i.name+(d.bought?' er kjøpt':' er fikset'))}}
   else if(d.got||d.unshop){const s=D.shop.get(d.got||d.unshop);if(s)act([['shop',s.id,null]],s.text+(d.got?' er kjøpt':' er fjernet'))}
   else if(d.hp)putShop(HP[d.hp])
   else if('kf'in d){kf=d.kf;draw()}
@@ -503,8 +505,11 @@ async function start(s){
     if(ready)draw();else if(got.size===3){clearTimeout(slow);live()}
   },()=>{clearTimeout(slow);$('msg').hidden=false;$('msg').textContent='Mistet kontakten med lagringen. Last siden på nytt.'});
 }
+$('sam-vis').onclick=e=>{const v=e.target.closest('[data-sv]')?.dataset.sv;if(v){LS.set('samvis',v);album()}};
+$('album').addEventListener('toggle',e=>{const d=e.target.closest?.('details.grpk');if(!d)return;d.open?samLukk.delete(d.dataset.k):samLukk.add(d.dataset.k);LS.set('samlukk',[...samLukk].join(','))},true);
 // ---- Tommy Tomte: alltid nede i hjørnet. Trykk = hjelp til siden som vises; ?-knappen = andre spørsmål og feil
 if(window.JP)JP.vern=()=>{const a=[];for(const i of D.items.values())a.push(i.name,i.note);for(const b of D.boxes.values())a.push(b.name,b.note,b.place);for(const s of D.shop.values())a.push(s.text);return a};
+const VITS=['Visste du? LED-lys bruker mye mindre strøm enn gamle lyspærer, og de blir nesten ikke varme.','Visste du? Vikle lysslyngen rundt et stykke papp før du pakker den ned. Da er den ikke en floke neste jul.','Visste du? Fukt er den verste fienden til pynten. Pakk eskene tørt, og helst ikke rett på et kaldt kjellergulv.','Visste du? Å lime en kule eller sy på et nytt bånd sparer både penger og søppel. Prøv å reparere før dere kjøper nytt.','Vits: Hva sier nissen når alt er på plass? Ho-ho-hold orden!','Vits: Hvorfor gikk juletreet til frisøren? Det trengte en trim før jul.','Vits: Hva kaller du en nisse som aldri finner pynten? En Christ-Mess-nisse. Det er derfor jeg finnes.','Vits: Hvorfor sladrer aldri nissen? Han holder tett om gavene hele året.'];
 const TOMMY={
 hjem:['Hei, jeg er Tommy!','<p>Her velger du hva du vil gjøre.</p><p><b>Pakk ned</b> når jula er over. <b>Finn fram</b> når du leter etter noe.</p><p>Trykk på meg på hver side, så forteller jeg hva du kan gjøre der.</p>'],
 pakk:['Slik pakker du ned','<ol><li>Trykk <b>Start en ny eske</b>.</li><li>Legg tingene i eska.</li><li>Trykk <b>Lukk eska</b>, og skriv koden på eska med tusj.</li></ol><p>Da finner dere alt igjen neste jul.</p>'],
@@ -521,15 +526,15 @@ const HJELP=[
 ['lagres','Hvor lagres pynten?','Pynten lagres i Claude, sammen med denne siden.']];
 const tmB=$('tommy'),tmP=$('tm'),tale=window.speechSynthesis;
 function tmVis(vis){tmP.hidden=!vis;tmB.setAttribute('aria-expanded',vis);if(!vis){tale?.cancel();return}
- const[h,t]=TOMMY[mode]||TOMMY.hjem;$('tm-h').textContent=h;$('tm-txt').innerHTML=t;$('tm-hei').hidden=true;LS.set('tm-sett','1');$('tm-les').hidden=!tale;
+ const[h,t]=TOMMY[mode]||TOMMY.hjem;$('tm-h').textContent=h;$('tm-txt').innerHTML=t;{const n=+(LS.get('tm-vits')||0);$('tm-vits').textContent=VITS[n%VITS.length];LS.set('tm-vits',String(n+1))}$('tm-hei').hidden=true;LS.set('tm-sett','1');$('tm-les').hidden=!tale;
  if(!calm()){tmB.classList.remove('vink');void tmB.offsetWidth;tmB.classList.add('vink')}tmP.querySelector('.tm-x').focus()}
 if(LS.get('tm-sett')!=='1'){$('tm-hei').hidden=false;setTimeout(()=>{$('tm-hei').hidden=true},12000)}
-tmB.onclick=()=>tmVis(tmP.hidden);tmP.querySelector('.tm-x').onclick=()=>{tmVis(false);tmB.focus()};
+let tmTrykk=[];tmB.onclick=()=>{const n=Date.now();tmTrykk=[...tmTrykk.filter(t=>n-t<1500),n];if(tmTrykk.length>=3){tmTrykk=[];tmVis(false);if(!calm()){tmB.classList.remove('vink','dans');void tmB.offsetWidth;tmB.classList.add('dans')}toast('🎶 Tommy tar en liten julesving!');return}tmVis(tmP.hidden)};tmP.querySelector('.tm-x').onclick=()=>{tmVis(false);tmB.focus()};
 $('tm-mer').onclick=()=>{tmVis(false);visHjelp()};$('tm-les').onclick=()=>les($('tm-h').innerText+'. '+$('tm-txt').innerText);
 function visHjelp(apne){const f=[...HJELP];(window.tommyEkstra?.faq||[]).forEach(e=>{const i=f.findIndex(x=>x[0]===e[0]);i<0?f.push(e):f[i]=e});
  $('hj-faq').innerHTML=f.map(([k,q,a])=>`<details data-k="${k}"${k===apne?' open':''}><summary>${q}</summary><p>${a}</p></details>`).join('');if(!$('hjelp').open)$('hjelp').showModal()}
 $('hj-lukk').onclick=()=>$('hjelp').close();
-$('hj-kopi').onclick=()=>copy(['Christ-Mess? – feilinfo','Tid: '+new Date().toISOString(),'Side: '+mode+(document.querySelector('dialog[open]:not(#hjelp)')?.id?' + '+document.querySelector('dialog[open]:not(#hjelp)').id:''),'Nettleser: '+navigator.userAgent,'Skjerm: '+innerWidth+'×'+innerHeight+' (×'+(devicePixelRatio||1)+')','Innstillinger: '+JSON.stringify(window.JP?.inn||{}),'Lagring: '+(ready?'klar':'ikke klar')+(db?'':' (ingen)'),'Feil:',...((window.JP?.FEIL||[]).length?JP.FEIL.map(x=>'- '+x):['- ingen registrert'])].join('\n'),'Feilinfo er kopiert');
+$('hj-kopi').onclick=()=>copy(['Christ-Mess? – feilinfo','Versjon: '+JP.versjon,'Tid: '+new Date().toISOString(),'Side: '+mode+(document.querySelector('dialog[open]:not(#hjelp)')?.id?' + '+document.querySelector('dialog[open]:not(#hjelp)').id:''),'Nettleser: '+navigator.userAgent,'Skjerm: '+innerWidth+'×'+innerHeight+' (×'+(devicePixelRatio||1)+')','Innstillinger: '+JSON.stringify(window.JP?.inn||{}),'Lagring: '+(ready?'klar':'ikke klar')+(db?'':' (ingen)'),'Feil:',...((window.JP?.FEIL||[]).length?JP.FEIL.map(x=>'- '+x):['- ingen registrert'])].join('\n'),'Feilinfo er kopiert');
 // ---- Søk i hele appen (topplinja)
 const SIDER=[['hjem','Hjem','Forsiden'],['pakk','Pakk ned','Legg pynten i esker'],['finn','Finn fram','Finn pynten igjen'],['samling','Samlingen','All pynten deres'],['handle','Handlelista','Det som er ødelagt, borte eller skal kjøpes'],['koder','Koder og QR','Merkelapper og tusjkoder til eskene']];
 const sok=$('sok'),sq=$('s-q');
@@ -568,6 +573,6 @@ let tmRull;addEventListener('scroll',()=>{if(!tmP.hidden)return;tmB.classList.ad
 // felles: Escape og trykk utenfor lukker Tommy og søket; Tommy i snakkeboblene åpner hjelpen hans
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!tmP.hidden){tmVis(false);tmB.focus()}if(!sok.hidden){sokVis(false);$('b-sok').focus()}});
 document.addEventListener('click',e=>{if(e.target.closest('.say img')){tmVis(true);return}if(!tmP.hidden&&!e.target.closest('#tm,#tommy'))tmVis(false);if(!sok.hidden&&!e.target.closest('#sok,#b-sok'))sokVis(false)});
-const hot=window.claude?.hot;hot?.snapshot(()=>({mode,work,how,wz,room,cur,drawn,edit,bk,lm,lens:$('lens').open,v:Object.fromEntries(F.map(k=>[k,$(k).type==='checkbox'?$(k).checked:$(k).value]))}));
+const hot=window.claude?.hot;hot?.snapshot(()=>({mode,work,how,wz,room,cur,drawn,edit,bk,lm,lens:$('lens').open,v:Object.fromEntries(F.map(k=>[k,/checkbox|radio/.test($(k).type)?$(k).checked:$(k).value]))}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
