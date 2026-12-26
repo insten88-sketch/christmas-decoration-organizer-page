@@ -128,12 +128,12 @@ function find(list,rect){
 }
 const pend=new Map,local=new Map,src=i=>pend.get(i.id)||local.get(i.photo)||(/^[\w-]{8,64}$/.test(i.photo||'')?'/_blob/'+i.photo:''),thumb=i=>src(i)?`<img class="th" src="${esc(src(i))}" alt="">`:'';
 // Handlelista: alt som er ødelagt eller etterlyst, pluss det dere skriver inn selv
-const HP=['Batterier','Lyspærer','Skjøteledning til ute','Pyntekroker','Nye esker','Tusj og teip'],bad=i=>i.broken?' <span class="bad">Ødelagt</span>':'';
-const need=()=>items().filter(i=>(i.broken||i.lost)&&!i.skip),extra=()=>vals('shop').sort((a,b)=>cmp(a.text,b.text));
+const HP=['Batterier','Lyspærer','Skjøteledning til ute','Pyntekroker','Nye esker','Tusj og teip'],bad=i=>i.broken?' <span class="bad">Ødelagt</span>':i.fix?' <span class="bad">Reparasjon</span>':'';
+const need=()=>items().filter(i=>(i.broken||i.lost||i.fix)&&!i.skip),extra=()=>vals('shop').sort((a,b)=>cmp(a.text,b.text));
 function shop(){
   const n=need(),x=extra(),t=n.length+x.length;
   $('hp').textContent=t?`${t} ting å skaffe før neste jul.`:'Tom liste. Det dere melder som ødelagt eller ikke finner, havner her av seg selv.';$('hcopy').hidden=!t;
-  $('shop').innerHTML=n.map(i=>`<li>${thumb(i)||`<span class="ic">${sym(katOf(i))}</span>`}<div><b>${esc(i.name+qty(i))}</b><small>${i.broken?'Ødelagt':'Ikke funnet'}${i.note?', '+esc(i.note):''}</small></div><button class="go" data-bought="${esc(i.id)}">Kjøpt</button><button data-fixed="${esc(i.id)}">${i.broken?'Fikset':'Funnet'}</button><button data-skip="${esc(i.id)}">Ikke kjøp</button></li>`).join('')
+  $('shop').innerHTML=n.map(i=>`<li>${thumb(i)||`<span class="ic">${sym(katOf(i))}</span>`}<div><b>${esc(i.name+qty(i))}</b><small>${i.broken?'Ødelagt':i.fix?'Trenger reparasjon':'Ikke funnet'}${i.note?', '+esc(i.note):''}</small></div><button class="go" data-bought="${esc(i.id)}">Kjøpt</button><button data-fixed="${esc(i.id)}">${i.broken||i.fix?'Fikset':'Funnet'}</button><button data-skip="${esc(i.id)}">Ikke kjøp</button></li>`).join('')
     +x.map(s=>`<li><span class="ic">${sym('miks')}</span><div><b>${esc(s.text)}</b></div><button class="go" data-got="${esc(s.id)}">Kjøpt</button><button data-unshop="${esc(s.id)}">Fjern</button></li>`).join('');
   const have=new Set(x.map(s=>String(s.text).toLowerCase()));$('hpre').innerHTML=HP.map((p,i)=>have.has(p.toLowerCase())?'':`<button data-hp="${i}">+ ${p}</button>`).join('');
 }
@@ -228,7 +228,7 @@ $('i-file').onchange=async e=>{const f=e.target.files[0],id=edit?.id;e.target.va
 document.addEventListener('error',e=>{if(e.target.matches?.('.th,.card img'))e.target.style.visibility='hidden'},true);
 // ---- Nisselinsa: bilde -> Claude foreslår -> du godkjenner -> album
 const sampleP=(async()=>{try{return await window.claude?.use('sample')||null}catch{return null}})();
-let jobs=[],cands=[],busy=0,stream=null,blind='',dest='hus';
+let jobs=[],cands=[],busy=0,stream=null,blind='',dest='hus',solo=true,idx=0;
 const SS={get:k=>{try{return sessionStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch{}}};
 const canvas=(s,x,y,w,h,max)=>{const k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(s,x,y,w,h,0,0,c.width,c.height);return c};
 const load=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image;i.onload=()=>{const c=canvas(i,0,0,i.naturalWidth,i.naturalHeight,1400);URL.revokeObjectURL(u);ok(c)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('decode'))};i.src=u});
@@ -273,20 +273,21 @@ const OFF=['not_granted','sampling_disabled','not_declared','capability_disabled
 function propose(j,x){
   x=x&&typeof x==='object'?x:{};const b=Array.isArray(x.ramme)&&x.ramme.length===4?x.ramme.map(v=>Math.max(0,Math.min(1000,+v))):null,ok=b&&b.every(Number.isFinite)&&b[2]-b[0]>15&&b[3]-b[1]>15;
   const s=typeof x.samme==='string'&&items().find(i=>i.name.toLowerCase()===x.samme.toLowerCase());
-  const nm=String(x.navn||'').slice(0,100),kk=KAT.find(k=>nk(k[1])===nk(x.kategori)),c={id:uid(),j,name:nm,kat:kk?kk[0]:guess(nm,x.rom),fri:!kk,room:ROOMS.includes(x.rom)?x.rom:'Stue',qty:Math.max(1,Math.min(999,Math.round(+x.antall)||1)),note:String(x.kjennetegn||'').slice(0,120),sure:x.sikker!==false,same:s?s.id:'',box:ok?b:null,full:!ok};
+  const nm=String(x.navn||'').slice(0,100),kk=KAT.find(k=>nk(k[1])===nk(x.kategori)),c={id:uid(),j,name:nm,kat:kk?kk[0]:guess(nm,x.rom),fri:!kk,room:ROOMS.includes(x.rom)?x.rom:'Stue',qty:Math.max(1,Math.min(999,Math.round(+x.antall)||1)),note:String(x.kjennetegn||'').slice(0,120),sure:x.sikker!==false,same:s?s.id:'',box:ok?b:null,full:!ok,keep:true,broken:false,fix:false};
   cands.push(c);j.left++;card(c);
 }
 function card(c){
   const e=document.createElement('div'),s=D.items.get(c.same);e.className='cand';e.id='c-'+c.id;
-  e.innerHTML=`<button class="cr" data-hel="${c.id}" aria-label="Bytt mellom utsnitt og helt bilde"><img alt=""></button><div><input data-f="name" value="${esc(c.name)}" placeholder="Hva er dette?" aria-label="Navn" maxlength="100" required><select data-f="kat" aria-label="Kategori">${KAT.map(k=>`<option value="${k[0]}"${k[0]===c.kat?' selected':''}>${k[2]}</option>`).join('')}</select><div class="two"><select data-f="room" aria-label="Rom">${ROOMS.map(r=>`<option${r===c.room?' selected':''}>${r}</option>`).join('')}</select><input data-f="qty" type="number" min="1" max="999" inputmode="numeric" value="${c.qty}" aria-label="Antall"></div><p>${esc([c.sure?'':'Usikker, sjekk navnet.',c.note&&c.note+'.',s?`Ligner på ${s.name}, som dere har fra før.`:''].filter(Boolean).join(' '))}</p></div><div class="acts">${s?`<button class="go" data-samme="${c.id}">Samme, bruk bildet</button><button data-ok="${c.id}">Ny pynt</button>`:`<button class="go" data-ok="${c.id}">Godkjenn</button>`}<button data-nei="${c.id}">Nei takk</button></div>`;
+  e.innerHTML=`<button class="cr" data-hel="${c.id}" aria-label="Bytt mellom utsnitt og helt bilde"><img alt=""></button><div><input data-f="name" value="${esc(c.name)}" placeholder="Hva er dette?" aria-label="Navn" maxlength="100" required><select data-f="kat" aria-label="Kategori">${KAT.map(k=>`<option value="${k[0]}"${k[0]===c.kat?' selected':''}>${k[2]}</option>`).join('')}</select><div class="two"><select data-f="room" aria-label="Rom">${ROOMS.map(r=>`<option${r===c.room?' selected':''}>${r}</option>`).join('')}</select><input data-f="qty" type="number" min="1" max="999" inputmode="numeric" value="${c.qty}" aria-label="Antall"></div><p>${esc([c.sure?'':'Usikker, sjekk navnet.',c.note&&c.note+'.',s?`Ligner på ${s.name}, som dere har fra før.`:''].filter(Boolean).join(' '))}</p></div><div class="cflag"><button type="button" data-mark="${c.id}" class="mk on" aria-pressed="true">Ta med</button><button type="button" data-brk="${c.id}" aria-pressed="false">💔 Ødelagt</button><button type="button" data-fix="${c.id}" aria-pressed="false">🔧 Reparasjon</button></div><div class="acts">${s?`<button class="go" data-samme="${c.id}">Samme, bruk bildet</button><button data-ok="${c.id}">Ny pynt</button>`:`<button class="go" data-ok="${c.id}">Godkjenn</button>`}<button data-nei="${c.id}">Nei takk</button></div>`;
   e.querySelector('img').src=cut(c.j.cv,c.full?null:c.box).toDataURL('image/jpeg',.7);
   e.oninput=v=>{const f=v.target.dataset.f;if(!f)return;c[f]=v.target.value;if(f==='kat')c.fri=false;if(c.fri&&f!=='qty'){c.kat=guess(c.name,c.room);e.querySelector('[data-f=kat]').value=c.kat}};
   $('tray').append(e);tray();
 }
 function tray(){$('nocand')?.remove();if(!cands.length)$('tray').insertAdjacentHTML('beforeend',`<div class="wait" id="nocand">${busy?'Nissen pusser brillene og ser etter …':'Ta et bilde først. Forslagene kommer hit ett og ett, og bare det du godkjenner, blir lagret.'}</div>`);
-  const n=cands.length;$('see').hidden=!n;$('see').textContent=`Godkjenn ${n}`;$('left').textContent=n>1?`${n} igjen`:'';if(!n)$('lens').classList.remove('apv');draw()}
+  const n=cands.length,mk=cands.filter(c=>c.keep).length;$('see').hidden=!n;$('see').textContent=`Se over ${n}`;$('lagre').hidden=!n;$('lagre').textContent=`Godkjenn (${mk})`;$('left').textContent='';if(idx>=n)idx=Math.max(0,n-1);if(!n)$('lens').classList.remove('apv');showCard();draw()}
+function showCard(){const T=$('tray');T.classList.toggle('one',solo);cands.forEach((c,i)=>$('c-'+c.id)?.classList.toggle('now',i===idx));const n=cands.length;$('navf').hidden=!n||!solo||n<2;$('counter').textContent=n?`${idx+1} av ${n}`:'';$('prevc').disabled=idx<=0;$('nextc').disabled=idx>=n-1;$('listtog').hidden=n<2;$('listtog').textContent=solo?'Vis alle':'Vis ett om gangen'}
 function drop(c){cands=cands.filter(x=>x!==c);$('c-'+c.id)?.remove();if(!--c.j.left&&c.j.s==='ferdig'){jobs=jobs.filter(j=>j!==c.j);film()}tray()}
-function film(){$('film').innerHTML=jobs.map(j=>`<div class="${j.s}"><img src="${j.t}" alt="">${j.s==='vent'?'I kø':j.s==='ser'?'Ser etter …':j.s==='ferdig'?j.n+(j.n===1?' forslag':' forslag'):esc(j.msg)}${j.s==='feil'?`<button data-igjen="${j.id}">Prøv igjen</button>`:''}${j.s==='feil'||j.s==='ingen'?`<button data-selv="${j.id}">Skriv selv</button>`:''}</div>`).join('')}
+function film(){$('film').innerHTML=jobs.map(j=>`<div class="${j.s}">${j.s==='ferdig'?`<button class="vis" data-vis="${j.id}"><img src="${j.t}" alt="">${j.n} forslag</button><button class="mer" data-selv="${j.id}">+ Legg til</button>`:`<img src="${j.t}" alt="">${j.s==='vent'?'I kø':j.s==='ser'?'Ser etter …':esc(j.msg)}${j.s==='feil'?`<button data-igjen="${j.id}">Prøv igjen</button>`:''}${j.s==='feil'||j.s==='ingen'?`<button data-selv="${j.id}">Skriv selv</button>`:''}`}</div>`).join('')}
 function add(cv){jobs.push({id:uid(),cv,t:canvas(cv,0,0,cv.width,cv.height,200).toDataURL('image/jpeg',.7),s:'vent',left:0,n:0});film();next()}
 function next(){for(const j of jobs)if(busy<2&&j.s==='vent')look(j)}
 async function look(j){
@@ -392,9 +393,21 @@ $('lens').addEventListener('close',()=>{camOff();SS.set('lens','');$('dlg').open
 document.addEventListener('visibilitychange',()=>{if(document.hidden)camOff()});
 function dests(){const o=boxes().filter(b=>!b.closed);if(dest!=='hus'&&dest!=='ny'&&!o.some(b=>b.id===dest))dest='hus';const h='<option value="hus">Framme i huset</option>'+o.map(b=>`<option value="${esc(b.id)}">${esc('I '+ib(b)+(b.name?' · '+b.name:''))}</option>`).join('')+'<option value="ny">I en ny eske</option>';if($('dest')._h!==h){$('dest').innerHTML=h;$('dest')._h=h}$('dest').value=dest}
 $('dest').onchange=e=>{dest=e.target.value};
+function godkjennMange(){
+  const keep=cands.filter(c=>c.keep&&c.name.trim()),skip=cands.length-keep.length;
+  if(keep.length){const ch=[];let box='';if(dest==='ny'){const n=newBox();ch.push(n);dest=cur=n[1]}if(dest!=='hus')box=dest;
+    const sh=keep.map(c=>({id:uid(),shot:cut(c.j.cv,c.full?null:c.box),c}));
+    sh.forEach(({id,c})=>ch.push(['items',id,{name:c.name.trim(),kat:c.kat,room:c.room,qty:Math.max(1,Math.min(999,Math.round(+c.qty)||1)),box,note:c.note,out:!box,lost:false,broken:!!c.broken,fix:!!c.fix,photo:''}]));
+    act(ch,`${keep.length} ting lagt i samlingen${skip?`, ${skip} hoppet over`:''}`);sh.forEach(({id,shot})=>savePhoto(id,shot));}
+  cands=[];jobs=[];$('tray').innerHTML='';film();$('lens').classList.remove('apv');$('lens').close();
+  line=one(['Full fart i samlingen!','Det der var effektivt.','Nissen er imponert.']);draw();
+}
+$('lagre').onclick=godkjennMange;
 $('lens').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;const d=b.dataset,c=cands.find(x=>x.id===(d.ok||d.samme||d.nei||d.hel)),j=jobs.find(x=>x.id===(d.igjen||d.selv));
-  if(j){if(d.igjen){j.s='vent';film();next()}else{j.s='ferdig';j.n=1;propose(j,{});film();$('tray').lastElementChild.querySelector('input')?.focus()}return}
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset,c=cands.find(x=>x.id===(d.ok||d.samme||d.nei||d.hel||d.mark||d.brk||d.fix)),j=jobs.find(x=>x.id===(d.igjen||d.selv||d.vis));
+  if(d.vis){$('lens').classList.add('apv');const fi=cands.findIndex(x=>x.j===j);if(fi>=0){idx=fi;showCard();const el=$('c-'+cands[fi].id);el?.scrollIntoView({block:'center',behavior:'smooth'});el?.classList.add('blink');setTimeout(()=>el?.classList.remove('blink'),1400)}return}
+  if(d.mark||d.brk||d.fix){if(!c)return;const key=d.mark?'keep':d.brk?'broken':'fix';c[key]=!c[key];b.classList.toggle('on',c[key]);b.setAttribute('aria-pressed',c[key]);if((d.brk||d.fix)&&c[key]){const ob=$('c-'+c.id)?.querySelector(`[data-${d.brk?'fix':'brk'}]`);c[d.brk?'fix':'broken']=false;ob?.classList.remove('on');ob?.setAttribute('aria-pressed','false')}if(d.mark){$('c-'+c.id)?.classList.toggle('off',!c.keep);tray()}return}
+  if(j){if(d.igjen){j.s='vent';film();next()}else{const w=j.s==='ferdig';j.s='ferdig';j.n=w?j.n+1:1;propose(j,{});idx=cands.length-1;$('lens').classList.add('apv');film();showCard();$('tray').querySelector('.cand.now [data-f=name]')?.focus()}return}
   if(!c)return;const el=$('c-'+c.id);
   if(d.hel){if(c.box){c.full=!c.full;el.querySelector('img').src=cut(c.j.cv,c.full?null:c.box).toDataURL('image/jpeg',.7)}return}
   if(d.nei)return drop(c);
@@ -404,7 +417,7 @@ $('lens').addEventListener('click',e=>{
   const ch=[],id=uid();let box='';
   if(dest==='ny'){const n=newBox();ch.push(n);dest=cur=n[1]}
   if(dest!=='hus')box=dest;
-  ch.push(['items',id,{name,kat:c.kat,room:c.room,qty:Math.max(1,Math.min(999,Math.round(+c.qty)||1)),box,note:c.note,out:!box,lost:false,photo:''}]);
+  ch.push(['items',id,{name,kat:c.kat,room:c.room,qty:Math.max(1,Math.min(999,Math.round(+c.qty)||1)),box,note:c.note,out:!box,lost:false,broken:!!c.broken,fix:!!c.fix,photo:''}]);
   const r=b.getBoundingClientRect();drop(c);act(ch,`${name} er i samlingen`);savePhoto(id,shot);fly(r,$('lclose'),name);
   line=one([`${name} er med i samlingen!`,'Et riktig blinkskudd.','Den kler kamera.']);draw();
 });
@@ -426,11 +439,12 @@ $('q').oninput=()=>{drawn='';draw()};$('shut').onclick=()=>{const a=active();if(
 function startb(){const e=boxes().find(b=>!b.closed&&!b.code&&!inBox(b.id).length);if(e)cur=e.id;else{const n=newBox();cur=n[1];act([n],`Eske ${n[2].no} er klar`)}go('pakk',{work:true})}
 $('newbox').onclick=()=>{if(ready)startb()};const gammel=()=>{if(!ready)return;startb();dest=cur;lensIn('ny')};$('oldbox').onclick=gammel;
 $('pback').onclick=()=>go('pakk',{work:false});$('how-cam').onclick=()=>{const a=active();if(a){dest=a.id;lensIn('ny')}};
-$('see').onclick=()=>$('lens').classList.add('apv');$('tocam').onclick=()=>$('lens').classList.remove('apv');
+$('see').onclick=()=>{$('lens').classList.add('apv');showCard()};$('tocam').onclick=()=>$('lens').classList.remove('apv');
+$('prevc').onclick=()=>{if(idx>0){idx--;showCard()}};$('nextc').onclick=()=>{if(idx<cands.length-1){idx++;showCard()}};$('listtog').onclick=()=>{solo=!solo;showCard()};
 $('draw').onclick=()=>{const l=of('in').filter(i=>i.id!==drawn),i=one(l.length?l:of('in'));if(!i)return;$('q').value='';drawn=i.id;const b=D.boxes.get(i.box);line=`Oppdrag: finn ${i.name}! Den er i ${ib(b)}.`;draw()};
 $('same').onclick=()=>{const l=of('out').filter(i=>D.boxes.has(i.box)),bs=new Set(l.map(i=>i.box));line='Alt på sin gamle plass. Sjekk eskene og teip igjen.';act([...l.map(i=>['items',i.id,{...i,out:false}]),...[...bs].map(b=>['boxes',b,{...D.boxes.get(b),closed:false}])],l.length+' ting er lagt i eskene fra i fjor')};
 $('hf').onsubmit=e=>{e.preventDefault();const t=$('h-text').value.trim();if(!t||!ready)return;$('h-text').value='';putShop(t)};
-$('hcopy').onclick=()=>copy('Handleliste til jul\n'+[...need().map(i=>'- '+i.name+qty(i)+(i.broken?' (ødelagt)':' (ikke funnet)')+(i.note?', '+i.note:'')),...extra().map(s=>'- '+s.text)].join('\n'),'Handlelista er kopiert');
+$('hcopy').onclick=()=>copy('Handleliste til jul\n'+[...need().map(i=>'- '+i.name+qty(i)+(i.broken?' (ødelagt)':i.fix?' (reparasjon)':' (ikke funnet)')+(i.note?', '+i.note:'')),...extra().map(s=>'- '+s.text)].join('\n'),'Handlelista er kopiert');
 $('nophoto').onclick=()=>{noPhoto=!noPhoto;draw()};$('alall').onclick=()=>{whole=true;draw()};
 
 document.addEventListener('click',e=>{
@@ -463,8 +477,8 @@ document.addEventListener('click',e=>{
   else if(d.bk){bk=d.bk;$('b-code').value=nextCode(bk,id);kats();$('b-kats').querySelector('[aria-pressed=true]').focus()}
   else if(d.bought||d.fixed||d.skip){const i=D.items.get(d.bought||d.fixed||d.skip);if(!i)return;
     if(d.skip)act([['items',i.id,{...i,skip:true}]],i.name+' er tatt av handlelista');
-    else if(i.lost&&!i.broken&&d.fixed)find([i],r);
-    else{line=d.bought?`Ny ${i.name}? Den skal få stå fint.`:`${i.name} er som ny. Nesten.`;act([['items',i.id,{...i,broken:false,lost:false,skip:false,out:i.lost?true:!!i.out}]],i.name+(d.bought?' er kjøpt':' er fikset'))}}
+    else if(i.lost&&!i.broken&&!i.fix&&d.fixed)find([i],r);
+    else{line=d.bought?`Ny ${i.name}? Den skal få stå fint.`:`${i.name} er som ny. Nesten.`;act([['items',i.id,{...i,broken:false,lost:false,fix:false,skip:false,out:i.lost?true:!!i.out}]],i.name+(d.bought?' er kjøpt':' er fikset'))}}
   else if(d.got||d.unshop){const s=D.shop.get(d.got||d.unshop);if(s)act([['shop',s.id,null]],s.text+(d.got?' er kjøpt':' er fjernet'))}
   else if(d.hp)putShop(HP[d.hp])
   else if('kf'in d){kf=d.kf;draw()}
