@@ -87,7 +87,7 @@ function visOppsett(){
 }
 $('o-avatar')?.addEventListener('click',e=>{const k=e.target.closest('[data-av]')?.dataset.av;if(k){valgtAvatar=k;visAvatarvalg($('o-avatar'),k)}});
 $('o-kallenavn')?.addEventListener('input',e=>valgtNavn=e.target.value.trim().slice(0,40));
-$('ko-kallenavn')?.addEventListener('change',async e=>{valgtNavn=e.target.value.trim().slice(0,40);await lagreAvatar()});
+$('ko-kallenavn')?.addEventListener('change',async e=>{valgtNavn=e.target.value.trim().slice(0,40);navnTopp();await lagreAvatar()});
 async function lagreAvatar(){try{await sb.from('profil').upsert({user_id:bruker.id,avatar:valgtAvatar,navn:valgtNavn||null})}catch{}}
 $('o-lag')?.addEventListener('click',async()=>{
   const navn=$('o-navn').value.trim();if(!navn)return void($('o-feil').textContent='Gi huset et navn.');
@@ -145,7 +145,9 @@ function startApp(){
   if(INV()){if(hjem.some(h=>h.kode===INV()))invFerdig();else setTimeout(()=>{$('b-konto').click();$('ko-legg').click();$('kn-kode').value=INV();$('ko-feil').textContent='Du er invitert til et hus. Trykk «Bli med».'},300)}
 }
 // ---- Kontodialog: avatar, hjem, invitasjonskode, bytte/forlate, logg ut, slett
-function visKonto(){
+// Kallenavnet står under nissen i topplinja
+const navnTopp=()=>{$('b-konto-navn').textContent=valgtNavn||'Nissehuset';$('b-konto').setAttribute('aria-label',valgtNavn?'Nissehuset: kontoen til '+valgtNavn:'Nissehuset: kontoen din')};
+function visKonto(){navnTopp();
   $('ko-avatar').innerHTML=tegn(fargeAv(valgtAvatar),52);$('b-konto-fig').innerHTML=tegn(fargeAv(valgtAvatar),30);
   $('ko-e').textContent=bruker.email||(bruker.is_anonymous?'Gjest – ikke lagret ennå':'Innlogget');
   $('ko-gjest').hidden=!bruker.is_anonymous;
