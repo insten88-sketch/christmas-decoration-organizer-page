@@ -118,8 +118,8 @@ Kjørt med `node tester/familien/brukertest.js` (app og nettversjon). Alle åtte
 - Engelsk som tredje språk.
 
 ### Merkevarepakken, fase 3 (retning c «Norsk tradisjon») – 2026-12-27
-Ikon, fargar og Tommy-positurar frå merkevarepakken er bygde inn. Den automatiske brukartesten med alle åtte profilane går gjennom utan nye feil.
-- ✅ **Bestemor og Bestefar:** all tekst i dagdrakt har minst 5:1 i kontrast på bakgrunn, panel og mjuk flate (målt). Nattdrakta er uendra.
-- ✅ **Søster og Bror:** dei seks flisene på forsida er no flate ikon i staden for 3D-bilete. I nattdrakt står dei på ei lys plate, slik at den mørke konturen syner.
-- ⏳ **Alle:** femsekundstesten med ekte menneske står att (plan frå Gemini, fase 4): vis ikona utan tekst i fem sekund og tel rette svar før og etter. Denne testen kan ikkje profilane gjere for oss.
-- ⏳ **Bestemor og Bestefar:** den knuste kula (Handlelista) kan likne ei stoppeklokke i 24–48 px. Ventar på retta ikon frå ChatGPT.
+Ikoner, farger og Tommy-positurer fra merkevarepakken er bygget inn. Den automatiske brukertesten med alle åtte profilene går gjennom uten nye feil.
+- ✅ **Bestemor og Bestefar:** all tekst i dagmodus har minst 5:1 i kontrast på bakgrunn, panel og myk flate (målt). Nattmodus er uendret.
+- ✅ **Søster og Bror:** de seks flisene på forsiden er nå flate ikoner i stedet for 3D-bilder. I nattmodus står de på en lys plate, slik at den mørke konturen synes.
+- ⏳ **Alle:** femsekunderstesten med ekte mennesker gjenstår (plan fra Gemini, fase 4): vis ikonene uten tekst i fem sekunder og tell riktige svar før og etter. Den testen kan ikke profilene gjøre for oss.
+- ⏳ **Bestemor og Bestefar:** den knuste kula (Handlelista) kan ligne en stoppeklokke ved 24–48 px. Venter på rettet ikon fra ChatGPT.
