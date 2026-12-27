@@ -218,14 +218,16 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 
 /* Minimeny for musikk under lydikonet */
 #b-mus .av{display:none}#b-mus.av-lyd{opacity:.75}#b-mus.av-lyd .av{display:inline}#b-mus[aria-expanded=true]{opacity:1}
-#jbm{position:fixed;z-index:30;width:276px;padding:6px 8px 4px;border-radius:18px;background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.28);display:grid;gap:4px;text-shadow:none}#jbm[hidden]{display:none}
+#jbm{position:fixed;z-index:30;padding:6px;border-radius:18px;background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.28);display:grid;gap:4px;text-shadow:none}#jbm[hidden]{display:none}
 #jbm::before{content:"";position:absolute;top:-7px;left:calc(var(--pil,50%) - 6px);width:12px;height:12px;background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
-#jbm-lyd{display:flex;justify-content:space-between;gap:12px;width:100%;padding:6px 8px;border:0;border-radius:12px;background:none;text-align:left;min-height:52px}#jbm-lyd:hover{background:var(--soft)}
-.jbm-tekst{display:grid;gap:1px;min-width:0}.jbm-tekst b{font-size:16px}.jbm-tekst small{font-size:13px;font-weight:500;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bryter{flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:var(--mut);transition:background .2s}.bryter::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:var(--panel);transition:transform .2s}
-#jbm-lyd[aria-checked=true] .bryter{background:var(--ok)}#jbm-lyd[aria-checked=true] .bryter::after{transform:translateX(18px)}
 .jbm-rad{display:flex;align-items:center;gap:6px;padding:2px 8px}.jbm-rad>button{flex:none;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--line);background:none}
 .jbm-rad svg{width:18px;height:18px;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .jbm-vol{flex:1;display:flex;align-items:center;gap:6px;margin-left:10px;min-width:0}.jbm-vol svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--ink)}.jbm-vol .a{stroke:var(--ika)}.jbm-vol input{flex:1;min-width:0;min-height:44px;accent-color:var(--red)}
-#jbm-stor{width:100%;min-height:46px;margin-top:2px;border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px;background:none;font-size:15px}#jbm-stor:hover{background:var(--soft)}#jbm-stor svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media(prefers-reduced-motion:reduce){.bryter,.bryter::after{transition:none}}
+.jbm-ikon{display:flex;justify-content:center;gap:4px}.jbm-ikon button{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none}.jbm-ikon button:hover{background:var(--soft)}
+.jbm-ikon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.jbm-ikon .a{stroke:var(--ika)}
+#jbm-demp[aria-pressed=true]{background:var(--red);color:var(--redink)}#jbm-demp[aria-pressed=true] .a{stroke:currentColor}#jbm-juster[aria-expanded=true]{background:var(--soft)}
+#jbm-under{width:244px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}#jbm-under[hidden]{display:none}#jbm-under .jbm-rad{padding:0 2px}#jbm-under .jbm-vol{margin-left:6px}
+#jbm-stor{width:100%;min-height:44px;border:0;background:none;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:4px;border-radius:12px}#jbm-stor:hover{background:var(--soft)}
+#jb-full{flex:1 1 100%;min-height:48px;border:2px dashed var(--line);background:none;font-weight:600}#jb-full svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#jb-full .snart{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mut)}
+#jbm-stor span{display:inline-block;text-decoration:none;margin-left:2px}#jb-lukk{flex:1 1 100%}

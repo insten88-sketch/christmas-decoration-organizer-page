@@ -64,7 +64,7 @@ const JB_SPILL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L19 12L
 let jbN=Math.min(JB.length-1,Math.max(0,+LS.get('sang')||0)),jbDra=false;
 const jbTid=s=>isFinite(s)&&s>0?`${s/60|0}:${String(s%60|0).padStart(2,'0')}`:'0:00';
 $('jb-liste').innerHTML=JB.map(([t,k],i)=>`<li><button type="button" data-jb="${i}" aria-pressed="false"><b translate="no">${t}</b><small translate="no">${k}</small></button></li>`).join('');
-function jbVis(){const[t,k]=JB[jbN],p=!aud.paused;$('jb-h').textContent=t;$('jb-info').textContent=k;$('jb').classList.toggle('spel',p);$('b-mus').classList.toggle('av-lyd',!p);$('jbm-lyd').setAttribute('aria-checked',p);$('jbm-sang').textContent=t;$('jb-pp').setAttribute('aria-label',p?'Pause':'Spill');$('jb-pp').innerHTML=p?JB_PAUSE:JB_SPILL;$('jb-liste').querySelectorAll('[data-jb]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.jb===jbN))}
+function jbVis(){const[t,k]=JB[jbN],p=!aud.paused;$('jb-h').textContent=t;$('jb-info').textContent=k;$('jb').classList.toggle('spel',p);$('b-mus').classList.toggle('av-lyd',!p);$('jbm-demp').setAttribute('aria-pressed',!p);$('jb-pp').setAttribute('aria-label',p?'Pause':'Spill');$('jb-pp').innerHTML=p?JB_PAUSE:JB_SPILL;$('jb-liste').querySelectorAll('[data-jb]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.jb===jbN))}
 function jbSang(i,start){jbN=(i+JB.length)%JB.length;LS.set('sang',jbN);aud.src=`audio/${JB[jbN][2]}.mp3`;jbVis();if(start){LS.set('mus','1');spill(true)}}
 aud.onplay=aud.onpause=jbVis;
 async function spill(meg){vent=false;try{await aud.play()}catch(e){if(meg&&e?.name!=='AbortError')toast('Musikken lot seg ikke starte. Prøv igjen.')}}
@@ -72,21 +72,24 @@ aud.onended=()=>jbSang(jbN+1,true);
 aud.ontimeupdate=aud.onloadedmetadata=()=>{const d=aud.duration;$('jb-no').textContent=jbTid(aud.currentTime);$('jb-len').textContent=jbTid(d);if(!jbDra)$('jb-pos').value=d?Math.round(aud.currentTime/d*1000):0};
 $('jb-pos').onpointerdown=()=>{jbDra=true};$('jb-pos').oninput=()=>{if(aud.duration)aud.currentTime=$('jb-pos').value/1000*aud.duration};$('jb-pos').onchange=()=>{jbDra=false};
 $('jb-vol').value=$('jbm-vol').value=Math.round(aud.volume*100);$('jb-vol').oninput=$('jbm-vol').oninput=e=>{const v=e.target.value;aud.volume=v/100;LS.set('vol',v);$('jb-vol').value=$('jbm-vol').value=v};
-$('jb-pp').onclick=$('jbm-lyd').onclick=()=>{if(aud.paused){LS.set('mus','1');spill(true)}else{LS.set('mus','0');vent=false;aud.pause()}jbVis()};
+$('jb-pp').onclick=$('jbm-demp').onclick=()=>{if(aud.paused){LS.set('mus','1');spill(true)}else{LS.set('mus','0');vent=false;aud.pause()}jbVis()};
 $('jb-forr').onclick=$('jbm-forr').onclick=()=>{if(aud.currentTime>3)aud.currentTime=0;else jbSang(jbN-1,true)};$('jb-neste').onclick=$('jbm-neste').onclick=()=>jbSang(jbN+1,true);
 $('jb-liste').onclick=e=>{const b=e.target.closest('[data-jb]');if(!b)return;if(+b.dataset.jb===jbN&&!aud.paused)return;if(+b.dataset.jb===jbN)$('jb-pp').click();else jbSang(+b.dataset.jb,true)};
 $('jb-lukk').onclick=$('jb').querySelector('.jb-x').onclick=()=>$('jb').close();$('jb').addEventListener('click',e=>{if(e.target===$('jb'))$('jb').close()});
 // Minimenyen ligg utanfor topplinja (fixed), og blir plassert rett under lydikonet utan å gå utanfor skjermen
 const BM=$('b-mus'),JBM=$('jbm');
 function jbmPlass(){const r=BM.getBoundingClientRect(),w=JBM.offsetWidth,x=Math.min(innerWidth-w-8,Math.max(8,r.left+r.width/2-w/2));JBM.style.left=x+'px';JBM.style.top=r.bottom+6+'px';JBM.style.setProperty('--pil',r.left+r.width/2-x+'px')}
-function jbm(vis){JBM.hidden=!vis;BM.setAttribute('aria-expanded',vis);if(vis){jbVis();jbmPlass()}}
+function jbm(vis){JBM.hidden=!vis;BM.setAttribute('aria-expanded',vis);if(vis){$('jbm-under').hidden=true;$('jbm-juster').setAttribute('aria-expanded',false);jbVis();jbmPlass()}}
+$('jbm-juster').onclick=()=>{const u=$('jbm-under');u.hidden=!u.hidden;$('jbm-juster').setAttribute('aria-expanded',!u.hidden);jbmPlass()};
 BM.onclick=()=>jbm(JBM.hidden);addEventListener('resize',()=>{if(!JBM.hidden)jbmPlass()});
 document.addEventListener('click',e=>{if(!JBM.hidden&&!e.target.closest('#jbm,#b-mus'))jbm(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!JBM.hidden){jbm(false);BM.focus()}});
 $('jbm-stor').onclick=()=>{jbm(false);jbVis();$('jb').showModal()};$('jb').addEventListener('close',()=>BM.focus());
+// Plasshaldar til den store jukeboksen (eiga side, fleire songar, vising på TV), sjå NOTATER.md
+$('jb-full').onclick=()=>toast('Kommer snart: jukeboksen i fullskjerm, med flere sanger og visning på TV.');
 jbSang(jbN,false);
 // Nettlesere stoppar lyd før første trykk, så musikken startar då (òg på lydikonet), med mindre han er skrudd av
-document.addEventListener('click',e=>{if(vent&&!e.target.closest('#camon,#jb,#jbm-lyd'))spill()},true);
+document.addEventListener('click',e=>{if(vent&&!e.target.closest('#camon,#jb,#jbm-demp'))spill()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause=!aud.paused;aud.pause()}else{if(pause)spill();if(sno&&!raf)raf=requestAnimationFrame(falle)}});
 if(matchMedia('(hover:hover)').matches)addEventListener('pointermove',e=>{if(mode==='hjem'&&!calm()){$('bilde').style.setProperty('--px',(e.clientX/innerWidth-.5).toFixed(3));$('bilde').style.setProperty('--py',(e.clientY/innerHeight-.5).toFixed(3))}});
 addEventListener('scroll',()=>root.classList.toggle('rullet',scrollY>40),{passive:true});
