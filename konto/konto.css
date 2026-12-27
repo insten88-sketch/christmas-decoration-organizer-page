@@ -76,3 +76,13 @@
 #konto .acts #ko-slett{flex-basis:100%;flex-grow:0;margin-top:4px}
 
 #konto{max-height:calc(100svh - 24px);overflow:auto;overscroll-behavior:contain}
+/* Enkel start: valgfritt kallenavn, kode bak et klikk, kjønn før nissevalget, ingen nisse valgt ennå */
+.o-navnrad{display:flex;gap:6px;margin-top:4px}.o-navnrad input{flex:1}#o-trekk{min-width:48px;font-size:20px;padding:0}
+#o-forslag{margin:6px 0 0}#o-kodeboks{margin-top:14px}#o-kodeboks summary{cursor:pointer;color:var(--mut);text-decoration:underline;text-underline-offset:3px;min-height:32px;display:flex;align-items:center}
+#o-start{width:100%;min-height:48px;margin-top:16px}#o-senere{text-align:center;margin-top:10px}
+.kj{border:0;padding:0;margin:0}.kj legend{padding:0}.kj label{position:relative;display:inline-flex;margin:0 6px 6px 0}.kj input{position:absolute;opacity:0;inset:0;margin:0}
+.kj span{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:var(--soft);font-weight:600;cursor:pointer}.kj span b{font-size:18px;line-height:1}
+.kj input:checked+span{border-color:var(--nisse);background:var(--nisseL)}.kj input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.av-knapp.fram{border-color:var(--gold)}.av-knapp.svak{opacity:.45}.av-knapp.svak:hover,.av-knapp.svak:focus-visible,.av-knapp.svak.valgt{opacity:1}
+.nisse-fig.tom{background:var(--soft);border-radius:50%;padding:16%;box-sizing:border-box;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.nisse-fig.tom .a{stroke:var(--red)}
+#kikkd p{margin:8px 0 14px}

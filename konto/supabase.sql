@@ -1,11 +1,12 @@
 -- Kjøres én gang i Supabase (SQL Editor). Delt per hjem: medlemmer i samme hus deler pynt, esker og handleliste.
 
--- Profil: pepperkake-avatar og hvilket hjem som er aktivt
+-- Profil: nisse (valgfri, bare for registrerte), kallenavn, kjønn (valgfritt) og hvilket hjem som er aktivt
 create table public.profil (
   user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
-  avatar text not null default 'rod' check (char_length(avatar) <= 24),
+  avatar text check (char_length(avatar) <= 24),
   navn text check (char_length(navn) <= 40),
-  aktivt_hjem uuid
+  aktivt_hjem uuid,
+  kjonn text check (kjonn in ('k','m'))
 );
 
 -- Hjem (pepperkakehus): navn, adresse og en invitasjonskode til å bli med
@@ -164,3 +165,8 @@ revoke all on public.kappleik from anon, authenticated;
 grant select, insert, update on public.kappleik to authenticated;
 create policy "hjemmets kappleik" on public.kappleik for all to authenticated
   using (public.er_medlem(hjem_id)) with check (public.er_medlem(hjem_id));
+
+
+-- Endring 2026-12-27: nisse og kjønn er valgfrie (kjørt som migrering)
+-- alter table public.profil alter column avatar drop not null, alter column avatar drop default;
+-- alter table public.profil add column if not exists kjonn text check (kjonn in ('k','m'));
