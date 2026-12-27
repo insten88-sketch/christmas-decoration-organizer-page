@@ -196,3 +196,22 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 
 /* Merkevarepakken, fase 3 (retning c): ikon frå pakken, raud detalj i class="a" */
 #nav svg{stroke-width:2}#nav .a,.sett .a,.b-hus .a{stroke:var(--ika)}.sett svg{stroke-width:2}#nav .n-linse .a{stroke:currentColor}.mods img{height:88px;filter:none}@media(max-width:560px){.mods img{height:76px}}:root[data-t=natt] .mods img{background:var(--papir);border-radius:22%;padding:7px;width:auto;aspect-ratio:1;margin-inline:auto}svg.nt-ikon{width:22px;height:34px;background:none;border-radius:0;color:var(--ink)}.uik{width:1.2em;height:1.2em;flex:none;vertical-align:-.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.uik .a{stroke:var(--ika)}[aria-pressed=true] .uik .a{stroke:currentColor}
+/* Jukeboksen: pop-up frå musikkikonet */
+#jb{width:min(440px,calc(100% - 24px));border-radius:24px;overflow:hidden;max-height:calc(100svh - 24px);overflow-y:auto;overscroll-behavior:contain}
+.jb-topp{position:relative;display:flex;gap:14px;align-items:center;background:var(--blekk);color:var(--papir);padding:18px 50px 16px 18px}.jb-topp .jb-x{color:var(--papir)}
+.jb-boks{width:84px;height:105px;flex:none}.jb-kropp{fill:var(--red);stroke:#0f1917;stroke-width:3}.jb-bue{fill:none;stroke:#f0bf6d;stroke-width:3}.jb-vindu{fill:var(--papir);stroke:#f0bf6d;stroke-width:2.5}
+.jb-plate circle{fill:var(--blekk)}.jb-plate .jb-rille{fill:none;stroke:#5b6b66;stroke-width:1.5}.jb-plate .jb-etikett{fill:#f0bf6d}.jb-plate{transform-origin:60px 67px}
+.jb-lys rect{fill:#f0bf6d;opacity:.9;transform-box:fill-box;transform-origin:50% 100%}.jb-rist{stroke:var(--papir);stroke-width:2.5;stroke-linecap:round;opacity:.7}
+#jb.spel .jb-plate{animation:jb-snu 2.4s linear infinite}#jb.spel .jb-lys rect{animation:jb-lys .8s ease-in-out infinite alternate}
+#jb.spel .jb-lys rect:nth-child(2){animation-delay:-.3s}#jb.spel .jb-lys rect:nth-child(3){animation-delay:-.6s}#jb.spel .jb-lys rect:nth-child(4){animation-delay:-.15s}#jb.spel .jb-lys rect:nth-child(5){animation-delay:-.45s}
+@keyframes jb-snu{to{transform:rotate(360deg)}}@keyframes jb-lys{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){#jb.spel .jb-plate,#jb.spel .jb-lys rect{animation:none}}:root.rolig #jb.spel .jb-plate,:root.rolig #jb.spel .jb-lys rect{animation:none}
+.jb-over{margin:0;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:#f0bf6d}#jb-h{font-family:var(--ser);font-weight:400;font-size:24px;line-height:1.15;margin:4px 0 2px}.jb-info{margin:0;font-size:14px;opacity:.9}
+.jb-spel{display:flex;justify-content:center;align-items:center;gap:18px;padding:18px 20px 6px}.jb-spel button{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:0;cursor:pointer}
+.jb-spel svg{width:24px;height:24px;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}#jb-pp{width:68px;height:68px;border:0;background:var(--red);color:var(--redink)}#jb-pp svg{width:30px;height:30px}
+.jb-tid{display:flex;align-items:center;gap:10px;margin:8px 20px 0;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}.jb-tid input{flex:1}
+#jb input[type=range]{accent-color:var(--red);min-height:44px}
+.jb-vol{display:flex;align-items:center;gap:10px;margin:0 20px;font-size:15px;color:var(--mut)}.jb-vol svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.jb-vol .a{stroke:var(--ika)}.jb-vol input{flex:1}
+#jb h3{margin:12px 20px 0;font-size:17px}.jb-liste{list-style:none;margin:8px 20px 0;padding:0;display:grid;gap:6px}
+.jb-liste button{width:100%;text-align:left;display:grid;justify-content:stretch;justify-items:start;grid-template-columns:1fr;gap:1px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:none;color:inherit;font:inherit;cursor:pointer}.jb-liste small{font-size:13px;color:var(--mut)}
+.jb-liste button[aria-pressed=true]{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,transparent)}#jb .acts{padding:14px 20px 18px}:root[data-t=natt] .jb-topp{background:var(--bg)}

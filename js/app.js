@@ -57,12 +57,29 @@ function size(){const k=Math.min(2,devicePixelRatio||1);sc.width=innerWidth*k;sc
 let sist=0;function falle(t){raf=0;if(!sno||document.hidden)return;const d=Math.min(.05,(t-sist)/1000||0);sist=t;flake??=sprite();sx.clearRect(0,0,innerWidth,innerHeight);if(!document.querySelector('dialog[open]'))for(const f of fl){f.y+=f.v*d;f.a+=d*.8;f.x+=Math.sin(f.a)*f.z*14*d;if(f.y>innerHeight+8){f.y=-8;f.x=Math.random()*innerWidth}sx.globalAlpha=.35+f.z*.6;sx.drawImage(flake,f.x-f.r,f.y-f.r,f.r*2,f.r*2)}raf=requestAnimationFrame(falle)}
 function snow(on){sno=on;$('b-sno').setAttribute('aria-pressed',on);sc.hidden=!on;if(on){size();if(!raf)raf=requestAnimationFrame(falle)}}
 $('b-sno').onclick=()=>{LS.set('sno',sno?'0':'1');snow(!sno)};addEventListener('resize',()=>{if(sno)size()});
-const aud=$('aud');let vent=LS.get('mus')!=='0',pause=false;aud.volume=.38;
-const mus=()=>$('b-mus').setAttribute('aria-pressed',!aud.paused);aud.onplay=aud.onpause=mus;
+const aud=$('aud');let vent=LS.get('mus')!=='0',pause=false;aud.volume=Math.min(1,(+LS.get('vol')||38)/100);
+// Jukeboksen: tre frie julesanger (melodiene er eldre enn 1900). Fullskala jukeboks med casting kommer senere, se NOTATER.md.
+const JB=[['Glade jul','Franz Xaver Gruber, 1818','glade-jul'],['Jeg er så glad hver julekveld','Peder Knudsen, 1859','jeg-er-sa-glad'],['Deilig er jorden','Schlesisk folketone, 1842','deilig-er-jorden']];
+const JB_SPILL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L19 12L8 19Z"/></svg>',JB_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5V19M16 5V19"/></svg>';
+let jbN=Math.min(JB.length-1,Math.max(0,+LS.get('sang')||0)),jbDra=false;
+const jbTid=s=>isFinite(s)&&s>0?`${s/60|0}:${String(s%60|0).padStart(2,'0')}`:'0:00';
+$('jb-liste').innerHTML=JB.map(([t,k],i)=>`<li><button type="button" data-jb="${i}" aria-pressed="false"><b translate="no">${t}</b><small translate="no">${k}</small></button></li>`).join('');
+function jbVis(){const[t,k]=JB[jbN],p=!aud.paused;$('jb-h').textContent=t;$('jb-info').textContent=k;$('jb').classList.toggle('spel',p);$('jb-pp').setAttribute('aria-label',p?'Pause':'Spill');$('jb-pp').innerHTML=p?JB_PAUSE:JB_SPILL;$('jb-liste').querySelectorAll('[data-jb]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.jb===jbN))}
+function jbSang(i,start){jbN=(i+JB.length)%JB.length;LS.set('sang',jbN);aud.src=`audio/${JB[jbN][2]}.mp3`;jbVis();if(start){LS.set('mus','1');spill(true)}}
+const mus=()=>{$('b-mus').setAttribute('aria-pressed',!aud.paused);jbVis()};aud.onplay=aud.onpause=mus;
 async function spill(meg){vent=false;try{await aud.play()}catch(e){if(meg&&e?.name!=='AbortError')toast('Musikken lot seg ikke starte. Prøv igjen.')}}
-$('b-mus').onclick=()=>{if(aud.paused){LS.set('mus','1');spill(true)}else{LS.set('mus','0');vent=false;aud.pause()}};
+aud.onended=()=>jbSang(jbN+1,true);
+aud.ontimeupdate=aud.onloadedmetadata=()=>{const d=aud.duration;$('jb-no').textContent=jbTid(aud.currentTime);$('jb-len').textContent=jbTid(d);if(!jbDra)$('jb-pos').value=d?Math.round(aud.currentTime/d*1000):0};
+$('jb-pos').onpointerdown=()=>{jbDra=true};$('jb-pos').oninput=()=>{if(aud.duration)aud.currentTime=$('jb-pos').value/1000*aud.duration};$('jb-pos').onchange=()=>{jbDra=false};
+$('jb-vol').value=Math.round(aud.volume*100);$('jb-vol').oninput=e=>{aud.volume=e.target.value/100;LS.set('vol',e.target.value)};
+$('jb-pp').onclick=()=>{if(aud.paused){LS.set('mus','1');spill(true)}else{LS.set('mus','0');vent=false;aud.pause()}};
+$('jb-forr').onclick=()=>{if(aud.currentTime>3)aud.currentTime=0;else jbSang(jbN-1,true)};$('jb-neste').onclick=()=>jbSang(jbN+1,true);
+$('jb-liste').onclick=e=>{const b=e.target.closest('[data-jb]');if(!b)return;if(+b.dataset.jb===jbN&&!aud.paused)return;if(+b.dataset.jb===jbN)$('jb-pp').click();else jbSang(+b.dataset.jb,true)};
+$('jb-lukk').onclick=$('jb').querySelector('.jb-x').onclick=()=>$('jb').close();$('jb').addEventListener('click',e=>{if(e.target===$('jb'))$('jb').close()});
+$('b-mus').onclick=()=>{jbVis();$('jb').showModal()};
+jbSang(jbN,false);
 // Nettlesere stopper lyd før første trykk, så musikken starter da, med mindre den er skrudd av
-document.addEventListener('click',e=>{if(vent&&!e.target.closest('#b-mus,#camon'))spill()},true);
+document.addEventListener('click',e=>{if(vent&&!e.target.closest('#b-mus,#camon,#jb'))spill()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause=!aud.paused;aud.pause()}else{if(pause)spill();if(sno&&!raf)raf=requestAnimationFrame(falle)}});
 if(matchMedia('(hover:hover)').matches)addEventListener('pointermove',e=>{if(mode==='hjem'&&!calm()){$('bilde').style.setProperty('--px',(e.clientX/innerWidth-.5).toFixed(3));$('bilde').style.setProperty('--py',(e.clientY/innerHeight-.5).toFixed(3))}});
 addEventListener('scroll',()=>root.classList.toggle('rullet',scrollY>40),{passive:true});
