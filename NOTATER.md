@@ -34,3 +34,12 @@ Tommy Tomte skal læres opp til å tilby en guidet tur gjennom siden.
 - Turen kommer automatisk opp for førstegangsbesøkende.
 - Man må klikke seg forbi det aller viktigste. Etter det kan man lukke hele guiden.
 - Turen skal være tilgjengelig i etterkant under **Hjelpemidler**.
+
+## Neste designrevisjon: mer spill, mystikk og magi (notert 2026-12-27, ikke nå)
+
+Neste gang designet på siden og appen revideres, skal det bli mer spillifisert, med en mystisk og magisk følelse når man bruker det. Alt skal utvikles i tråd med jul og julestemning.
+
+- **Fokus:** respons og opplevelse når brukeren klikker på ting og navigerer rundt på siden.
+- **Responsen** skal være rask og presis, med mange effekter, animasjoner og annet som gir en ASMR-aktig, behagelig sansefølelse.
+- **Skalert med omhu:** Det kan fort bli overstimulerende med for mye som skjer samtidig. Effektene må være hensiktsmessige, dosert og justert, og ikke stjele fokus fra det brukeren skal gjøre.
+- **Ta hensyn:** respekter «redusert bevegelse» og lydinnstillingen (av som standard), og hold det kjapt på eldre mobiler.
