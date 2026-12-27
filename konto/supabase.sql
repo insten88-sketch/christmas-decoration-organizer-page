@@ -16,7 +16,8 @@ create table public.hjem (
   adresse text check (char_length(adresse) <= 200),
   kode text not null unique,
   laget_av uuid references auth.users (id) on delete set null,
-  laget timestamptz not null default now()
+  laget timestamptz not null default now(),
+  hus text check (hus in ('bolig1','bolig2','hytte1','hytte2','smaa1','smaa2')) -- valgt julehus i Min heim (valgfritt)
 );
 
 -- Medlemskap: hvem bor i hvilket hjem
@@ -54,6 +55,7 @@ revoke all on public.profil, public.hjem, public.medlem, public.pynt from anon, 
 grant select, insert, update, delete on public.pynt to authenticated;
 grant select, insert, update on public.profil to authenticated;
 grant select on public.hjem, public.medlem to authenticated;
+grant update (hus) on public.hjem to authenticated; -- bare husmodellen, og bare eieren (regelen «endre hjem»)
 grant delete on public.medlem to authenticated;
 
 -- Profil: egen profil, og medlemmer i samme hus kan se hverandres avatar og navn
@@ -170,3 +172,7 @@ create policy "hjemmets kappleik" on public.kappleik for all to authenticated
 -- Endring 2026-12-27: nisse og kjønn er valgfrie (kjørt som migrering)
 -- alter table public.profil alter column avatar drop not null, alter column avatar drop default;
 -- alter table public.profil add column if not exists kjonn text check (kjonn in ('k','m'));
+
+-- Endring 2026-12-27: eieren kan velge julehus for hjemmet (kjørt som migrering)
+-- alter table public.hjem add column if not exists hus text check (hus in ('bolig1','bolig2','hytte1','hytte2','smaa1','smaa2'));
+-- grant update (hus) on public.hjem to authenticated;
