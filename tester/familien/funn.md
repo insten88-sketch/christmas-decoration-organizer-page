@@ -116,3 +116,10 @@ Kjørt med `node tester/familien/brukertest.js` (app og nettversjon). Alle åtte
 - Full gjennomgang av universell utforming (WCAG 2.1 AA) med skjermleser og hjelpemiddelbrukere.
 - Innstillingene følger kontoen på tvers av enheter (krever en endring i databasen). I dag lagres de per enhet.
 - Engelsk som tredje språk.
+
+### Merkevarepakken, fase 3 (retning c «Norsk tradisjon») – 2026-12-27
+Ikon, fargar og Tommy-positurar frå merkevarepakken er bygde inn. Den automatiske brukartesten med alle åtte profilane går gjennom utan nye feil.
+- ✅ **Bestemor og Bestefar:** all tekst i dagdrakt har minst 5:1 i kontrast på bakgrunn, panel og mjuk flate (målt). Nattdrakta er uendra.
+- ✅ **Søster og Bror:** dei seks flisene på forsida er no flate ikon i staden for 3D-bilete. I nattdrakt står dei på ei lys plate, slik at den mørke konturen syner.
+- ⏳ **Alle:** femsekundstesten med ekte menneske står att (plan frå Gemini, fase 4): vis ikona utan tekst i fem sekund og tel rette svar før og etter. Denne testen kan ikkje profilane gjere for oss.
+- ⏳ **Bestemor og Bestefar:** den knuste kula (Handlelista) kan likne ei stoppeklokke i 24–48 px. Ventar på retta ikon frå ChatGPT.
