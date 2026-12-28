@@ -86,3 +86,16 @@
 .av-knapp.fram{border-color:var(--gold)}.av-knapp.svak{opacity:.45}.av-knapp.svak:hover,.av-knapp.svak:focus-visible,.av-knapp.svak.valgt{opacity:1}
 .nisse-fig.tom{background:var(--soft);border-radius:50%;padding:16%;box-sizing:border-box;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.nisse-fig.tom .a{stroke:var(--red)}
 #kikkd p{margin:8px 0 14px}
+/* Julehus i 3D: uten bakgrunn, snurrer rolig. Velgeren viser alle seks. */
+.hj-bilde.hj-3d{box-shadow:none;border-radius:0;aspect-ratio:4/3;width:100%;height:auto}
+.hj-velg{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:4px;font-size:13px;padding:5px 8px}
+#ko-husvalg{margin-top:10px;background:var(--soft);border-radius:14px;padding:10px 12px}
+#hv-liste{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hv-knapp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 4px 6px;border-radius:12px;background:transparent;border:2px solid transparent}
+.hv-knapp canvas{width:100%;height:auto;aspect-ratio:4/3}
+.hv-knapp small{font-size:12px;line-height:1.2;text-align:center}
+.hv-knapp.valgt{border-color:var(--nisse);background:var(--panel)}
+.hv-knapp:focus-visible{outline:3px solid var(--nisse);outline-offset:2px}
+@media (max-width:420px){#hv-liste{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hj-bildeboks:has(.hj-3d){width:min(180px,42vw)}
+.hv-merk{display:block;margin-top:6px;color:var(--mut);font-size:12.5px}
