@@ -3,6 +3,20 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 5 – 2026-12-28 (menyen etter alternativ A fra Gemini)
+Versjon: menyen er bygd om etter alternativ A, «Julehuset», fra fase 10. Øverst ligger Min konto. Så kommer Pynt med Handlelista, Merkelapper og tusjmal, Kappleiken og Nedtelling og merkedager, og fire grupper som er på vei. Deretter sideinnstillinger og hjelpemidler med store knapper og brytere, og nederst Hjelp fra Tommy og Personvern. «Tilbakestill» ligger under «Avansert».
+Kjørt med `npm run brukertest`: alle 16 oppgavene ble fullført, med 73 ✓ og 0 ✗.
+
+**Rettet i denne runden**
+- 🔧 **H** Bestefar (140 % tekst) og Bestemor (150 % tekst): menyen ble bredere og høyere enn skjermen når teksten var forstørret. Lukkeknappen og bunnen av menyen havnet da utenfor skjermen. Nå tilpasser menyen seg skjermen ved alle tekststørrelser.
+- 🔧 **M** Bestefar (140 % tekst): nedtelleren ble bredere enn skjermen og ble kuttet. Nå blir den kompakt, og på de smaleste skjermene vises bare dager, timer og minutter.
+- 🔧 **L** Felles: «Tilbakestill» lå rett ved siden av «Lukk» nederst i menyen. Nå ligger den under «Avansert», så ingen trykker på den ved et uhell.
+
+**Nytt i denne runden**
+- ✅ Bestefar og Tante (mobil): Handlelista nås nå fra menyen med 2 trykk. Før lå den bare på forsiden på mobil.
+- ✅ Onkel: Kappleiken ligger i menyen under Pynt, ikke nederst på forsiden.
+- ⏳ **L** Felles: med 175 % tekst på mobil er bunnlinja litt for bred, så siden kan rulles litt sidelengs. Feilen fantes også før denne runden.
+
 ## Runde 4 – 2026-12-28 (meny, topplinje, nedteller og Nisselinsa)
 Versjon: menyknapp øverst til venstre med Min konto, sideinnstillinger, hjelpemidler og hjelp. Topplinja er stor øverst og krymper når man ruller, og ordmerket fades rolig ut. Nedtelleren står midt under topplinja. På mobil åpner Nisselinsa som fullskjermkamera, med julekula midt nederst.
 Kjørt med `npm run brukertest`. Etter rettingene fullførte alle 16 oppgavene: 73 ✓ og 0 ✗.

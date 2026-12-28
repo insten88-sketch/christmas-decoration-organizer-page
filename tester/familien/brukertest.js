@@ -61,7 +61,7 @@ await køyr(Pr('bestefar'),async({app,tap,mål,sjå})=>{const p=await app();awai
  const brei=await p.evaluate(()=>{const s=document.getElementById('i-kat'),f=document.getElementById('fi');return s.getBoundingClientRect().width/f.getBoundingClientRect().width});sjå(brei>0.8,'nedtrekkslistene ligg under kvarandre med stor tekst ('+Math.round(brei*100)+' % breidd)');
  if(rep){await tap(p,'#i-fix','Treng reparasjon');await tap(p,'#fi button.go','Lagre')}else{await p.keyboard.press('Escape');await p.waitForTimeout(300)}
  sjå(await p.evaluate(()=>Object.values(S).some(v=>v.name==='Elektrisk lysestake'&&v.fix&&!v.broken)),'lysestaken er merkt for reparasjon, ikkje som øydelagd');
- await tap(p,'#nav [data-go=handle]','Handleliste').catch(async()=>{await p.evaluate(()=>location.hash='handle');await p.waitForTimeout(300)});await mål(p,'handle');
+ await tap(p,'#b-hm','Meny');await tap(p,'#hm [data-go=handle]','Handlelista');await mål(p,'handle');
  const rad=await p.evaluate(()=>{const b=[...document.querySelectorAll('[data-fixed]')].find(x=>x.closest('li,div,article')?.innerText.includes('Lyslenke ute'));if(!b)return'';b.click();return b.innerText});
  await p.waitForTimeout(400);sjå(!!rad,'kryssar av lyslenka som «'+(rad||'?')+'» på Handlelista');
  return !!rad});
@@ -76,7 +76,7 @@ await køyr(Pr('onkel'),async({nett,tap,skriv,mål,sjå})=>{const p=await nett()
  await p.click('#hj-kopi');const kl=await p.evaluate(()=>navigator.clipboard.readText()).catch(()=>'');sjå(kl&&!/Tomtebo|Onkel|@/.test(kl),'«Kopier feilinfo» tek ikkje med namn, hus eller e-post');sjå(/Supabase/.test(svar)&&/Cloudflare/.test(svar)&&/Stockholm/.test(svar),'personvernsvaret nemner Supabase (Stockholm) og Cloudflare');
  return inne&&/slett/i.test(svar)});
 
-await køyr(Pr('tante'),async({app,tap,skriv,mål,sjå,r})=>{const p=await app();await tap(p,'#nav [data-go=handle]','Handleliste').catch(async()=>{await p.evaluate(()=>location.hash='handle')});await mål(p,'handle');
+await køyr(Pr('tante'),async({app,tap,skriv,mål,sjå,r})=>{const p=await app();await tap(p,'#b-hm','Meny');await tap(p,'#hm [data-go=handle]','Handlelista');await mål(p,'handle');
  for(const t of['Rosa kuler','Ny dørkrans','Lys til vinduet']){await skriv(p,'#h-text',t);await p.press('#h-text','Enter');r.steg.push('Enter');await p.waitForTimeout(250)}
  await tap(p,'#hcopy','Kopier lista');const kl=await p.evaluate(()=>navigator.clipboard.readText()).catch(()=>'');await mål(p,'kopiert');
  sjå(/Rosa kuler/.test(kl)&&/Ny dørkrans/.test(kl)&&/Lys til vinduet/.test(kl),'den kopierte lista har alle tre tinga');sjå(/Handleliste til jul|Handleliste/.test(kl)&&!/ikke funnet|ødelagt\)/.test(kl),'den kopierte lista er på nynorsk: «'+kl.split('\n').slice(0,2).join(' / ')+'»');
@@ -157,7 +157,7 @@ await køyr(Pr('tante'),async({app,tap,mål,sjå})=>{const p=await app();await t
 await køyr(Pr('soster'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Søster');const m=await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);const l=await linja(q);
  sjå(m&&l.inne,'på 320 px får alt plass: menyen til venstre og verktøya til høgre');
  await tap(q,'#b-mus','Musikk');const inne=await q.evaluate(()=>{const r=document.getElementById('jbm').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth});await mål(q,'minispelar');sjå(inne,'minispelaren held seg innanfor skjermen');
- await q.keyboard.press('Escape');await q.evaluate(()=>scrollTo(0,document.body.scrollHeight));await tap(q,'#b-kapp','Kappleiken');const kp=await q.evaluate(()=>document.getElementById('kapp').open);await mål(q,'kappleik');sjå(kp,'Kappleiken opnar');
+ await q.keyboard.press('Escape');await tap(q,'#b-hm','Meny');await tap(q,'#b-kapp','Kappleiken');const kp=await q.evaluate(()=>document.getElementById('kapp').open);await mål(q,'kappleik');sjå(kp,'Kappleiken opnar');
  return m&&inne&&kp},'Sjekk topplinja på liten skjerm og opne Kappleiken');
 
 await køyr(Pr('bror'),async({nett,tap,mål,sjå,r})=>{const q=await gjest(nett,'Bror');await tap(q,'#b-hm','Meny');await tap(q,'#b-konto','Min konto');const hus=await q.$('#ko-hjem [data-stor]');sjå(!!hus,'huset i Nissehuset kan trykkast på');
