@@ -238,7 +238,7 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 #bar{height:var(--barh);transition:background .4s,height .25s ease}#sok{top:calc(var(--barh) + 2px)}
 .view:not([data-v=hjem]){padding-top:76px}#nav button{white-space:nowrap}
 .brand{font-size:26px;gap:10px;transition:font-size .25s ease}.b-logo{width:46px;height:46px;flex:none;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.22);transition:width .25s ease,height .25s ease}
-.rullet .brand{font-size:20px}.rullet .b-logo{width:34px;height:34px;border-radius:9px}
+.rullet .brand{font-size:20px}.rullet .b-logo{width:34px;height:34px;border-radius:9px}.rullet .b-navn{display:none}
 @media(max-width:1500px){.sett span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sett button{width:44px}}
 @media(max-width:1280px){.brand{font-size:22px}.b-logo{width:40px;height:40px}}
 @media(max-aspect-ratio:1/1){.hi{top:92px}}
@@ -246,7 +246,7 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 @media(max-width:480px){:root{--barh:68px}:root.rullet{--barh:54px}
  #bar{padding:0 6px 0 8px;gap:4px}#bar .brand{flex:1 1 0;min-width:0;container-type:inline-size;gap:6px;padding:2px}#bar .b-navn{font-size:clamp(13px,calc((100cqw - 52px) / 7.4),21px)}.b-logo{width:40px;height:40px;border-radius:11px}
  #verktoy{flex:none;margin-left:auto;gap:0}#verktoy button:not(#b-konto){width:34px;min-width:34px;padding-left:0;padding-right:0;justify-content:center}
- .rullet #bar .b-navn{font-size:clamp(14px,calc((100cqw - 44px) / 7.4),18px)}.rullet .b-logo{width:32px;height:32px;border-radius:9px}
+ .rullet .b-logo{width:32px;height:32px;border-radius:9px}
  .view:not([data-v=hjem]){padding-top:72px}.hi{top:80px}}
 /* PC 901–1340 px: menyen får ikonet over teksten, og Min konto skyves aldri ut av skjermen */
 @media(min-width:901px) and (max-width:1340px){#nav button{flex-direction:column;gap:2px;padding:5px 7px;font-size:12.5px;min-height:44px}#bar .brand{font-size:20px}}
