@@ -128,3 +128,4 @@ img.nisse-fig{border-radius:50%;box-shadow:0 0 0 1px #0f19171f;-webkit-user-drag
 @media(min-width:401px){#verktoy #b-konto{margin-left:4px}}
 @media(min-width:1181px){#verktoy #b-konto{flex-direction:row;gap:8px;max-width:none;padding:3px 14px 3px 3px;border-radius:999px}#verktoy #b-konto-navn{max-width:none;font-size:15px}#verktoy #b-konto svg,#verktoy #b-konto img.nisse-fig{width:34px;height:34px}}
 .ko-app{display:flex;gap:12px;align-items:flex-start;margin:14px 0 4px;padding:12px;border-radius:14px;background:var(--soft)}.ko-app img{border-radius:12px;flex:none}.ko-app small{display:block;margin:2px 0 8px}.ko-app #ko-ios{margin:8px 0 0}
+.k-pv,.ko-pv{text-align:center;margin:10px 0 0;font-size:14.5px}.k-pv a,.ko-pv a{color:inherit;opacity:.85}
