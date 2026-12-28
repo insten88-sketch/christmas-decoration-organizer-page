@@ -103,7 +103,7 @@ await køyr(Pr('bror'),async({app,tap,mål,sjå,r})=>{const p=await app();await 
 // ---- Runde 3 (2026-12-28): heile sida, også det nye – Min konto, faner i Nissehuset, minispelaren, jukeboksen,
 // fullskjermbilete i Samlinga, stort hus, nedteljing, hjelpemiddel, kappleik og gjest som blir nissekonto.
 const T=path.join(__dirname,'..');
-const lengst=p=>p.evaluate(()=>{const v=[...document.querySelectorAll('header button')].filter(b=>b.offsetParent&&b.getBoundingClientRect().width>0&&b.getBoundingClientRect().top<80);const l=v.reduce((a,b)=>b.getBoundingClientRect().right>a.getBoundingClientRect().right?b:a);return{id:l.id,høgre:Math.round(innerWidth-l.getBoundingClientRect().right),tekst:l.innerText.trim()}});
+const lengst=p=>p.evaluate(()=>{const v=[...document.querySelectorAll('header button')].filter(b=>b.offsetParent&&b.getBoundingClientRect().width>0&&b.getBoundingClientRect().top<80);const l=v.reduce((a,b)=>b.getBoundingClientRect().right>=a.getBoundingClientRect().right-1?b:a);return{id:l.id,høgre:Math.round(innerWidth-l.getBoundingClientRect().right),tekst:l.innerText.trim()}});
 const gjest=async(nett,namn,kode)=>{const q=await nett();await q.click('#k-gjest');await q.waitForSelector('#oppsett:not([hidden])');if(namn)await q.fill('#o-kallenavn',namn);if(kode){await q.click('#o-kodeboks summary');await q.fill('#o-kode',kode)}await q.click('#o-start');await N.inne(q);await q.waitForTimeout(500);return q};
 
 await køyr(Pr('mamma'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Mamma');const l=await lengst(q);
