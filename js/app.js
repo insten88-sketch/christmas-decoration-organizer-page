@@ -57,19 +57,48 @@ function size(){const k=Math.min(2,devicePixelRatio||1);sc.width=innerWidth*k;sc
 let sist=0;function falle(t){raf=0;if(!sno||document.hidden)return;const d=Math.min(.05,(t-sist)/1000||0);sist=t;flake??=sprite();sx.clearRect(0,0,innerWidth,innerHeight);if(!document.querySelector('dialog[open]'))for(const f of fl){f.y+=f.v*d;f.a+=d*.8;f.x+=Math.sin(f.a)*f.z*14*d;if(f.y>innerHeight+8){f.y=-8;f.x=Math.random()*innerWidth}sx.globalAlpha=.35+f.z*.6;sx.drawImage(flake,f.x-f.r,f.y-f.r,f.r*2,f.r*2)}raf=requestAnimationFrame(falle)}
 function snow(on){sno=on;$('b-sno').setAttribute('aria-pressed',on);sc.hidden=!on;if(on){size();if(!raf)raf=requestAnimationFrame(falle)}}
 $('b-sno').onclick=()=>{LS.set('sno',sno?'0':'1');snow(!sno)};addEventListener('resize',()=>{if(sno)size()});
-const aud=$('aud');let vent=LS.get('mus')!=='0',pause=false;aud.volume=.38;
-const mus=()=>$('b-mus').setAttribute('aria-pressed',!aud.paused);aud.onplay=aud.onpause=mus;
+const aud=$('aud');let vent=LS.get('mus')!=='0',pause=false;aud.volume=Math.min(1,(+LS.get('vol')||38)/100);
+// Jukeboksen: tre frie julesanger (melodiene er eldre enn 1900). Fullskala jukeboks med casting kommer senere, se NOTATER.md.
+const JB=[['Glade jul','Franz Xaver Gruber, 1818','glade-jul'],['Jeg er så glad hver julekveld','Peder Knudsen, 1859','jeg-er-sa-glad'],['Deilig er jorden','Schlesisk folketone, 1842','deilig-er-jorden']];
+const JB_SPILL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L19 12L8 19Z"/></svg>',JB_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5V19M16 5V19"/></svg>';
+let jbN=Math.min(JB.length-1,Math.max(0,+LS.get('sang')||0)),jbDra=false;
+const jbTid=s=>isFinite(s)&&s>0?`${s/60|0}:${String(s%60|0).padStart(2,'0')}`:'0:00';
+$('jb-liste').innerHTML=JB.map(([t,k],i)=>`<li><button type="button" data-jb="${i}" aria-pressed="false"><b translate="no">${t}</b><small translate="no">${k}</small></button></li>`).join('');
+function jbVis(){const[t,k]=JB[jbN],p=!aud.paused;$('jb-h').textContent=t;$('jb-info').textContent=k;$('jb').classList.toggle('spel',p);$('b-mus').classList.toggle('av-lyd',!p);$('jbm-demp').setAttribute('aria-pressed',!p);$('jb-pp').setAttribute('aria-label',p?'Pause':'Spill');$('jb-pp').innerHTML=p?JB_PAUSE:JB_SPILL;$('jb-liste').querySelectorAll('[data-jb]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.jb===jbN))}
+function jbSang(i,start){jbN=(i+JB.length)%JB.length;LS.set('sang',jbN);aud.src=`audio/${JB[jbN][2]}.mp3`;jbVis();if(start){LS.set('mus','1');spill(true)}}
+aud.onplay=aud.onpause=jbVis;
 async function spill(meg){vent=false;try{await aud.play()}catch(e){if(meg&&e?.name!=='AbortError')toast('Musikken lot seg ikke starte. Prøv igjen.')}}
-$('b-mus').onclick=()=>{if(aud.paused){LS.set('mus','1');spill(true)}else{LS.set('mus','0');vent=false;aud.pause()}};
-// Nettlesere stopper lyd før første trykk, så musikken starter da, med mindre den er skrudd av
-document.addEventListener('click',e=>{if(vent&&!e.target.closest('#b-mus,#camon'))spill()},true);
+aud.onended=()=>jbSang(jbN+1,true);
+aud.ontimeupdate=aud.onloadedmetadata=()=>{const d=aud.duration;$('jb-no').textContent=jbTid(aud.currentTime);$('jb-len').textContent=jbTid(d);if(!jbDra)$('jb-pos').value=d?Math.round(aud.currentTime/d*1000):0};
+$('jb-pos').onpointerdown=()=>{jbDra=true};$('jb-pos').oninput=()=>{if(aud.duration)aud.currentTime=$('jb-pos').value/1000*aud.duration};$('jb-pos').onchange=()=>{jbDra=false};
+$('jb-vol').value=$('jbm-vol').value=Math.round(aud.volume*100);$('jb-vol').oninput=$('jbm-vol').oninput=e=>{const v=e.target.value;aud.volume=v/100;LS.set('vol',v);$('jb-vol').value=$('jbm-vol').value=v};
+$('jb-pp').onclick=$('jbm-demp').onclick=()=>{if(aud.paused){LS.set('mus','1');spill(true)}else{LS.set('mus','0');vent=false;aud.pause()}jbVis()};
+$('jb-forr').onclick=$('jbm-forr').onclick=()=>{if(aud.currentTime>3)aud.currentTime=0;else jbSang(jbN-1,true)};$('jb-neste').onclick=$('jbm-neste').onclick=()=>jbSang(jbN+1,true);
+$('jb-liste').onclick=e=>{const b=e.target.closest('[data-jb]');if(!b)return;if(+b.dataset.jb===jbN&&!aud.paused)return;if(+b.dataset.jb===jbN)$('jb-pp').click();else jbSang(+b.dataset.jb,true)};
+$('jb-lukk').onclick=$('jb').querySelector('.jb-x').onclick=()=>$('jb').close();$('jb').addEventListener('click',e=>{if(e.target===$('jb'))$('jb').close()});
+// Minimenyen ligg utanfor topplinja (fixed), og blir plassert rett under lydikonet utan å gå utanfor skjermen
+const BM=$('b-mus'),JBM=$('jbm');
+function jbmPlass(){const r=BM.getBoundingClientRect(),w=JBM.offsetWidth,x=Math.min(innerWidth-w-8,Math.max(8,r.left+r.width/2-w/2));JBM.style.left=x+'px';JBM.style.top=r.bottom+6+'px';JBM.style.setProperty('--pil',r.left+r.width/2-x+'px')}
+function jbm(vis){JBM.hidden=!vis;BM.setAttribute('aria-expanded',vis);if(vis){$('jbm-under').hidden=true;$('jbm-juster').setAttribute('aria-expanded',false);jbVis();jbmPlass()}}
+$('jbm-juster').onclick=()=>{const u=$('jbm-under');u.hidden=!u.hidden;$('jbm-juster').setAttribute('aria-expanded',!u.hidden);jbmPlass()};
+BM.onclick=()=>jbm(JBM.hidden);addEventListener('resize',()=>{if(!JBM.hidden)jbmPlass()});
+document.addEventListener('click',e=>{if(!JBM.hidden&&!e.target.closest('#jbm,#b-mus'))jbm(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!JBM.hidden){jbm(false);BM.focus()}});
+$('jbm-stor').onclick=()=>{jbm(false);jbVis();$('jb').showModal()};$('jb').addEventListener('close',()=>BM.focus());
+// Plasshaldar til den store jukeboksen (eiga side, fleire songar, vising på TV), sjå NOTATER.md
+$('jb-full').onclick=()=>toast('Kommer snart: jukeboksen i fullskjerm, med flere sanger og visning på TV.');
+jbSang(jbN,false);
+// Nettlesere stoppar lyd før første trykk, så musikken startar då (òg på lydikonet), med mindre han er skrudd av
+document.addEventListener('click',e=>{if(vent&&!e.target.closest('#camon,#jb,#jbm-demp'))spill()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause=!aud.paused;aud.pause()}else{if(pause)spill();if(sno&&!raf)raf=requestAnimationFrame(falle)}});
 if(matchMedia('(hover:hover)').matches)addEventListener('pointermove',e=>{if(mode==='hjem'&&!calm()){$('bilde').style.setProperty('--px',(e.clientX/innerWidth-.5).toFixed(3));$('bilde').style.setProperty('--py',(e.clientY/innerHeight-.5).toFixed(3))}});
 addEventListener('scroll',()=>root.classList.toggle('rullet',scrollY>40),{passive:true});
 // ---- Moduler
-const IK={hjem:'M3 11.500L12 4l9 7.500M5.500 10v10h13V10M10 20v-6h4v6',pakk:'M3 8l9-4 9 4v9l-9 4-9-4zM3 8l9 4 9-4M12 12v9',linse:'M4 7.500h3.500L9 5h6l1.500 2.500H20V19H4zM12 9.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7',finn:'M10.500 4a6.500 6.500 0 100 13 6.500 6.500 0 000-13M15.500 15.500L21 21',samling:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',handle:'M5 6h15M5 12h15M5 18h15M2 6h.1M2 12h.1M2 18h.1'};
+// Ikona kjem frå merkevarepakken (fase 3, strekvariant for 24 px). Den raude detaljen har class="a".
+const IK={hjem:'<path d="M2 11L12 3L22 11H20V21H4V11Z"/><path class="a" d="M9 21V14H15V21"/>',pakk:'<path d="M4 13H20V21H4ZM4 13L2 10H6L8 13M20 13L22 10H18L16 13M12 7V12M10 10L12 12L14 10"/><circle class="a" cx="12" cy="4.5" r="2.5"/>',linse:'<path d="M4 9L7 3L11 9M3 9H21V21H3Z"/><circle class="a" cx="12" cy="15" r="3.3"/>',finn:'<path d="M9 11H3V21H17V15M7 16H12"/><circle cx="14.5" cy="8" r="5.5"/><path class="a" d="M18.5 12L22 15.5"/>',samling:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3V21M3 12H21"/><circle class="a" cx="7.5" cy="7.5" r="1.7"/><circle cx="16.5" cy="7.5" r="1.7"/><circle cx="7.5" cy="16.5" r="1.7"/><circle cx="16.5" cy="16.5" r="1.7"/>',handle:'<path d="M6 4H2V21H9M11 4H14M5 10L7 12L10 8M5 16H8"/><rect x="6" y="2" width="5" height="4" rx="1"/><path d="M15.5 8V6.5A1.5 1.5 0 0 1 18.5 6.5V8M14.5 9H19.5V11H14.5Z"/><circle cx="17" cy="16.5" r="5.6"/><path class="a" d="M11.5 17L15.5 15L18 18L22.5 16"/>'};
+const UIK=n=>`<svg class="uik" viewBox="0 0 24 24" aria-hidden="true">${{knust:'<path d="M9.8 5.5V3.9A2.2 2.2 0 0 1 14.2 3.9V5.5"/><rect x="8" y="5.4" width="8" height="3.5" rx="0.8"/><circle cx="12" cy="15.3" r="7.25"/><path class="a" d="M5.2 17.8L10 14.7L12 17.2L15.4 12.7L19.05 14"/>',reparer:'<path d="M19.8 11.6A6 6 0 0 1 13.6 13.8L7.2 20.5A2.7 2.7 0 0 1 3.4 16.7L10.2 10.2A6.1 6.1 0 0 1 16.5 2.3L13.5 5.5L18.4 10.3L21.7 7A6 6 0 0 1 19.8 11.6Z"/><path class="a" d="M5.4 18.5L6.2 17.7"/>',gjenbruk:'<path d="M2.8 10A9.3 9.3 0 0 1 19.8 6.2L21 7M21 2.5V7H17.5M21.2 14A9.3 9.3 0 0 1 4.2 17.8L3 17M3 21.5V17H6.5"/><path class="a" d="M12 15.7L8.8 12.5C6.5 10 9.8 7.3 12 10.2C14.2 7.3 17.5 10 15.2 12.5Z"/>'}[n]}</svg>`;
 const NAV=[['hjem','Hjem'],['pakk','Pakk ned'],['linse','Linse'],['finn','Finn fram'],['samling','Samling'],['handle','Handleliste']],VW=['hjem','pakk','finn','samling','handle','koder'];
-$('nav').innerHTML=NAV.map(([k,n])=>`<button ${k==='linse'?'data-lens="ny"':`data-go="${k}"`} class="n-${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IK[k]}"/></svg><span>${n}</span></button>`).join('');
+$('nav').innerHTML=NAV.map(([k,n])=>`<button ${k==='linse'?'data-lens="ny"':`data-go="${k}"`} class="n-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IK[k]}</svg><span>${n}</span></button>`).join('');
 let work=false,how='',wz=1;
 function go(v,o={}){
   if(!VW.includes(v))v='hjem';const ny=v!==mode||'work'in o&&o.work!==work,f=()=>{mode=v;line=o.line||'';room='';work=!!o.work;how='';draw();if(ny)scrollTo(0,0)};
@@ -83,7 +112,7 @@ function season(){
   const n=new Date,y=n.getFullYear(),t=new Date(y,n.getMonth(),n.getDate());
   const jul=t>=new Date(y,11,24)&&t<=new Date(y,11,26),ned=t>new Date(y,11,26)||t<=new Date(y,1,28);// Nedtellingen går alltid til julaften. Fra 1. juledag til tjuendedag (13. januar) står det «neste julaften», så det store tallet ikke virker feil.
   const ja=new Date(t>new Date(y,11,24)?y+1:y,11,24),d=Math.round((ja-t)/864e5);
-  $('when').innerHTML='<span class="nt-ikon" aria-hidden="true">🎄</span>'+'<span class="nt-txt">'+(d===0?'I dag er det julaften!':`<b>${d}</b> ${d===1?'dag':'dager'} til ${t>new Date(y,11,24)||t<=new Date(y,0,13)?'neste ':''}julaften`)+'</span>'+'<span class="nt-pil" aria-hidden="true">›</span>';
+  $('when').innerHTML='<svg class="nt-ikon spm" viewBox="0 0 14 24" aria-hidden="true"><path d="M3.4 7.4a3.6 3.6 0 1 1 5.7 2.9c-1.3.9-2.1 1.6-2.1 3.1v1"/><rect x="5.1" y="14.5" width="3.8" height="2" rx=".6"/><circle cx="7" cy="20.1" r="3.6"/><circle cx="5.8" cy="18.9" r="1" class="gl"/></svg>'+'<span class="nt-txt">'+(d===0?'I dag er det julaften!':`<b>${d}</b> ${d===1?'dag':'dager'} til ${t>new Date(y,11,24)||t<=new Date(y,0,13)?'neste ':''}julaften`)+'</span>'+'<span class="nt-pil" aria-hidden="true">›</span>';
   return jul?'jul':ned?'pakk':n.getMonth()>=9?'finn':'rolig';
 }
 const opne=()=>boxes().filter(b=>!b.closed&&inBox(b.id).length);
@@ -97,7 +126,7 @@ function home(){
   else{h='Christ-Mess?';p='Åpne en eske, ta bilde av innholdet, så holder jeg orden på resten.';c1=['Rydd en gammel eske','gammel'];c2=['Ta bilde av pynt','ny']}
   $('h1').textContent=h;$('hst').textContent=line||p;[[$('cta1'),c1],[$('cta2'),c2]].forEach(([e,c])=>{e.hidden=false;e.textContent=c[0];e.dataset.do=c[1]});
   const n=need().length+extra().length;
-  $('mods').innerHTML=[['data-go="pakk"','eske-lukket','Pakk ned',opne().length?`${opne().length} åpen${opne().length>1?'e esker':' eske'}`:'Én eske om gangen'],['data-go="finn"','eske-apen','Finn fram',inn?`${ting(inn)} i ${D.boxes.size===1?'1 eske':D.boxes.size+' esker'}`:'Søk eller skann en eske'],['data-lens="ny"','krans','Nisselinsa',cands.length?`${cands.length} venter på godkjenning`:'Pek på pynten, så kjenner jeg den igjen'],['data-go="samling"','kule-gold','Samlingen',D.items.size?ting(D.items.size):'Alt dere har, i kategorier'],['data-go="handle"','kule-red','Handlelista',n?`${ting(n)} å skaffe`:'Ødelagt eller borte havner her'],['data-go="koder"','lapp','Koder og QR','Tusjkoder og merkelapper']].map(([a,i,t,u])=>`<button ${a}><img src="img/${i}.webp" alt="" loading="lazy"><b>${t}</b><small>${u}</small></button>`).join('');
+  $('mods').innerHTML=[['data-go="pakk"','pakk','Pakk ned',opne().length?`${opne().length} åpen${opne().length>1?'e esker':' eske'}`:'Én eske om gangen'],['data-go="finn"','finn','Finn fram',inn?`${ting(inn)} i ${D.boxes.size===1?'1 eske':D.boxes.size+' esker'}`:'Søk eller skann en eske'],['data-lens="ny"','linse','Nisselinsa',cands.length?`${cands.length} venter på godkjenning`:'Pek på pynten, så kjenner jeg den igjen'],['data-go="samling"','samling','Samlingen',D.items.size?ting(D.items.size):'Alt dere har, i kategorier'],['data-go="handle"','handle','Handlelista',n?`${ting(n)} å skaffe`:'Ødelagt eller borte havner her'],['data-go="koder"','koder','Koder og QR','Tusjkoder og merkelapper']].map(([a,i,t,u])=>`<button ${a}><img src="img/merke/cm-ikon-${i}-fylt.svg" alt="" width="64" height="64"><b>${t}</b><small>${u}</small></button>`).join('');
   $('wipe').hidden=!D.items.size&&!D.boxes.size&&!D.shop.size;
 }
 
@@ -133,7 +162,7 @@ const HP=['Batterier','Lyspærer','Skjøteledning til ute','Pyntekroker','Nye es
 const need=()=>items().filter(i=>(i.broken||i.lost||i.fix)&&!i.skip),extra=()=>vals('shop').sort((a,b)=>cmp(a.text,b.text));
 function shop(){
   const n=need(),x=extra(),t=n.length+x.length;
-  $('hp').textContent=t?`${t} ting å skaffe før neste jul.`:'Tom liste. Det dere melder som ødelagt eller ikke finner, havner her av seg selv.';{const f=items().reduce((s,i)=>s+(i.fiksa||0),0);$('h-gronn').hidden=!f;$('h-gronn').textContent=f?`♻️ Dere har reparert ${f} ting i stedet for å kjøpe nytt. Bra for lommeboka og for jorda.`:''}$('hcopy').hidden=!t;$('hdel').hidden=!t||!navigator.share;
+  $('hp').textContent=t?`${t} ting å skaffe før neste jul.`:'Tom liste. Det dere melder som ødelagt eller ikke finner, havner her av seg selv.';{const f=items().reduce((s,i)=>s+(i.fiksa||0),0);$('h-gronn').hidden=!f;$('h-gronn').innerHTML=f?`${UIK('gjenbruk')} Dere har reparert ${f} ting i stedet for å kjøpe nytt. Bra for lommeboka og for jorda.`:''}$('hcopy').hidden=!t;$('hdel').hidden=!t||!navigator.share;
   $('shop').innerHTML=n.map(i=>`<li>${thumb(i)||`<span class="ic">${sym(katOf(i))}</span>`}<div><b>${esc(i.name+qty(i))}</b><small>${i.broken?'Ødelagt':i.fix?'Trenger reparasjon':'Ikke funnet'}${i.note?', '+esc(i.note):''}</small></div><button class="go" data-bought="${esc(i.id)}">Kjøpt</button><button data-fixed="${esc(i.id)}">${i.broken||i.fix?'Fikset':'Funnet'}</button><button data-skip="${esc(i.id)}">Ikke kjøp</button></li>`).join('')
     +x.map(s=>`<li><span class="ic">${sym('miks')}</span><div><b>${esc(s.text)}</b></div><button class="go" data-got="${esc(s.id)}">Kjøpt</button><button data-unshop="${esc(s.id)}">Fjern</button></li>`).join('');
   const have=new Set(x.map(s=>String(s.text).toLowerCase()));$('hpre').innerHTML=HP.map((p,i)=>have.has(p.toLowerCase())?'':`<button data-hp="${i}">+ ${p}</button>`).join('');
@@ -280,7 +309,7 @@ function propose(j,x){
 }
 function card(c){
   const e=document.createElement('div'),s=D.items.get(c.same);e.className='cand';e.id='c-'+c.id;
-  e.innerHTML=`<button class="cr" data-hel="${c.id}" aria-label="Bytt mellom utsnitt og helt bilde"><img alt=""></button><div><input data-f="name" value="${esc(c.name)}" placeholder="Hva er dette?" aria-label="Navn" maxlength="100" required><select data-f="kat" aria-label="Kategori">${KAT.map(k=>`<option value="${k[0]}"${k[0]===c.kat?' selected':''}>${k[2]}</option>`).join('')}</select><div class="two"><select data-f="room" aria-label="Rom">${ROOMS.map(r=>`<option${r===c.room?' selected':''}>${r}</option>`).join('')}</select><input data-f="qty" type="number" min="1" max="999" inputmode="numeric" value="${c.qty}" aria-label="Antall"></div><p>${esc([c.sure?'':'Usikker, sjekk navnet.',c.note&&c.note+'.',s?`Ligner på ${s.name}, som dere har fra før.`:''].filter(Boolean).join(' '))}</p></div><div class="cflag"><button type="button" data-mark="${c.id}" class="mk on" aria-pressed="true">Ta med</button><button type="button" data-brk="${c.id}" aria-pressed="false">💔 Ødelagt</button><button type="button" data-fix="${c.id}" aria-pressed="false">🔧 Reparasjon</button></div><div class="acts">${s?`<button class="go" data-samme="${c.id}">Samme, bruk bildet</button><button data-ok="${c.id}">Ny pynt</button>`:`<button class="go" data-ok="${c.id}">Godkjenn</button>`}<button data-nei="${c.id}">Nei takk</button></div>`;
+  e.innerHTML=`<button class="cr" data-hel="${c.id}" aria-label="Bytt mellom utsnitt og helt bilde"><img alt=""></button><div><input data-f="name" value="${esc(c.name)}" placeholder="Hva er dette?" aria-label="Navn" maxlength="100" required><select data-f="kat" aria-label="Kategori">${KAT.map(k=>`<option value="${k[0]}"${k[0]===c.kat?' selected':''}>${k[2]}</option>`).join('')}</select><div class="two"><select data-f="room" aria-label="Rom">${ROOMS.map(r=>`<option${r===c.room?' selected':''}>${r}</option>`).join('')}</select><input data-f="qty" type="number" min="1" max="999" inputmode="numeric" value="${c.qty}" aria-label="Antall"></div><p>${esc([c.sure?'':'Usikker, sjekk navnet.',c.note&&c.note+'.',s?`Ligner på ${s.name}, som dere har fra før.`:''].filter(Boolean).join(' '))}</p></div><div class="cflag"><button type="button" data-mark="${c.id}" class="mk on" aria-pressed="true">Ta med</button><button type="button" data-brk="${c.id}" aria-pressed="false">${UIK('knust')} Ødelagt</button><button type="button" data-fix="${c.id}" aria-pressed="false">${UIK('reparer')} Reparasjon</button></div><div class="acts">${s?`<button class="go" data-samme="${c.id}">Samme, bruk bildet</button><button data-ok="${c.id}">Ny pynt</button>`:`<button class="go" data-ok="${c.id}">Godkjenn</button>`}<button data-nei="${c.id}">Nei takk</button></div>`;
   e.querySelector('img').src=cut(c.cv,c.full?null:c.box).toDataURL('image/jpeg',.7);
   e.oninput=v=>{const f=v.target.dataset.f;if(!f)return;c[f]=v.target.value;if(f==='kat')c.fri=false;if(c.fri&&f!=='qty'){c.kat=guess(c.name,c.room);e.querySelector('[data-f=kat]').value=c.kat}};
   $('tray').append(e);tray();
@@ -522,7 +551,7 @@ document.addEventListener('click',e=>{
   else if(d.hp)putShop(HP[d.hp])
   else if('kf'in d){kf=d.kf;draw()}
 });
-lys(LS.get('lys')||(mork()?'natt':'dag'));matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(!LS.get('lys'))lys(mork()?'natt':'dag')});new MutationObserver(()=>{if(!LS.get('lys'))lys(mork()?'natt':'dag')}).observe(root,{attributes:true,attributeFilter:['data-theme']});snow(!document.documentElement.classList.contains('rolig')&&(LS.get('sno')?LS.get('sno')==='1':!calm()));mus();
+lys(LS.get('lys')||(mork()?'natt':'dag'));matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(!LS.get('lys'))lys(mork()?'natt':'dag')});new MutationObserver(()=>{if(!LS.get('lys'))lys(mork()?'natt':'dag')}).observe(root,{attributes:true,attributeFilter:['data-theme']});snow(!document.documentElement.classList.contains('rolig')&&(LS.get('sno')?LS.get('sno')==='1':!calm()));jbVis();
 $('q-room').innerHTML=$('i-room').innerHTML=$('a-room').innerHTML=ROOMS.map(r=>`<option>${r}</option>`).join('');$('i-kat').innerHTML=KAT.map(k=>`<option value="${k[0]}">${k[2]}</option>`).join('');
 $('tmpl').innerHTML=KAT.map(k=>`<div>${sym(k[0])}<b>${k[1]} 1</b><small>${k[2]}</small></div>`).join('');
 const F=['q','q-name','q-room','i-name','i-kat','i-room','i-qty','i-note','b-place','b-name','b-note','b-early','b-code','rcode','h-text','i-bad','a-name','a-room'];let back=null;
