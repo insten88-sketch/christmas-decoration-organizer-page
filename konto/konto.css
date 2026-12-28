@@ -101,3 +101,22 @@
 .hv-merk{display:block;margin-top:6px;color:var(--mut);font-size:12.5px}
 /* Nisseambassadørene: runde bilder med lys bakgrunn, tynn kant så sirkelen synes på lys flate */
 img.nisse-fig{border-radius:50%;box-shadow:0 0 0 1px #0f19171f;-webkit-user-drag:none}#b-konto img.nisse-fig{width:30px;height:30px}#verktoy #b-konto img.nisse-fig{width:26px;height:26px}
+/* Nissehuset med faner: Nissen min, Hjemmet og Konto */
+#konto{position:relative}.ko-x{position:absolute;top:10px;right:10px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:26px;line-height:1;background:transparent;border:0;color:var(--mut)}.ko-x:hover{background:var(--soft);color:var(--ink)}
+#konto .ko-topp{padding-right:40px}#ko-h:focus{outline:none}#ko-h:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.ko-gjest{background:var(--nisseL);border:1px dashed var(--nisse);border-radius:14px;padding:12px 14px;margin:4px 0 14px;color:var(--nisseM)}[data-t=natt] .ko-gjest{color:var(--nisse)}
+#konto .ko-gjest p{margin:0 0 10px}.ko-gjest .go{width:100%;min-height:46px}
+#ko-oppgr-boks{margin-top:12px;color:var(--ink)}#ko-oppgr-boks small{display:block;margin-top:8px;color:var(--mut);font-size:13px}
+#ko-oppgr-med button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;margin-bottom:10px}#ko-oppgr-med svg{width:20px;height:20px}
+#ko-oppgr-f .f{display:block}#ko-oppgr-f input{width:100%}#ko-oppgr-f .go{width:100%;margin-top:8px;min-height:46px}
+.ko-faner{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:6px 0 14px;background:var(--soft);border-radius:999px}
+.ko-faner [role=tab]{min-height:44px;padding:6px 8px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ko-faner [role=tab][aria-selected=true]{background:var(--panel);box-shadow:0 1px 3px #0002;color:var(--nisse)}
+.ko-fane{animation:fane .2s ease-out}@keyframes fane{from{opacity:0;transform:translateY(4px)}}.rolig .ko-fane{animation:none}
+#kp-meg .o-merk:first-child,#kp-hjem>.o-merk:first-child{margin-top:4px}
+.ko-hvem{color:var(--mut)}#konto #kp-konto .acts{margin-top:4px}
+.ko-bunn{justify-content:flex-end;margin-top:16px}
+.hj-stor{display:block;width:100%;padding:0;border:0;background:transparent;min-height:0;cursor:zoom-in;border-radius:14px}.hj-stor:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#husstor{width:min(560px,calc(100% - 24px));margin:auto;border-radius:24px;padding:22px;position:relative}#husstor h2{font:400 24px/1.2 var(--ser);margin:0 48px 8px 0}
+#hs-cv{display:block;width:100%;height:auto;aspect-ratio:4/3;touch-action:none;cursor:grab}#hs-cv:active{cursor:grabbing}
+#husstor .pk-tips{text-align:center;margin:6px 0 10px}#husstor .acts{justify-content:center}
