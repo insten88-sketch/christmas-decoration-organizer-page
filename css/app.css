@@ -125,7 +125,7 @@ body::after{content:"";display:block;height:96px}
 .kontrast #bar::before{background:var(--panel)!important;backdrop-filter:none!important}.kontrast :focus-visible{outline:3px solid #f0a400!important;outline-offset:2px}
 .kontrast button,.kontrast input,.kontrast select,.kontrast textarea{border-color:var(--ink)}.kontrast .say p,.kontrast #tm{box-shadow:0 0 0 2px var(--ink)}
 .rolig *,.rolig *::before,.rolig *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-#tommy{background:var(--panel);border-radius:24px 24px 18px 18px;padding:6px 8px 0;box-shadow:0 0 0 2px var(--red),var(--sh)}#tommy img{height:70px}
+#tommy img{height:84px}
 #tommy{transition:transform .25s,opacity .25s}#tommy.unna{transform:translateX(calc(100% + 16px));opacity:0;pointer-events:none}
 /* v2.0 Samlinga: tilstand, liste/kort, kategoriar som kan leggjast saman, topp på éi rad */
 .tilst{border:1px solid var(--line);border-radius:14px;padding:8px 12px 4px;margin:0}.tilst legend{font-weight:600;font-size:15px;padding:0 4px}

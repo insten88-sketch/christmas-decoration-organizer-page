@@ -22,7 +22,9 @@ if(p==='/auth/v1/authorize'){DB.pending={google:1};return r.fulfill({contentType
 if(p==='/auth/v1/token'){const g=sp.get('grant_type');
   if(g==='pkce'){const pe=DB.pending;DB.pending=null;const us=pe?.google?(DB.users['g@x.no']||ny('g@x.no')):DB.users[pe?.email]||ny('x@x.no');return J(200,ses(us))}
   const f=Object.values(DB.users).find(z=>'r'+z.id===body.refresh_token);if(!f)return er(400,'invalid_grant');return J(200,ses(f))}
-if(p==='/auth/v1/logout')return J(204);if(p==='/auth/v1/user')return J(200,ses(Object.values(DB.users).find(z=>z.id===uid)).user);
+if(p==='/auth/v1/logout')return J(204);if(p==='/auth/v1/user'&&m==='PUT'&&body.email){if(DB.users[body.email])return er(422,'email_exists');DB.koble={uid,email:body.email};return J(200,{...ses(Object.values(DB.users).find(z=>z.id===uid)).user,new_email:body.email})}
+if(p==='/auth/v1/user/identities/authorize'){if(!DB.manuell)return er(422,'manual_linking_disabled');return J(200,{url:base+'?code=abc'})}
+if(p==='/auth/v1/user')return J(200,ses(Object.values(DB.users).find(z=>z.id===uid)).user);
 // --- profil
 if(p==='/rest/v1/profil'){if(m==='GET'){const inv=sp.get('user_id')||'';if(inv.startsWith('in.')){const ids=inv.slice(3).replace(/[()"]/g,'').split(',').filter(Boolean);return J(200,ids.map(i=>DB.profiles.get(i)).filter(Boolean).map(pr=>({user_id:pr.user_id,avatar:pr.avatar,navn:pr.navn||null})))}const pr=DB.profiles.get(uid)||null;return J(200,/object/.test(hh.accept||'')?pr:(pr?[pr]:[]))}const cur=DB.profiles.get(uid)||{user_id:uid,avatar:null,aktivt_hjem:null};DB.profiles.set(uid,{...cur,...body});return J(201)}
 // --- medlem
