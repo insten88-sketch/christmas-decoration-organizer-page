@@ -81,7 +81,10 @@ const man=await pw.evaluate(async()=>{const m=await(await fetch(document.querySe
 ok('app: manifest med navn, start og fullskjerm',man.m.name==='Christ-Mess?'&&man.m.start_url==='/'&&man.m.display==='standalone');
 ok('app: ikoner 192 og 512 (også maskable) laster',man.ik.length===3&&man.ik.every(Boolean)&&man.m.icons.some(i=>i.purpose==='maskable'));
 ok('app: service worker er aktiv',await pw.evaluate(()=>navigator.serviceWorker.ready.then(r=>!!r.active)));
-await gjest(pw);await pw.click('#b-konto');ok('app: ingen installknapp uten tilbud fra nettleseren',await pw.isHidden('#ko-app'));await pw.click('#ko-lukk');
+ok('personvern: lenke på innloggingskortet',await pw.isVisible('.k-pv a')&&await pw.getAttribute('.k-pv a','href')==='/personvern.html');
+const pv=await pw.evaluate(async()=>{const r=await fetch('/personvern.html');return[r.status,await r.text()]});
+ok('personvern: siden finnes og forklarer sletting',pv[0]===200&&/<h1>Personvern<\/h1>/.test(pv[1])&&/Slett kontoen/.test(pv[1]));
+await gjest(pw);await pw.click('#b-konto');ok('app: ingen installknapp uten tilbud fra nettleseren',await pw.isHidden('#ko-app'));ok('personvern: lenke i Min konto',await pw.isVisible('.ko-pv a'));await pw.click('#ko-lukk');
 await pw.evaluate(()=>{const e=new Event('beforeinstallprompt');e.prompt=()=>{window.spurt=1;return Promise.resolve()};e.userChoice=Promise.resolve({outcome:'accepted'});dispatchEvent(e)});
 await pw.click('#b-konto');ok('app: installknapp i Min konto',await pw.isVisible('#ko-inst'));await pw.click('#ko-inst');ok('app: knappen åpner installvinduet',await pw.evaluate(()=>window.spurt===1));
 await pw.reload();await inne(pw);await pw.context().setOffline(true);await pw.reload();ok('app: åpner uten nett',await pw.evaluate(()=>!!document.getElementById('jbm')));await pw.context().setOffline(false);await pw.c.close();
