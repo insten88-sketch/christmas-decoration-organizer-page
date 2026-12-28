@@ -1,5 +1,5 @@
 const{chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),P=path.resolve(__dirname,'../nett'),o=__dirname+'/ut/',LIB={'jsQR.min.js':'jsqr/dist/jsQR.js','qrcode.min.js':'qrcode-generator/qrcode.js'};fs.mkdirSync(o,{recursive:true});const hdr=JSON.parse(fs.readFileSync(P+'/vercel.json')).headers[0].headers;
-const T={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',webp:'image/webp',mp3:'audio/mpeg'};
+const T={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',webp:'image/webp',mp3:'audio/mpeg',png:'image/png',svg:'image/svg+xml',webmanifest:'application/manifest+json'};
 const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]),f=P+(u==='/'?'/index.html':u);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}hdr.forEach(h=>r.setHeader(h.key,h.value));r.setHeader('content-type',T[f.split('.').pop()]||'text/plain');r.end(u==='/js/konfig.js'?"window.JULEPYNT={url:'https://demo.supabase.co',key:'offentlig'}":fs.readFileSync(f))});
 const ok=(n,v)=>{console.log(v?'ok  ':'FEIL',n);if(!v)process.exitCode=1};
 // Felles nett-oppsett: lokal server med ekte sikkerhets-headere + falsk Supabase. Brukes av innlogging.js og familien/brukertest.js.
