@@ -3,6 +3,31 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 3 – 2026-12-28 (hele siden, kjørt flere ganger)
+Versjon: «Min konto» helt til høyre i topplinjen, faner i Nissehuset, «Registrer deg her» for gjester, minispiller i én visning, fullskjermbilde i Samlingen, stort hus som kan snus.
+Kjørt med `npm run brukertest`. Hver profil gjør oppgaven fra runde 2 og en ny oppgave på de nye delene, så testen dekker nå hele siden. Tre kjøringer før rettingene og tre etter ga samme resultat hver gang, så testen er stabil. **Etter rettingene fullførte alle 16 oppgavene uten at noen sjekk feilet.**
+
+**Rettet i denne runden**
+- 🔧 **H** Bestemor (150 % tekst): fullskjermbildet ble større enn skjermen og ble kuttet. Nå får bildet plass, mens teksten og lukkeknappen fortsatt er store.
+- 🔧 **M** Pappa (hansker): forrige, neste, lydstyrke og «Flere sanger» i minispilleren var 44 px. Nå er de 48 px.
+- 🔧 **L** Bror: «Kopier» og «Del invitasjon» i Nissehuset var 40 px høye, og «Aktivt» og «Velg hus» hadde 12–13 px tekst. Nå er knappene 44 px og teksten 14 px.
+- To feil lå i selve testen, ikke i appen: menyen nederst ble regnet med i topplinjen, og bildet ble lagt inn etter at siden var lastet. Begge er rettet i testen.
+
+**Bestått**
+- ✅ **Mamma:** «Min konto» står helt til høyre i topplinjen. Tastaturet kommer ikke opp av seg selv, Nissehuset åpner på «Hjemmet», nissen hun velger, vises i topplinjen, og «Konto» har Logg ut.
+- ✅ **Pappa:** ett trykk åpner minispilleren med alt synlig. Ett trykk skrur lyden av, ett til skrur den på, og trykk utenfor lukker.
+- ✅ **Bestemor:** bildene i Samlingen har et forstørringsmerke, ett trykk gir fullskjerm og ett trykk lukker. Ingen bevegelse når hun har bedt om rolig side. Hjelpemidler åpner fra topplinjen.
+- ✅ **Bestefar (140 % tekst):** topplinjen får plass, og «Min konto» synes. Nedtellingen til jul åpner.
+- ✅ **Onkel:** gjesten ser «Registrer deg her», kan registrere seg med e-post og får beskjed om å sjekke e-posten. Før han logger ut som gjest, blir han advart om at pynten forsvinner.
+- ✅ **Tante:** jukeboksen har tre sanger, og hun kan bytte sang. Fullskjerm-jukeboksen sier «kommer snart».
+- ✅ **Søster (320 px):** alt får plass i topplinjen, minispilleren holder seg innenfor skjermen, og Kappleiken åpner.
+- ✅ **Bror:** han kan trykke på huset, se det stort og snu det med fingeren.
+
+**Fortsatt åpent**
+- ⏳ **L** Søster: tallene i Kappleiken og «Kommer snart» i jukeboksen er 12 px.
+- ⏳ **L** Pappa, Søster og Bror: småfunnene fra runde 2 (44 px i Finn fram, 13 px menytekst på 320 px, 44 ord på forsiden) står fortsatt.
+- ⏳ Profilene kan ikke teste ekte e-post, Google-innlogging eller lyd på en ekte telefon. Det gjøres med testprotokollen.
+
 ## Runde 2 – 2026-12-26 (versjon 2.0)
 Versjon: «Christ-Mess?» med julekule-logo, tre tilstander i Samlingen, notat i «Legg til», liste eller kort, deling av invitasjon og handleliste, sikker tømming i delte hus, vitser og tips fra Tommy, telling av reparasjoner.
 Kjørt med `npm run brukertest`. **Alle åtte fullførte, og ingen sjekk feilet.** Testen sjekker nå 36 ting, mot 25 i runde 1.

@@ -64,7 +64,7 @@ const JB_SPILL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L19 12L
 let jbN=Math.min(JB.length-1,Math.max(0,+LS.get('sang')||0)),jbDra=false;
 const jbTid=s=>isFinite(s)&&s>0?`${s/60|0}:${String(s%60|0).padStart(2,'0')}`:'0:00';
 $('jb-liste').innerHTML=JB.map(([t,k],i)=>`<li><button type="button" data-jb="${i}" aria-pressed="false"><b translate="no">${t}</b><small translate="no">${k}</small></button></li>`).join('');
-function jbVis(){const[t,k]=JB[jbN],p=!aud.paused;$('jb-h').textContent=t;$('jb-info').textContent=k;$('jb').classList.toggle('spel',p);$('b-mus').classList.toggle('av-lyd',!p);$('jbm-demp').setAttribute('aria-pressed',!p);$('jb-pp').setAttribute('aria-label',p?'Pause':'Spill');$('jb-pp').innerHTML=p?JB_PAUSE:JB_SPILL;$('jb-liste').querySelectorAll('[data-jb]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.jb===jbN))}
+function jbVis(){const[t,k]=JB[jbN],p=!aud.paused;$('jb-h').textContent=t;$('jb-info').textContent=k;$('jb').classList.toggle('spel',p);$('b-mus').classList.toggle('av-lyd',!p);$('jbm-pp').setAttribute('aria-label',p?'Pause':'Spill');$('jbm-pp').innerHTML=p?JB_PAUSE:JB_SPILL;$('jbm-sang').textContent=t;$('jbm-status').textContent=p?'Spiller nå':'Musikken er av';$('jb-pp').setAttribute('aria-label',p?'Pause':'Spill');$('jb-pp').innerHTML=p?JB_PAUSE:JB_SPILL;$('jb-liste').querySelectorAll('[data-jb]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.jb===jbN))}
 function jbSang(i,start){jbN=(i+JB.length)%JB.length;LS.set('sang',jbN);aud.src=`audio/${JB[jbN][2]}.mp3`;jbVis();if(start){LS.set('mus','1');spill(true)}}
 aud.onplay=aud.onpause=jbVis;
 async function spill(meg){vent=false;try{await aud.play()}catch(e){if(meg&&e?.name!=='AbortError')toast('Musikken lot seg ikke starte. Prøv igjen.')}}
@@ -72,24 +72,24 @@ aud.onended=()=>jbSang(jbN+1,true);
 aud.ontimeupdate=aud.onloadedmetadata=()=>{const d=aud.duration;$('jb-no').textContent=jbTid(aud.currentTime);$('jb-len').textContent=jbTid(d);if(!jbDra)$('jb-pos').value=d?Math.round(aud.currentTime/d*1000):0};
 $('jb-pos').onpointerdown=()=>{jbDra=true};$('jb-pos').oninput=()=>{if(aud.duration)aud.currentTime=$('jb-pos').value/1000*aud.duration};$('jb-pos').onchange=()=>{jbDra=false};
 $('jb-vol').value=$('jbm-vol').value=Math.round(aud.volume*100);$('jb-vol').oninput=$('jbm-vol').oninput=e=>{const v=e.target.value;aud.volume=v/100;LS.set('vol',v);$('jb-vol').value=$('jbm-vol').value=v};
-$('jb-pp').onclick=$('jbm-demp').onclick=()=>{if(aud.paused){LS.set('mus','1');spill(true)}else{LS.set('mus','0');vent=false;aud.pause()}jbVis()};
+$('jb-pp').onclick=$('jbm-pp').onclick=()=>{if(aud.paused){LS.set('mus','1');spill(true)}else{LS.set('mus','0');vent=false;aud.pause()}jbVis()};
 $('jb-forr').onclick=$('jbm-forr').onclick=()=>{if(aud.currentTime>3)aud.currentTime=0;else jbSang(jbN-1,true)};$('jb-neste').onclick=$('jbm-neste').onclick=()=>jbSang(jbN+1,true);
 $('jb-liste').onclick=e=>{const b=e.target.closest('[data-jb]');if(!b)return;if(+b.dataset.jb===jbN&&!aud.paused)return;if(+b.dataset.jb===jbN)$('jb-pp').click();else jbSang(+b.dataset.jb,true)};
 $('jb-lukk').onclick=$('jb').querySelector('.jb-x').onclick=()=>$('jb').close();$('jb').addEventListener('click',e=>{if(e.target===$('jb'))$('jb').close()});
 // Minimenyen ligg utanfor topplinja (fixed), og blir plassert rett under lydikonet utan å gå utanfor skjermen
 const BM=$('b-mus'),JBM=$('jbm');
 function jbmPlass(){const r=BM.getBoundingClientRect(),w=JBM.offsetWidth,x=Math.min(innerWidth-w-8,Math.max(8,r.left+r.width/2-w/2));JBM.style.left=x+'px';JBM.style.top=r.bottom+6+'px';JBM.style.setProperty('--pil',r.left+r.width/2-x+'px')}
-function jbm(vis){JBM.hidden=!vis;BM.setAttribute('aria-expanded',vis);if(vis){$('jbm-under').hidden=true;$('jbm-juster').setAttribute('aria-expanded',false);jbVis();jbmPlass()}}
-$('jbm-juster').onclick=()=>{const u=$('jbm-under');u.hidden=!u.hidden;$('jbm-juster').setAttribute('aria-expanded',!u.hidden);jbmPlass()};
+function jbm(vis){JBM.hidden=!vis;BM.setAttribute('aria-expanded',vis);if(vis){jbVis();jbmPlass()}}
 BM.onclick=()=>jbm(JBM.hidden);addEventListener('resize',()=>{if(!JBM.hidden)jbmPlass()});
-document.addEventListener('click',e=>{if(!JBM.hidden&&!e.target.closest('#jbm,#b-mus'))jbm(false)});
+// composedPath, fordi spill/pause bytter ikonet i knappen og trykket da kommer fra et element som ikke lenger finnes
+document.addEventListener('click',e=>{const v=e.composedPath();if(!JBM.hidden&&!v.includes(JBM)&&!v.includes(BM))jbm(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!JBM.hidden){jbm(false);BM.focus()}});
 $('jbm-stor').onclick=()=>{jbm(false);jbVis();$('jb').showModal()};$('jb').addEventListener('close',()=>BM.focus());
 // Plasshaldar til den store jukeboksen (eiga side, fleire songar, vising på TV), sjå NOTATER.md
 $('jb-full').onclick=()=>toast('Kommer snart: jukeboksen i fullskjerm, med flere sanger og visning på TV.');
 jbSang(jbN,false);
 // Nettlesere stoppar lyd før første trykk, så musikken startar då (òg på lydikonet), med mindre han er skrudd av
-document.addEventListener('click',e=>{if(vent&&!e.target.closest('#camon,#jb,#jbm-demp'))spill()},true);
+document.addEventListener('click',e=>{if(vent&&!e.target.closest('#camon,#jb,#jbm-pp'))spill()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause=!aud.paused;aud.pause()}else{if(pause)spill();if(sno&&!raf)raf=requestAnimationFrame(falle)}});
 if(matchMedia('(hover:hover)').matches)addEventListener('pointermove',e=>{if(mode==='hjem'&&!calm()){$('bilde').style.setProperty('--px',(e.clientX/innerWidth-.5).toFixed(3));$('bilde').style.setProperty('--py',(e.clientY/innerHeight-.5).toFixed(3))}});
 addEventListener('scroll',()=>root.classList.toggle('rullet',scrollY>40),{passive:true});
@@ -216,10 +216,16 @@ function album(){
   $('alp').textContent=!a.length?'':n===a.length?`${a.length} ting, alle med bilde.`:`${a.length} ting, ${n} med bilde.`;
   $('kf').innerHTML=!a.length?'':`<button data-kf="" aria-pressed="${!kf}">Alle</button>`+KAT.filter(k=>kn(k[0])).map(k=>`<button data-kf="${k[0]}" aria-pressed="${kf===k[0]}">${sym(k[0])}${k[2]} (${kn(k[0])})</button>`).join('');
   const l=a.filter(i=>(!noPhoto||!src(i))&&(!kf||katOf(i)===kf)),m=new Set(whole?l:l.slice(0,90));$('almore').hidden=m.size===l.length;
-  const cardOf=i=>{const s=st(i);return`<button class="card" data-edit="${esc(i.id)}"><span class="pic">${src(i)?`<img src="${esc(src(i))}" alt="">`:sym(katOf(i))}</span><span>${esc(i.name+qty(i))}${bad(i)}<small>${s==='in'?esc(bn(D.boxes.get(i.box))):s==='lost'?'Etterlyst':'Framme '+IN[roomOf(i)]}</small></span></button>`};
+  const cardOf=i=>{const s=st(i);return`<div class="kort">${src(i)?`<button class="zoom" data-zoom="${esc(i.id)}" aria-label="Se bildet av ${esc(i.name)} større"></button>`:''}<button class="card" data-edit="${esc(i.id)}"><span class="pic">${src(i)?`<img src="${esc(src(i))}" alt="">`:sym(katOf(i))}</span><span>${esc(i.name+qty(i))}${bad(i)}<small>${s==='in'?esc(bn(D.boxes.get(i.box))):s==='lost'?'Etterlyst':'Framme '+IN[roomOf(i)]}</small></span></button></div>`};
   const sv=samVis();$('album').classList.toggle('liste',sv==='liste');document.querySelectorAll('#sam-vis [data-sv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sv===sv));
   $('album').innerHTML=KAT.map(k=>{const g=[...m].filter(i=>katOf(i)===k[0]);return g.length?`<details class="grpk" data-k="${k[0]}"${samLukk.has(k[0])?'':' open'}><summary><h2>${sym(k[0])}${k[2]} <small>${g.length}</small></h2></summary><div class="album">${g.map(cardOf).join('')}</div></details>`:''}).join('')||(a.length?'<p>Alt har bilde nå.</p>':EMPTY('Samlingen er tom. Ta bilde av pynten, så foreslår jeg navn og kategori.'));
 }
+// Fullskjermbilde av pynten. Trykk hvor som helst, × eller Escape lukker.
+const SB=$('storbilde');function storBilde(id){const i=D.items.get(id);if(!i||!src(i))return;$('sb-img').src=src(i);$('sb-img').alt=i.name;$('sb-h').textContent=i.name+qty(i);
+  // Med stor tekst (zoom på hele siden) ville bildet blitt større enn skjermen. Vinduet får derfor vanlig skala, og teksten og knappen skaleres for seg.
+  const z=parseFloat(document.documentElement.style.zoom)||1;SB.style.zoom=z>1?1/z:'';SB.style.setProperty('--z',z);SB.showModal()}
+SB.onclick=()=>SB.close();
+
 const words=i=>{const b=st(i)==='in'&&D.boxes.get(i.box);return[i.name,i.note,roomOf(i),IN[roomOf(i)],K[katOf(i)][2],b&&bn(b)+' '+b.name+' '+b.place].join(' ').toLowerCase()};
 function hit(i){const s=st(i),b=D.boxes.get(i.box);return`<div class="hit${src(i)?' p':''}">${s==='in'?`<button class="n" data-box="${esc(b.id)}" aria-label="Åpne ${esc(ib(b))}">${tile(b)}</button>`:'<span class="n">'+(s==='lost'?'?':'✓')+'</span>'}${thumb(i)}<div><b>${esc(i.name+qty(i))}</b>${bad(i)}<small>${s==='in'?esc(`${bn(b)}, ${b.place||'plass ikke notert'}`):s==='lost'?'Etterlyst':'Står framme '+IN[roomOf(i)]}</small>${i.note?`<small>${esc(i.note)}</small>`:''}</div>${s==='out'?`<button data-edit="${esc(i.id)}">Endre</button>`:`<button class="go" data-found="${esc(i.id)}">Fant den!</button>`}</div>`}
 let bk='miks';
@@ -529,6 +535,7 @@ document.addEventListener('click',e=>{
   else if('hjem'in d){close();go('hjem')}
   else if(d.tom){const x=d.tom==='alt';close();cands=[];jobs=[];$('tray').innerHTML='';film();const u=[...x?[...D.items.keys()].map(k=>['items',k,null]).concat([...D.shop.keys()].map(k=>['shop',k,null])):items().filter(i=>i.box||i.out===false).map(i=>['items',i.id,{...i,box:'',out:true}]),...[...D.boxes.keys()].map(k=>['boxes',k,null])];work=false;act(u,x?'Alt er tømt':'Eskene er tømt')}
   else if(d.cur){cur=d.cur;go('pakk',{work:true})}
+  else if(d.zoom)storBilde(d.zoom);
   else if(d.edit)dlg('item',d.edit);
   else if(d.box)dlg('view',d.box);
   else if(d.pack){const i=D.items.get(d.pack);if(i)pack([i],r,i.name)}

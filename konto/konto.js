@@ -203,7 +203,7 @@ function startApp(){
 }
 // ---- Kontodialog: avatar, hjem, invitasjonskode, bytte/forlate, logg ut, slett
 // Kallenavnet står under nissen i topplinja
-const navnTopp=()=>{$('b-konto-navn').textContent=valgtNavn||'Nissehuset';$('b-konto').setAttribute('aria-label',valgtNavn?'Nissehuset: kontoen til '+valgtNavn:'Nissehuset: kontoen din')};
+const navnTopp=()=>{$('b-konto-navn').textContent=tt('Min konto');$('b-konto').setAttribute('aria-label',tt('Min konto')+(valgtNavn?': '+valgtNavn:''))};
 function visKonto(){navnTopp();
   $('ko-avatar').innerHTML=figur(valgtAvatar,76);$('b-konto-fig').innerHTML=figur(valgtAvatar,30);
   $('ko-e').textContent=bruker.email||(bruker.is_anonymous?'Gjest':'Innlogget');$('ko-hvem').textContent=bruker.is_anonymous?'Du er gjest. Registrer deg øverst for å beholde pynten.':bruker.email?'Innlogget med '+bruker.email+'.':'Innlogget.';
