@@ -3,6 +3,21 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 4 – 2026-12-28 (meny, topplinje, nedteller og Nisselinsa)
+Versjon: menyknapp øverst til venstre med Min konto, sideinnstillinger, hjelpemidler og hjelp. Topplinja er stor øverst og krymper når man ruller, og ordmerket fades rolig ut. Nedtelleren står midt under topplinja. På mobil åpner Nisselinsa som fullskjermkamera, med julekula midt nederst.
+Kjørt med `npm run brukertest`. Etter rettingene fullførte alle 16 oppgavene: 73 ✓ og 0 ✗.
+
+**Rettet i denne runden**
+- 🔧 **H** Bestefar (140 % tekst): logoen la seg over menyknappen, så menyen ikke kunne åpnes. Nå vises bare logoen når teksten er forstørret og ordmerket ikke får plass. Sjekket fra 100 til 175 % tekst.
+- 🔧 **M** Pappa (hansker): knappene i topplinja ble 36–42 px høye da verktøyene ble samlet. Nå er alle minst 48 px høye i begge variantene. Det er bare ikonene som krymper når man ruller.
+
+**Nytt i denne runden**
+- 💬 **L** Mamma, Onkel og Bror: Min konto tar nå 2 trykk (menyen, så Min konto) i stedet for 1. Det er prisen for en ryddigere topplinje. Sjekk i testen med ekte mennesker om familien finner den.
+- ✅ Søster: kameraet åpner seg selv i fullskjerm, som i Snapchat, og funnene fra bildet blir lagret.
+- ✅ Søster (320 px): alt får plass, med menyen til venstre og verktøyene til høyre.
+- ⏳ **L** Alle (nettversjonen): Autoskann viser «Kommer snart», fordi appen ennå ikke kan kjenne igjen pynten selv utenfor Claude.
+- ⏳ **L** Felles: i et 1024 px bredt vindu med 175 % tekst blir siden 180 px for bred. Feilen fantes også før denne runden.
+
 ## Runde 3 – 2026-12-28 (hele siden, kjørt flere ganger)
 Versjon: «Min konto» helt til høyre i topplinjen, faner i Nissehuset, «Registrer deg her» for gjester, minispiller i én visning, fullskjermbilde i Samlingen, stort hus som kan snus.
 Kjørt med `npm run brukertest`. Hver profil gjør oppgaven fra runde 2 og en ny oppgave på de nye delene, så testen dekker nå hele siden. Tre kjøringer før rettingene og tre etter ga samme resultat hver gang, så testen er stabil. **Etter rettingene fullførte alle 16 oppgavene uten at noen sjekk feilet.**

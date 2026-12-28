@@ -31,8 +31,8 @@ await køyr(Pr('mamma'),async({app,nett,tap,skriv,mål,sjå})=>{const p=await ap
  const kodeTekst=await p.innerText('#dh');sjå(/TRE/.test(kodeTekst),'får kode å skrive på eska: «'+kodeTekst+'»');await mål(p,'kode');await p.click('[data-hjem]').catch(()=>{});
  // nettversjonen: lag huset og finn koden til familien
  const q=await nett();await q.click('#k-gjest');await q.waitForSelector('#oppsett:not([hidden])');await q.fill('#o-kallenavn','Mamma');await q.click('#o-start');await N.inne(q);await q.waitForTimeout(500);
- await tap(q,'#b-konto','Nissehuset');kode=await q.$eval('#ko-hjem .kode b',e=>e.textContent).catch(()=>'');await mål(q,'nissehuset');
- sjå(!!kode,'finn koden til familien på 1 trykk frå topplinja ('+(kode||'ingen kode')+')');sjå(await q.isVisible('#b-konto'),'Nissehuset ligg i topplinja');
+ await tap(q,'#b-hm','Meny');await tap(q,'#b-konto','Min konto');kode=await q.$eval('#ko-hjem .kode b',e=>e.textContent).catch(()=>'');await mål(q,'nissehuset');
+ sjå(!!kode,'finn koden til familien på 2 trykk: menyen og «Min konto» ('+(kode||'ingen kode')+')');sjå(await q.isVisible('#b-hm'),'menyknappen ligg øvst til venstre');
  await tap(q,'#ko-hjem [data-del]','Del invitasjon');const inv=await q.evaluate(()=>navigator.clipboard.readText()).catch(()=>'');sjå(inv.includes('?kode='+kode),'«Del invitasjon» lagar ei lenkje med koden i: «'+inv.slice(0,70)+' …»');
  sjå(await q.$eval('#ko-hjem .kode b',e=>parseFloat(getComputedStyle(e).fontSize)>=18),'koden står med stor skrift (minst 18 px)');
  const r2=await nett('?kode='+kode);await r2.click('#k-gjest');await r2.waitForSelector('#oppsett:not([hidden])');sjå(await r2.inputValue('#o-kode')===kode,'den som opnar lenkja, får koden fylt ut av seg sjølv');
@@ -85,7 +85,7 @@ await køyr(Pr('tante'),async({app,tap,skriv,mål,sjå,r})=>{const p=await app()
  return /Rosa kuler/.test(kl)&&/Lys til vinduet/.test(kl)});
 
 await køyr(Pr('soster'),async({app,tap,mål,sjå})=>{const p=await app();await mål(p,'heim');sjå(await p.evaluate(()=>document.documentElement.dataset.t==='natt'),'mørk modus på eininga gir nattdrakt');
- await tap(p,'#nav [data-lens=ny]','Linse');await tap(p,'#camon','Start kameraet');await p.waitForTimeout(400);await tap(p,'#shot','Ta bilete');await p.waitForTimeout(900);await mål(p,'linse');
+ await tap(p,'#nav [data-lens=ny]','Linse');await p.waitForSelector('#vid',{state:'visible',timeout:5000}).catch(()=>{});sjå(await p.isVisible('#vid'),'kameraet opnar seg av seg sjølv i fullskjerm, som i Snapchat');await p.waitForTimeout(400);await tap(p,'#shot','Ta bilete');await p.waitForTimeout(900);await mål(p,'linse');
  const n0=await p.evaluate(()=>Object.keys(S).length);if(!await p.isVisible('#lagre'))await tap(p,'#see','Sjå over');await tap(p,'#lagre','Godkjenn');const n1=await p.evaluate(()=>Object.keys(S).length);
  return sjå(n1>n0,'funna frå bildet vart lagra ('+(n1-n0)+' nye)')});
 
@@ -103,17 +103,18 @@ await køyr(Pr('bror'),async({app,tap,mål,sjå,r})=>{const p=await app();await 
 // ---- Runde 3 (2026-12-28): heile sida, også det nye – Min konto, faner i Nissehuset, minispelaren, jukeboksen,
 // fullskjermbilete i Samlinga, stort hus, nedteljing, hjelpemiddel, kappleik og gjest som blir nissekonto.
 const T=path.join(__dirname,'..');
-const lengst=p=>p.evaluate(()=>{const v=[...document.querySelectorAll('header button')].filter(b=>b.offsetParent&&b.getBoundingClientRect().width>0&&b.getBoundingClientRect().top<80);const l=v.reduce((a,b)=>b.getBoundingClientRect().right>=a.getBoundingClientRect().right-1?b:a);return{id:l.id,høgre:Math.round(innerWidth-l.getBoundingClientRect().right),tekst:l.innerText.trim()}});
+const linja=p=>p.evaluate(()=>{const r=id=>document.getElementById(id).getBoundingClientRect(),h=r('b-hm'),v=['b-mus','b-sno','b-sok'].map(r);return{venstre:Math.round(h.left),høgre:Math.round(innerWidth-v[2].right),inne:[h,...v].every(x=>x.width>0&&x.left>=0&&x.right<=innerWidth+1&&x.top<80)}});
 const gjest=async(nett,namn,kode)=>{const q=await nett();await q.click('#k-gjest');await q.waitForSelector('#oppsett:not([hidden])');if(namn)await q.fill('#o-kallenavn',namn);if(kode){await q.click('#o-kodeboks summary');await q.fill('#o-kode',kode)}await q.click('#o-start');await N.inne(q);await q.waitForTimeout(500);return q};
 
-await køyr(Pr('mamma'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Mamma');const l=await lengst(q);
- sjå(l.id==='b-konto'&&l.tekst==='Min konto'&&l.høgre<=24,'«Min konto» står heilt til høgre i topplinja ('+l.tekst+', '+l.høgre+' px frå kanten)');
+await køyr(Pr('mamma'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Mamma');const l=await linja(q);
+ sjå(l.venstre<=24,'menyknappen står heilt til venstre i topplinja ('+l.venstre+' px frå kanten)');
+ await tap(q,'#b-hm','Meny');const iMeny=await q.isVisible('#b-konto');sjå(iMeny,'«Min konto» står øvst i menyen');
  await tap(q,'#b-konto','Min konto');await mål(q,'nissehuset');const fok=await q.evaluate(()=>document.activeElement?.tagName);
  sjå(fok!=='INPUT','tastaturet kjem ikkje opp av seg sjølv (fokus på '+fok+')');sjå(await q.getAttribute('[data-fane=hjem]','aria-selected')==='true','Nissehuset opnar på fana «Heimen»');
  await tap(q,'[data-fane=meg]','Nissen min');await tap(q,'#ko-avatarvalg [data-av=signe]','Signe');await q.waitForTimeout(300);
- sjå(await q.isVisible('#b-konto-fig img.nisse-fig'),'nissen ho valde, står i topplinja');
+ sjå(!!await q.$('#b-konto-fig img.nisse-fig'),'nissen ho valde, står på «Min konto» i menyen');
  await tap(q,'[data-fane=konto]','Konto');const ut=await q.isVisible('#ko-ut');sjå(ut,'fana «Konto» har Logg ut');
- return l.id==='b-konto'&&fok!=='INPUT'&&ut},'Finn Min konto, vel nisse og finn Logg ut');
+ return iMeny&&fok!=='INPUT'&&ut},'Finn Min konto i menyen, vel nisse og finn Logg ut');
 
 await køyr(Pr('pappa'),async({app,tap,mål,sjå,r})=>{const p=await app();const spel=()=>p.evaluate(()=>!document.getElementById('aud').paused);
  await tap(p,'#b-mus','Musikk');const open=await p.isVisible('#jbm');await mål(p,'minispelar');
@@ -131,19 +132,20 @@ await køyr(Pr('bestemor'),async({app,tap,mål,sjå,r})=>{const d2={...data},k=O
  const pass=await p.evaluate(()=>{const i=document.getElementById('sb-img').getBoundingClientRect();return i.width>innerWidth*.6&&i.right<=innerWidth+1&&i.bottom<=innerHeight+1});
  sjå(open&&pass,'biletet fyller skjermen utan å gå utanfor');sjå(await p.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length===0),'ingen rørsle når ho har bede om roleg side');
  await tap(p,'#sb-img','Trykk på biletet igjen');sjå(!await p.isVisible('#storbilde'),'eitt trykk lukkar biletet igjen');
- await tap(p,'#b-hm','Hjelpemiddel');const hm=await p.evaluate(()=>document.getElementById('hm').open);await mål(p,'hjelpemiddel');sjå(hm,'Hjelpemiddel opnar frå topplinja');
+ await tap(p,'#b-hm','Meny');const hm=await p.evaluate(()=>document.getElementById('hm').open)&&await p.isVisible('#hm-tl');await mål(p,'hjelpemiddel');sjå(hm,'Hjelpemiddel ligg i menyen øvst til venstre');
  return open&&pass},'Sjå eit bilete av pynten i fullskjerm, og finn Hjelpemiddel');
 
-await køyr(Pr('bestefar'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Bestefar',kode||'KODE1');const m=await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);const l=await lengst(q);await mål(q,'topplinje');
- sjå(m&&l.id==='b-konto','med 140 % tekst får topplinja plass, og «Min konto» er synleg');
+await køyr(Pr('bestefar'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Bestefar',kode||'KODE1');const m=await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);const l=await linja(q);await mål(q,'topplinje');
+ sjå(m&&l.inne,'med 140 % tekst får topplinja plass: menyen til venstre og verktøya til høgre');
+ await tap(q,'#b-hm','Meny');const km=await q.isVisible('#b-konto');sjå(km,'«Min konto» er synleg i menyen');await q.keyboard.press('Escape');await q.waitForTimeout(300);
  await tap(q,'#nav [data-go=hjem]','Heim');await tap(q,'#when','Nedteljinga');const nd=await q.evaluate(()=>document.getElementById('nedt').open);await mål(q,'nedteljing');sjå(nd,'nedteljinga til jul opnar');
- return m&&nd},'Finn Min konto med største tekst, og opne nedteljinga');
+ return m&&l.inne&&km&&nd},'Finn Min konto med største tekst, og opne nedteljinga');
 
-await køyr(Pr('onkel'),async({nett,tap,skriv,mål,sjå})=>{const q=await gjest(nett,'Onkel');await tap(q,'#b-konto','Min konto');
+await køyr(Pr('onkel'),async({nett,tap,skriv,mål,sjå})=>{const q=await gjest(nett,'Onkel');await tap(q,'#b-hm','Meny');await tap(q,'#b-konto','Min konto');
  const reg=await q.isVisible('#ko-oppgr');sjå(reg,'gjesten ser «Registrer deg her» i Nissehuset');
  if(reg){await tap(q,'#ko-oppgr','Registrer deg her');sjå(await q.isVisible('#ko-oppgr-e'),'han kan registrere seg med e-post utan å miste pynten');await skriv(q,'#ko-oppgr-e','onkel@x.no');await tap(q,'#ko-oppgr-ok','Send meg ei lenkje');await q.waitForTimeout(400);sjå(/e-post/i.test(await q.innerText('#ko-feil')),'han får beskjed om å sjekke e-posten')}
  await tap(q,'[data-fane=konto]','Konto');let åtv='';q.once('dialog',d=>{åtv=d.message();d.dismiss()});await tap(q,'#ko-ut','Logg ut');
- sjå(/gjest/i.test(åtv),'gjesten blir åtvara før han loggar ut og mistar pynten');sjå(await q.isVisible('#b-konto'),'han er framleis inne etter at han angra');
+ sjå(/gjest/i.test(åtv),'gjesten blir åtvara før han loggar ut og mistar pynten');sjå(await q.$eval('#b-konto',e=>!e.hidden).catch(()=>false),'han er framleis inne etter at han angra');
  return reg&&/gjest/i.test(åtv)},'Gjør gjestekontoen til ein nissekonto');
 
 await køyr(Pr('tante'),async({app,tap,mål,sjå})=>{const p=await app();await tap(p,'#b-mus','Musikk');await tap(p,'#jbm-stor','Fleire songar');
@@ -152,13 +154,13 @@ await køyr(Pr('tante'),async({app,tap,mål,sjå})=>{const p=await app();await t
  await tap(p,'#jb-full','Jukeboksen i fullskjerm');sjå(/snart/i.test(await p.innerText('#toast').catch(()=>'')),'fullskjerm-jukeboksen seier «kjem snart»');
  return n===3},'Vel ein annan julesong i jukeboksen');
 
-await køyr(Pr('soster'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Søster');const m=await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);const l=await lengst(q);
- sjå(m&&l.id==='b-konto','på 320 px får alt plass, og «Min konto» står til høgre');
+await køyr(Pr('soster'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Søster');const m=await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);const l=await linja(q);
+ sjå(m&&l.inne,'på 320 px får alt plass: menyen til venstre og verktøya til høgre');
  await tap(q,'#b-mus','Musikk');const inne=await q.evaluate(()=>{const r=document.getElementById('jbm').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth});await mål(q,'minispelar');sjå(inne,'minispelaren held seg innanfor skjermen');
  await q.keyboard.press('Escape');await q.evaluate(()=>scrollTo(0,document.body.scrollHeight));await tap(q,'#b-kapp','Kappleiken');const kp=await q.evaluate(()=>document.getElementById('kapp').open);await mål(q,'kappleik');sjå(kp,'Kappleiken opnar');
  return m&&inne&&kp},'Sjekk topplinja på liten skjerm og opne Kappleiken');
 
-await køyr(Pr('bror'),async({nett,tap,mål,sjå,r})=>{const q=await gjest(nett,'Bror');await tap(q,'#b-konto','Min konto');const hus=await q.$('#ko-hjem [data-stor]');sjå(!!hus,'huset i Nissehuset kan trykkast på');
+await køyr(Pr('bror'),async({nett,tap,mål,sjå,r})=>{const q=await gjest(nett,'Bror');await tap(q,'#b-hm','Meny');await tap(q,'#b-konto','Min konto');const hus=await q.$('#ko-hjem [data-stor]');sjå(!!hus,'huset i Nissehuset kan trykkast på');
  if(hus)await tap(q,'#ko-hjem [data-stor]','Trykk på huset');const stor=await q.evaluate(()=>document.getElementById('husstor').open);await mål(q,'stort-hus');sjå(stor,'huset blir stort');
  let snudd=false;if(stor){const c=await q.$('#hs-cv'),b=await c.boundingBox(),før=await c.screenshot();await q.mouse.move(b.x+b.width/2,b.y+b.height/2);await q.mouse.down();await q.mouse.move(b.x+b.width/2+120,b.y+b.height/2,{steps:6});await q.mouse.up();r.steg.push('dra på huset');await q.waitForTimeout(200);snudd=Buffer.compare(før,await c.screenshot())!==0}
  sjå(snudd,'han kan snu huset med fingeren');await tap(q,'#hs-lukk','Lukk');

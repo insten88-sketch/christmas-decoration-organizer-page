@@ -56,9 +56,9 @@
 .hj-del{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.hj-del button{min-height:44px;padding:6px 12px;font-size:14px}
 #ko-feil.ok{color:var(--ok)}
 /* Kallenavnet under nissen i topplinja */
-#verktoy #b-konto{flex-direction:column;justify-content:center;gap:1px;line-height:1;padding:2px 4px;width:auto;min-width:44px;max-width:76px}
-#verktoy #b-konto svg{width:26px;height:26px}
-#verktoy #b-konto-navn{position:static;width:auto;height:auto;clip-path:none;overflow:hidden;max-width:72px;white-space:nowrap;text-overflow:ellipsis;font-size:12px;font-weight:600}
+
+
+
 /* Nissekontoen: avatarar, ikon og bilete av heimen */
 .av-rad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}@media(max-width:380px){.av-rad{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .av-knapp{display:grid;justify-items:center;gap:2px;padding:6px 2px 5px;line-height:1.1}.av-knapp .nisse-fig{width:100%;max-width:56px;height:auto}.av-knapp small{font-size:11px;font-weight:600;color:var(--mut);white-space:nowrap;letter-spacing:-.1px}
@@ -100,7 +100,7 @@
 .hj-bildeboks:has(.hj-3d){width:min(180px,42vw)}
 .hv-merk{display:block;margin-top:6px;color:var(--mut);font-size:12.5px}
 /* Nisseambassadørene: runde bilder med lys bakgrunn, tynn kant så sirkelen synes på lys flate */
-img.nisse-fig{border-radius:50%;box-shadow:0 0 0 1px #0f19171f;-webkit-user-drag:none}#b-konto img.nisse-fig{width:30px;height:30px}#verktoy #b-konto img.nisse-fig{width:26px;height:26px}
+img.nisse-fig{border-radius:50%;box-shadow:0 0 0 1px #0f19171f;-webkit-user-drag:none}#b-konto img.nisse-fig{width:30px;height:30px}
 /* Nissehuset med faner: Nissen min, Hjemmet og Konto */
 #konto{position:relative}.ko-x{position:absolute;top:10px;right:10px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:26px;line-height:1;background:transparent;border:0;color:var(--mut)}.ko-x:hover{background:var(--soft);color:var(--ink)}
 #konto .ko-topp{padding-right:40px}#ko-h:focus{outline:none}#ko-h:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
@@ -123,9 +123,12 @@ img.nisse-fig{border-radius:50%;box-shadow:0 0 0 1px #0f19171f;-webkit-user-drag
 /* «Min konto» helt til høyre: lua synes også før du har valgt nisse */
 #b-konto svg.tom{stroke:currentColor}
 /* «Min konto» skal synes på alle skjermer: lys brikke med rød kant, nissen og teksten. Bred skjerm: side om side */
-#verktoy #b-konto{background:var(--panel);border:2px solid var(--red);border-radius:16px;color:var(--ink);text-shadow:none;padding:3px 6px}
-#verktoy #b-konto-navn{font-size:12.5px;font-weight:700}
-@media(min-width:401px){#verktoy #b-konto{margin-left:4px}}
-@media(min-width:1181px){#verktoy #b-konto{flex-direction:row;gap:8px;max-width:none;padding:3px 14px 3px 3px;border-radius:999px}#verktoy #b-konto-navn{max-width:none;font-size:15px}#verktoy #b-konto svg,#verktoy #b-konto img.nisse-fig{width:34px;height:34px}}
+
+
+
+
 .ko-app{display:flex;gap:12px;align-items:flex-start;margin:14px 0 4px;padding:12px;border-radius:14px;background:var(--soft)}.ko-app img{border-radius:12px;flex:none}.ko-app small{display:block;margin:2px 0 8px}.ko-app #ko-ios{margin:8px 0 0}
 .k-pv,.ko-pv{text-align:center;margin:10px 0 0;font-size:14.5px}.k-pv a,.ko-pv a{color:inherit;opacity:.85}
+/* Min konto ligger nå øverst i menyen */
+#hm #b-konto{display:flex;align-items:center;gap:12px;width:calc(100% - 40px);margin:14px 20px 4px;min-height:64px;padding:8px 14px 8px 8px;border-radius:16px;border:2px solid var(--red);background:var(--soft);color:var(--ink);font:inherit;font-weight:700;font-size:17px;text-align:left;text-shadow:none}
+#hm #b-konto[hidden]{display:none}#hm #b-konto svg,#hm #b-konto img.nisse-fig{width:46px;height:46px}#hm #b-konto-navn{flex:1}

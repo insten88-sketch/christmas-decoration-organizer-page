@@ -157,7 +157,6 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 /* Snø og musikk er tilbake i topplinja. Plass på smale skjermer: huset blir borte (logoen er heim-knappen), og under 366 px står bare julekula igjen */
 @media(max-width:430px){.b-hus{display:none}.brand{font-size:17px;padding:6px 2px}#verktoy{gap:0}}
 @media(max-width:400px){#verktoy button,#b-konto{min-width:44px;width:44px;padding-left:0;padding-right:0;justify-content:center}}
-@media(max-width:365px){.b-ord{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.brand .spm{width:.9em;height:1.5em;vertical-align:-.3em}}
 /* Tommy Tomte: rampete snakkeboble i stedet for vanlig tekst, og større første gang */
 #tm{overflow:visible;max-height:none;padding:0;border:3px solid var(--ink);border-radius:24px 24px 8px 24px;box-shadow:5px 6px 0 color-mix(in srgb,var(--ink) 85%,transparent)}
 #tm::after{content:"";position:absolute;right:34px;bottom:-15px;width:22px;height:22px;background:var(--panel);border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:skewX(-25deg) rotate(45deg);border-bottom-right-radius:4px}
@@ -234,18 +233,18 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 .kort{position:relative;display:grid}.kort>.card{height:100%}.zoom{position:absolute;z-index:1;top:8px;left:8px;right:8px;aspect-ratio:1;padding:0;border:0;border-radius:12px;background:none;cursor:zoom-in;min-height:0}.zoom::after{content:"";position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:50%;background:rgba(15,25,23,.55) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272.2%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%2710.5%27 cy=%2710.5%27 r=%276%27/%3E%3Cpath d=%27M15 15l5 5M10.5 8v5M8 10.5h5%27/%3E%3C/svg%3E") center/18px no-repeat}#album.liste .zoom{top:50%;left:6px;right:auto;width:48px;height:48px;translate:0 -50%;border-radius:10px}#album.liste .zoom::after{width:20px;height:20px;right:-5px;bottom:-5px;background-size:12px}#storbilde{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:max(16px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));border:0;border-radius:0;background:#0b1210f0;color:#fff;cursor:zoom-out}#storbilde[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}#storbilde::backdrop{background:#000c}#sb-img{max-width:100%;max-height:calc(100dvh - 110px*var(--z,1));object-fit:contain;border-radius:8px}#sb-h{margin:0;font-weight:600;font-size:calc(17px*var(--z,1));text-align:center}.sb-x{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;width:calc(48px*var(--z,1));height:calc(48px*var(--z,1));padding:0;border-radius:50%;border:0;background:#ffffff26;color:#fff;font-size:calc(28px*var(--z,1));line-height:1}
 
 /* Topplinja: større med logo øverst på siden, litt mindre når man ruller nedover (.rullet settes av app.js) */
-:root{--barh:76px}:root.rullet{--barh:58px}
+:root{--barh:76px;--bar0:76px}:root.rullet{--barh:58px}
 #bar{height:var(--barh);transition:background .4s,height .25s ease}#sok{top:calc(var(--barh) + 2px)}
 .view:not([data-v=hjem]){padding-top:76px}#nav button{white-space:nowrap}
 .brand{font-size:26px;gap:10px;transition:font-size .25s ease}.b-logo{width:46px;height:46px;flex:none;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.22);transition:width .25s ease,height .25s ease}
-.rullet .brand{font-size:20px}.rullet .b-logo{width:34px;height:34px;border-radius:9px}.rullet .b-navn{display:none}
+.rullet .brand{font-size:20px}.rullet .b-logo{width:34px;height:34px;border-radius:9px}.rullet .b-navn{opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s .6s}
 @media(max-width:1500px){.sett span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sett button{width:44px}}
 @media(max-width:1280px){.brand{font-size:22px}.b-logo{width:40px;height:40px}}
 @media(max-aspect-ratio:1/1){.hi{top:92px}}
-/* Mobil: én rad. Høyere øverst, lavere når man ruller. Verktøy og Min konto samlet til høyre */
-@media(max-width:480px){:root{--barh:68px}:root.rullet{--barh:54px}
+/* Mobil: én rad. Høyere øverst, lavere når man ruller. Menyen til venstre, verktøyene samlet til høyre */
+@media(max-width:480px){:root{--barh:68px;--bar0:68px}:root.rullet{--barh:54px}
  #bar{padding:0 6px 0 8px;gap:4px}#bar .brand{flex:1 1 0;min-width:0;container-type:inline-size;gap:6px;padding:2px}#bar .b-navn{font-size:clamp(13px,calc((100cqw - 52px) / 7.4),21px)}.b-logo{width:40px;height:40px;border-radius:11px}
- #verktoy{flex:none;margin-left:auto;gap:0}#verktoy button:not(#b-konto){width:34px;min-width:34px;padding-left:0;padding-right:0;justify-content:center}
+ #verktoy{flex:none;margin-left:auto;gap:0}#verktoy button{width:44px;min-width:44px;padding-left:0;padding-right:0;justify-content:center}
  .rullet .b-logo{width:32px;height:32px;border-radius:9px}
  .view:not([data-v=hjem]){padding-top:72px}.hi{top:80px}}
 /* PC 901–1340 px: menyen får ikonet over teksten, og Min konto skyves aldri ut av skjermen */
@@ -266,3 +265,79 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 .kar-prikker button[aria-current=true]{width:40px}.kar-prikker button[aria-current=true]::before{width:30px;opacity:1;background:repeating-linear-gradient(-45deg,var(--red) 0 5px,#fff 5px 10px)}
 /* Tommy-tittelen: lesbar tekst med polkagris-stripe under */
 #tm h2{color:var(--ink)}#tm h2::after{content:"";display:block;width:min(230px,85%);height:8px;margin-top:6px;border-radius:4px;background:repeating-linear-gradient(-45deg,var(--red) 0 7px,#fff 7px 14px);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--red) 70%,transparent)}
+/* Topplinja i to varianter. Stor øverst: meny, logo, Christ-Mess? og verktøy. Mindre når man ruller: logo og ikoner krymper, og ordmerket fades rolig ut */
+#bar{transition:background .4s,height .55s cubic-bezier(.4,0,.2,1)}.brand{transition:font-size .55s cubic-bezier(.4,0,.2,1)}.b-logo{transition:width .55s cubic-bezier(.4,0,.2,1),height .55s cubic-bezier(.4,0,.2,1),border-radius .55s}
+.b-navn{transition:opacity .6s ease,visibility 0s}
+.b-meny{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;min-width:0;min-height:0;padding:0;margin-left:-6px;border:0;border-radius:12px;background:none;color:inherit;transition:width .55s cubic-bezier(.4,0,.2,1),height .55s cubic-bezier(.4,0,.2,1)}
+.b-meny svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;transition:width .55s cubic-bezier(.4,0,.2,1),height .55s cubic-bezier(.4,0,.2,1)}.b-meny .a{stroke:var(--ika)}.b-meny:hover{background:var(--soft)}
+#verktoy svg{transition:width .55s cubic-bezier(.4,0,.2,1),height .55s cubic-bezier(.4,0,.2,1)}
+#verktoy{gap:0;padding:2px 4px;border-radius:999px;background:color-mix(in srgb,var(--panel) 42%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+/* Trykkflatene er minst 48 px høye i begge variantene (hansker); det er ikonene som krymper */
+.rullet .b-meny{width:44px}.rullet .b-meny svg{width:23px;height:23px}.rullet #verktoy svg{width:19px;height:19px}
+@media(max-width:480px){.b-meny,.rullet .b-meny{width:44px;margin-left:-4px}.b-meny svg{width:25px;height:25px}.rullet .b-meny svg{width:21px;height:21px}#verktoy{padding:1px 2px}}
+@media(max-width:345px){.b-meny,.rullet .b-meny,#verktoy button{width:40px;min-width:40px}}
+/* Når teksten er forstørret på mobil, er det ikke plass til ordmerket. Da vises bare logoen, så den aldri dekker menyknappen */
+@container (max-width:127px){#bar .b-navn{display:none}}@container (max-width:47px){#bar .b-logo{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){.b-meny,.b-meny svg,#verktoy svg,.b-navn{transition:none}}
+/* Menyen: skuff fra venstre med Min konto, sideinnstillinger, hjelpemidler og hjelp */
+#hm.meny{position:fixed;inset:0 auto 0 0;margin:0;width:min(380px,90vw);height:100dvh;max-height:none;border-radius:0 22px 22px 0;padding:0 0 calc(18px + env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;box-shadow:12px 0 40px rgba(0,0,0,.3)}
+#hm.meny[open]{animation:m-inn .34s cubic-bezier(.2,.8,.3,1)}@keyframes m-inn{from{transform:translateX(-100%)}}
+.m-topp{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 12px 10px 20px;background:var(--panel);border-bottom:1px solid var(--line)}#hm .m-topp h2{margin:0;font-size:26px}
+.m-x{width:46px;height:46px;min-width:0;padding:0;border-radius:50%;font-size:28px;line-height:1}
+.m-del{padding:2px 20px 16px;border-bottom:1px solid var(--line)}#hm .m-del h3{display:flex;align-items:center;gap:9px;font-size:13.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 0 10px}#hm .m-del h3 .uik{width:21px;height:21px;color:var(--ink)}
+#hm .hm-l{margin:12px 0 6px}#hm .hm-l:first-of-type{margin-top:0}#hm .hm-sett{margin-top:0}
+.m-rad{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:10px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font:inherit;font-weight:600;text-align:left;color:var(--ink);text-decoration:none;cursor:pointer}.m-rad+.m-rad{margin-top:8px}
+.m-pil{font-size:24px;line-height:1;opacity:.6}#hm .acts{padding:16px 20px 0;margin:0}
+/* Nedtelleren: midt under topplinja på forsiden. Den ruller med siden og følger ikke med nedover */
+.when-rad{position:absolute;z-index:3;top:calc(var(--bar0) + 10px);left:0;right:0;margin:0;display:flex;justify-content:center;pointer-events:none}
+.hero #when{pointer-events:auto;font:inherit;display:inline-flex;align-items:center;gap:12px;margin:0;padding:7px 8px 7px 14px;min-height:58px;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--gold) 80%,transparent);background:color-mix(in srgb,var(--panel) 84%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);box-shadow:0 10px 28px rgba(0,0,0,.25);cursor:pointer;transition:transform .2s;text-shadow:none}
+.hero #when:hover{transform:translateY(-2px)}
+.nw-over{display:flex;align-items:center;gap:7px;font-family:var(--ser);font-size:15.5px;line-height:1.15;text-align:left;max-width:7.2em}
+.nw-glim{width:17px;height:17px;flex:none;fill:var(--gold);stroke:none}
+.nw-fliser{display:flex;gap:6px}.nw-f{display:flex;flex-direction:column;align-items:center;gap:3px}
+.nw-f b{position:relative;display:block;min-width:46px;padding:6px 7px 4px;border-radius:9px;background:linear-gradient(180deg,#26403a 0 50%,#1c2f2a 50% 100%);color:#f5ecdd;font-family:var(--tusj);font-weight:400;font-size:23px;line-height:1;letter-spacing:.5px;font-variant-numeric:tabular-nums;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.28)}
+.nw-f b::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.5)}.nw-f:first-child b{color:#f0bf6d}
+.nw-f small{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.hero #when .nw-pil{font-size:26px;line-height:1;color:var(--mut);margin:0 0 3px}
+.nw-god{display:flex;align-items:center;gap:8px;font-family:var(--ser);font-size:19px;padding-right:6px}
+.hi{top:calc(50% + 34px)}@media(max-aspect-ratio:1/1){.hi{top:calc(var(--bar0) + 92px)}}
+@media(max-width:380px){.hero #when{gap:9px;padding-left:11px}.nw-over{font-size:14px;max-width:6.4em}.nw-f b{min-width:40px;font-size:20px}}
+/* Nisselinsa: større linse, en lysende julekule nederst i kransen, og Last opp og Autoskann side om side med tydelige ikon */
+.lg{grid-template-columns:1.3fr 1fr}.kam{--d:min(29vw,41dvh)}.vf{margin:calc(var(--d)*.34) 0 calc(var(--d)*.47)}
+#shot{position:absolute;z-index:3;left:50%;top:calc(50% + var(--d)*.71);translate:-50% -50%;border:0;background:none;padding:0;min-width:0;border-radius:50%}
+#shot img{position:relative;height:clamp(80px,calc(var(--d)*.31),124px);filter:drop-shadow(0 0 8px rgba(255,120,90,.9)) drop-shadow(0 0 24px rgba(255,70,40,.6)) brightness(1.12) saturate(1.15)}
+#shot::before{content:"";position:absolute;inset:-38% -38% -28%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,140,.75),rgba(255,96,60,.3) 55%,transparent);animation:kule-lys 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes kule-lys{0%,100%{opacity:.6;transform:scale(.92)}50%{opacity:1;transform:scale(1.07)}}
+#shot:disabled img{filter:grayscale(.4) brightness(.8)}#shot:disabled::before{display:none}#shot:focus-visible{outline:3px solid #ffd58a;outline-offset:4px}
+.ctl{flex-wrap:wrap;gap:12px;align-items:stretch}.ctl>.ctl-v{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:138px;min-height:80px;padding:10px 16px;border-radius:18px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--soft) 88%,transparent);font:inherit;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer}
+.ctl-v svg{width:31px;height:31px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ctl-v .a{stroke:var(--gold)}
+.ctl-v .snart{font-size:11.5px;font-weight:800;letter-spacing:.03em;color:var(--gold);margin-top:-3px}
+#sk-go[aria-pressed=true]{background:var(--red);border-color:var(--red)}#see{flex-basis:100%;max-width:290px}
+.skann{margin-top:2px}.sk-l{font-size:14px;color:var(--mut)}
+@media(max-width:860px){.kam{--d:min(70vw,38dvh)}}
+@media(prefers-reduced-motion:reduce){#shot::before{animation:none}}
+/* Nisselinsa på mobil: fullskjermkamera som i Snapchat. Julekula sitter i en liten krans midt nederst, med Last opp til venstre og Autoskann til høyre */
+.ctl-midt:empty{display:none}
+@media(max-width:860px){
+ #lens:not(.apv) .lg{position:relative;overflow:hidden;height:100%}
+ #lens:not(.apv) .kam{position:absolute;inset:0;justify-content:flex-end;gap:8px;padding:0 0 calc(10px + env(safe-area-inset-bottom));overflow:hidden}
+ #lens .vf{position:absolute;inset:0;width:auto;height:auto;margin:0;background:radial-gradient(90% 70% at 50% 40%,#24423a,#0b1412)}
+ #lens .vf video,#lens .idle,#lens .flash{border-radius:0}#lens .idle{background:none;padding:22% 12% 46%;font-size:16px}
+ #lens .krans{display:none}
+ #lens:not(.apv) .ltop{position:absolute;z-index:5;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 12px 26px;background:linear-gradient(rgba(5,12,10,.7),rgba(5,12,10,0))}
+ #lens .ltop .seg{background:rgba(5,12,10,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}#lclose{background:rgba(5,12,10,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+ #lens .liv{top:calc(70px + env(safe-area-inset-top))}
+ #lens .kam>*:not(.vf){position:relative;z-index:3}
+ #lens .kam::after{content:"";position:absolute;z-index:2;left:0;right:0;bottom:0;height:270px;background:linear-gradient(rgba(5,12,10,0),rgba(5,12,10,.78));pointer-events:none}
+ #lens .ctl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;width:100%;gap:6px;padding:0 10px}
+ #lens .ctl>.ctl-v{min-width:0;width:100%;max-width:118px;min-height:76px;padding:8px 6px;border-radius:20px;background:rgba(5,12,10,.42);border-color:rgba(245,236,221,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:15px}
+ #lens .ctl>label.ctl-v{grid-column:1}#lens .ctl>#sk-go{grid-column:3}#lens #see{grid-column:1/-1;grid-row:1;justify-self:center}
+ .ctl-midt{grid-column:2;position:relative;display:grid;place-items:center;width:150px;height:150px;background:url(../img/krans.webp) center/contain no-repeat}
+ #lens .ctl-midt #shot{position:relative;left:auto;top:auto;translate:none}
+ #lens .ctl-midt #shot img{height:92px}
+ #lens .skann{justify-content:flex-end;width:100%;padding:0 14px;margin:0}
+ #lens .film{padding:0 12px;order:-1}
+ #lens .fine{font-size:12.5px;max-width:40ch;padding:0 16px;margin:0;opacity:.85}
+ #lens .ramme{inset:26% 10% 34%}#lens[data-m=les] .ramme{inset:calc(300px + env(safe-area-inset-top)) 12% 200px}
+ #lens[data-m=les] .svar{position:absolute;z-index:4;left:12px;right:12px;top:calc(76px + env(safe-area-inset-top));display:block;padding:12px 14px;border-radius:18px;background:rgba(5,12,10,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:visible}
+}

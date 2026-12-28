@@ -1,7 +1,7 @@
 (async()=>{const{b,mk,ok,dl,o}=await require('./h.js')(),data=require('./data.js');const S=(p,f)=>p.evaluate(f);
 const A=async()=>{let p=await mk({viewport:{width:375,height:740},hasTouch:true,isMobile:true},{data});
 await p.click('#nav [data-go=pakk]');await p.waitForTimeout(400);await p.click('#oldbox');await p.waitForTimeout(300);ok('gammel eske -> linse med eska valgt',/^I eske/.test(await S(p,()=>document.getElementById('dest').selectedOptions[0].text)));
-await p.click('#camon');await p.waitForTimeout(500);ok('kamera på',await p.isVisible('#vid'));await p.click('#shot');await p.waitForTimeout(700);
+await p.waitForSelector('#vid',{state:'visible',timeout:5000}).catch(()=>{});ok('mobil: kameraet starter av seg selv i fullskjerm',await p.isVisible('#vid')&&await S(p,()=>{const v=document.getElementById('vid').getBoundingClientRect(),k=document.getElementById('shot').getBoundingClientRect(),l=document.querySelector('label.ctl-v').getBoundingClientRect(),a=document.getElementById('sk-go').getBoundingClientRect();return v.width>=innerWidth-1&&v.height>=innerHeight*.9&&Math.abs(k.left+k.width/2-innerWidth/2)<3&&k.bottom>innerHeight*.7&&l.right<=k.left&&a.left>=k.right&&Math.abs(l.top+l.height/2-(a.top+a.height/2))<3}));await p.click('#shot');await p.waitForTimeout(700);
 ok('miniatyr viser antall forslag',/3 forslag/.test(await p.innerText('#film')));
 await p.click('#film .vis');await p.waitForTimeout(200);ok('ett funn om gangen som standard',await p.locator('.cand:visible').count()===1);
 await p.click('#nextc');await p.waitForTimeout(100);ok('kan bla fram og tilbake',/2 av 3/.test(await p.innerText('#counter')));

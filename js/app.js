@@ -108,11 +108,20 @@ function go(v,o={}){
 const plain=()=>{const h=location.hash.slice(1);return VW.includes(h)?h:''};
 addEventListener('popstate',()=>{if(ready&&!/^#eske-/.test(location.hash)&&(plain()||'hjem')!==mode)go(plain(),{stille:true})});
 // Hva slags tid på året det er: oktober til lille julaften (finn fram), jula (nyt den), romjul til februar (pakk ned)
+// Nedtelleren midt under topplinja: dager, timer og minutter til julaften kl. 17, som i nedtellingsvinduet
+let wNeste=false,wJul=false;
+function wTegn(){const w=$('when');if(wJul){if(!w.querySelector('.nw-god'))w.innerHTML='<span class="nw-god"><svg class="nw-glim" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>I dag er det julaften!</span>';w.setAttribute('aria-label','I dag er det julaften! Åpne nedtellingen');return}
+  const n=new Date,y=n.getFullYear(),mal=new Date(n>new Date(y,11,24,17)?y+1:y,11,24,17),ms=Math.max(0,mal-n),D=Math.floor(ms/864e5),T=Math.floor(ms/36e5)%24,M=Math.floor(ms/6e4)%60,til=(wNeste?'neste ':'')+'julaften';
+  if(!w.querySelector('.nw-fliser'))w.innerHTML=`<span class="nw-over"><svg class="nw-glim" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg><span class="nw-til"></span></span><span class="nw-fliser" aria-hidden="true"><span class="nw-f"><b></b><small></small></span><span class="nw-f"><b></b><small>timer</small></span><span class="nw-f"><b></b><small>min</small></span></span><span class="nw-pil" aria-hidden="true">›</span>`;
+  w.querySelector('.nw-til').textContent='Til '+til;w.querySelector('.nw-f small').textContent=D===1?'dag':'dager';
+  [String(D),String(T).padStart(2,'0'),String(M).padStart(2,'0')].forEach((v,k)=>{const b=w.querySelectorAll('.nw-f b')[k];if(b.textContent!==v){const f=b.textContent!=='';b.textContent=v;if(f&&!calm()){b.classList.remove('flipp');void b.offsetWidth;b.classList.add('flipp')}}});
+  w.setAttribute('aria-label',`${D} ${D===1?'dag':'dager'}, ${T} ${T===1?'time':'timer'} og ${M} ${M===1?'minutt':'minutter'} til ${til}. Åpne nedtellingen`)}
+setInterval(()=>{if(!document.hidden&&mode==='hjem')wTegn()},15000);
 function season(){
   const n=new Date,y=n.getFullYear(),t=new Date(y,n.getMonth(),n.getDate());
   const jul=t>=new Date(y,11,24)&&t<=new Date(y,11,26),ned=t>new Date(y,11,26)||t<=new Date(y,1,28);// Nedtellingen går alltid til julaften. Fra 1. juledag til tjuendedag (13. januar) står det «neste julaften», så det store tallet ikke virker feil.
   const ja=new Date(t>new Date(y,11,24)?y+1:y,11,24),d=Math.round((ja-t)/864e5);
-  $('when').innerHTML='<svg class="nt-ikon spm" viewBox="0 0 14 24" aria-hidden="true"><path d="M3.4 7.4a3.6 3.6 0 1 1 5.7 2.9c-1.3.9-2.1 1.6-2.1 3.1v1"/><rect x="5.1" y="14.5" width="3.8" height="2" rx=".6"/><circle cx="7" cy="20.1" r="3.6"/><circle cx="5.8" cy="18.9" r="1" class="gl"/></svg>'+'<span class="nt-txt">'+(d===0?'I dag er det julaften!':`<b>${d}</b> ${d===1?'dag':'dager'} til ${t>new Date(y,11,24)||t<=new Date(y,0,13)?'neste ':''}julaften`)+'</span>'+'<span class="nt-pil" aria-hidden="true">›</span>';
+  wNeste=t>new Date(y,11,24)||t<=new Date(y,0,13);wJul=d===0;wTegn();
   return jul?'jul':ned?'pakk':n.getMonth()>=9?'finn':'rolig';
 }
 const opne=()=>boxes().filter(b=>!b.closed&&inBox(b.id).length);
@@ -384,7 +393,7 @@ $('camon').onclick=camOn;
 // ---- Autoskann: filmar i 5 eller 10 sekund, held på det skarpaste biletet i kvar tidsbolk, fjernar nesten like bilete
 // og sender resten til Claude i éin omgang (éin førespurnad i staden for éin per bilete)
 let skSek=+LS.get('sksek')===10?10:5,sk=null;
-function skVis(){sampleP.then(s=>{$('skann').hidden=!s||!!blind||lm==='les'})}
+function skVis(){sampleP.then(s=>{const kan=!!s&&!blind,g=$('sk-go');g.hidden=lm==='les';g.setAttribute('aria-disabled',!kan);g.querySelector('.snart').hidden=kan;$('skann').hidden=!kan||lm==='les'})}
 document.querySelectorAll('[data-sek]').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.sek===skSek);b.onclick=()=>{if(sk)return;skSek=+b.dataset.sek;LS.set('sksek',skSek);document.querySelectorAll('[data-sek]').forEach(x=>x.setAttribute('aria-pressed',x===b))}});
 function skMal(v){const c=synleg(v,96),w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,gr=new Float32Array(w*h);
   for(let i=0;i<w*h;i++)gr[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
@@ -394,6 +403,7 @@ const skUlik=(a,b)=>{if(a.length!==b.length)return 99;let s=0;for(let i=0;i<a.le
 function skUI(on){$('sk-ring').hidden=!on;$('sk-go').setAttribute('aria-pressed',on);$('sk-t').textContent=on?'Stopp':'Autoskann';document.querySelectorAll('[data-sek]').forEach(b=>b.disabled=on);$('shot').disabled=on}
 async function skStart(){
   if(sk)return skStopp();
+  if(blind||!await sampleP)return toast('Autoskann kommer når appen kan kjenne igjen pynten selv. Ta bilde med julekula eller last opp i mellomtiden.');
   if(!stream){await camOn();if(!stream)return toast('Autoskann trenger kameraet. Ta bilder eller last opp i stedet.')}
   const sm=await sampleP,lim=sm&&await sm.limits().catch(()=>null);if(!lim?.images)return toast('Gjenkjenning er ikke tilgjengelig her. Ta bilder og skriv navnet selv.');
   sk={t0:performance.now(),tid:skSek*1000,maks:Math.max(1,Math.min(skSek===10?5:3,+lim.images.maxCount||1)),b:[],to:0};skUI(true);
@@ -480,7 +490,9 @@ function openLens(){
   if($('lens').open)return;$('lens').showModal();lmode(lm);camUI();tray();film();
   if(!blind)$('idlet').textContent=(+LS.get('nocam')||0)>1?'Den røde knappen åpner kameraet på telefonen, eller du kan laste opp bilder.':'Start kameraet, pek på pynten og trykk på den røde knappen. Ta gjerne flere på rad.';
 }
-const lensIn=m=>{if(!ready)return;lm=m;openLens();if(LS.get('nocam')==='0')camOn()};$('scan').onclick=()=>lensIn('les');$('lclose').onclick=()=>$('lens').close();
+// På mobil er Nisselinsa et fullskjermkamera som i Snapchat: kameraet starter med en gang, og julekula står midt nederst med Last opp og Autoskann på hver side
+const mobLinse=matchMedia('(max-width:860px)'),kulePlass=()=>(mobLinse.matches?$('ctl-midt'):$('vf')).append($('shot'));mobLinse.addEventListener('change',kulePlass);kulePlass();
+const lensIn=m=>{if(!ready)return;lm=m;openLens();if(LS.get('nocam')==='0'||mobLinse.matches&&(+LS.get('nocam')||0)<2)camOn()};$('scan').onclick=()=>lensIn('les');$('lclose').onclick=()=>$('lens').close();
 $('lens').addEventListener('close',()=>{camOff();SS.set('lens','');$('dlg').open||document.body.append($('toast'));if(cands.length)line=`${cands.length} ting venter på godkjenning i linsa.`;draw()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)camOff()});
 function dests(){const o=boxes().filter(b=>!b.closed);if(dest!=='hus'&&dest!=='ny'&&!o.some(b=>b.id===dest))dest='hus';const h='<option value="hus">Framme i huset</option>'+o.map(b=>`<option value="${esc(b.id)}">${esc('I '+ib(b)+(b.name?' · '+b.name:''))}</option>`).join('')+'<option value="ny">I en ny eske</option>';if($('dest')._h!==h){$('dest').innerHTML=h;$('dest')._h=h}$('dest').value=dest}
@@ -675,7 +687,8 @@ function stemmeInfo(){if(!tale){$('hm-li').textContent='Nettleseren din kan ikke
 if(tale)tale.onvoiceschanged=stemmeInfo;
 function hmSync(){const I=window.JP?.inn||{};document.querySelectorAll('#hm-sprak [data-sprak]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sprak===(I.sprak||'nb')));document.querySelectorAll('#hm-tekst [data-tekst]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tekst===+(I.tekst||1)));$('hm-kontrast').checked=!!I.kontrast;$('hm-rolig').checked=!!I.rolig}
 function visHm(){hmSync();stemmeInfo();$('hm').showModal()}
-$('b-hm').onclick=visHm;$('hm-lukk').onclick=()=>$('hm').close();$('hm').onclose=()=>{tale?.cancel()};
+$('b-hm').onclick=visHm;$('hm-lukk').onclick=$('hm-x').onclick=()=>$('hm').close();$('hm-hjelp').onclick=()=>visHjelp();
+$('hm').addEventListener('click',e=>{const m=$('hm'),r=m.getBoundingClientRect();if(e.target===m&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))return m.close();if(e.target.closest('[data-lukk]'))m.close()},true);$('hm').onclose=()=>{tale?.cancel()};
 $('hm-sprak').onclick=e=>{const v=e.target.closest('[data-sprak]')?.dataset.sprak;if(v&&window.JP){JP.sett('sprak',v);hmSync()}};
 $('hm-tekst').onclick=e=>{const v=e.target.closest('[data-tekst]')?.dataset.tekst;if(v&&window.JP){JP.sett('tekst',+v);hmSync();if(sno)size()}};
 $('hm-kontrast').onchange=e=>window.JP?.sett('kontrast',e.target.checked);
