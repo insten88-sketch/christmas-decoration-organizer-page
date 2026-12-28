@@ -8,7 +8,7 @@ def ed(s,*rs):
     return s
 for d in('css','img','audio'):shutil.copytree(os.path.join(A,d),os.path.join(U,d),dirs_exist_ok=True)
 os.makedirs(os.path.join(U,'js'),exist_ok=True)
-for f,t in(('konto.js','js/konto.js'),('hus3d.js','js/hus3d.js'),('konto.css','css/konto.css')):shutil.copy(os.path.join(K,f),os.path.join(U,t))
+for f,t in(('manifest.webmanifest','manifest.webmanifest'),('sw.js','sw.js'),('konto.js','js/konto.js'),('hus3d.js','js/hus3d.js'),('konto.css','css/konto.css')):shutil.copy(os.path.join(K,f),os.path.join(U,t))
 shutil.copytree(os.path.join(K,'nisser'),os.path.join(U,'img/nisser'),dirs_exist_ok=True)
 shutil.copy(os.path.join(A,'js/tilpass.js'),os.path.join(U,'js/tilpass.js'))
 shutil.copy(os.path.join(A,'vercel.json'),os.path.join(U,'vercel.json'))
@@ -17,7 +17,8 @@ if not os.path.exists(os.path.join(U,'js/konfig.js')):shutil.copy(os.path.join(K
 # Delingsbilde og lenkeforhåndsvisning (Open Graph). Forsidebildet til Claude-versjonen trengs ikke på nettet.
 OG='''<meta name="description" content="Hold orden på julepynten: pakk ned, merk eskene og finn alt igjen neste jul.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Christ-Mess?"><meta property="og:title" content="Christ-Mess?"><meta property="og:description" content="Hold orden på julepynten: pakk ned, merk eskene og finn alt igjen neste jul."><meta property="og:url" content="https://julepynten.vercel.app/"><meta property="og:locale" content="nb_NO">
-<meta property="og:image" content="https://julepynten.vercel.app/img/merke/delingsbilde-1200x630.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tommy Tomte jubler under logoen Christ-Mess?"><meta name="twitter:card" content="summary_large_image">'''
+<meta property="og:image" content="https://julepynten.vercel.app/img/merke/delingsbilde-1200x630.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tommy Tomte jubler under logoen Christ-Mess?"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#f5ecdd"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Christ-Mess?">'''
 h=les(A,'index.html');h=re.sub(r'<meta name="claude:search"[^>]*>',lambda m:OG,h);h=ed(h,('<link rel="artifact-thumbnail" href="img/merke/delingsbilde-1200x630.jpg">',''))
 h=ed(h,('<link rel="stylesheet" href="css/app.css">','<link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/konto.css">'),('<body data-v="hjem">','<body data-v="hjem" class="ute">\n'+les(K,'inn.html')),
  ('<p class="fot">','<p class="fot"><button class="plain" id="b-kapp" hidden>🏆 Kappleiken</button>'),('<span>Hjelpemidler</span></button></div></header>','<span>Hjelpemidler</span></button><button id="b-konto" hidden aria-label="Min konto"><b id="b-konto-fig" aria-hidden="true"></b><span id="b-konto-navn">Min konto</span></button></div></header>'),('<script src="js/app.js"></script>','<script src="js/supabase.js"></script><script src="js/konfig.js"></script><script src="js/hus3d.js"></script><script src="js/konto.js"></script>'),

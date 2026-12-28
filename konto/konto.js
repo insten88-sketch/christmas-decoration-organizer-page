@@ -343,4 +343,12 @@ $('kk-ut').onclick=()=>{lagret(sessionStorage,'jp-kikk',null);location.replace('
   const q=new URLSearchParams(location.search);
   if(q.has('error')||q.has('error_code'))$('k-feil').textContent=q.get('error')==='access_denied'&&!q.has('error_code')?'Innloggingen ble avbrutt.':'Lenken er brukt eller utløpt. Be om en ny.';
 })();
+// Installerbar app. Chrome, Edge og Android gir eget installvindu. På iPhone og iPad viser vi hvordan det gjøres i Safari.
+{let inst=null;const erApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,
+ ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+ vis=()=>{$('ko-app').hidden=erApp()||!(inst||ios)};
+ addEventListener('beforeinstallprompt',e=>{inst=e;vis()});addEventListener('appinstalled',()=>{inst=null;vis()});
+ $('ko-inst').onclick=async()=>{if(inst){const e=inst;inst=null;try{await e.prompt();await e.userChoice}catch{}vis();return}
+  const p=$('ko-ios'),a=p.hidden;p.hidden=!a;$('ko-inst').setAttribute('aria-expanded',a)};vis();
+ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 }

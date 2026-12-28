@@ -73,4 +73,20 @@ let pm=await side({viewport:{width:375,height:720},colorScheme:'light'});await p
 DB.nede=true;let pn=await side();ok('uten nett: forklares',/kontakt/.test(await pn.innerText('#k-feil')));DB.nede=false;await pn.c.close();
 let pa=await side({},'?error=access_denied');ok('avbrutt innlogging',/avbrutt/.test(await pa.innerText('#k-feil')));await pa.c.close();
 let px=await side({},'?error_code=otp_expired&error=access_denied');ok('utløpt lenke',/utløpt|brukt/.test(await px.innerText('#k-feil')));await px.c.close();
+// --- installerbar app
+{const UA='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+const gjest=async p=>{await p.click('#k-gjest');await p.waitForSelector('#oppsett:visible');await p.click('#o-start');await inne(p)};
+let pw=await side({viewport:{width:390,height:800},sprak:'nn'});
+const man=await pw.evaluate(async()=>{const m=await(await fetch(document.querySelector('link[rel=manifest]').href)).json();const ik=await Promise.all(m.icons.map(i=>new Promise(f=>{const im=new Image;im.onload=()=>f(im.naturalWidth+'x'+im.naturalHeight===i.sizes);im.onerror=()=>f(false);im.src=i.src})));return{m,ik}});
+ok('app: manifest med navn, start og fullskjerm',man.m.name==='Christ-Mess?'&&man.m.start_url==='/'&&man.m.display==='standalone');
+ok('app: ikoner 192 og 512 (også maskable) laster',man.ik.length===3&&man.ik.every(Boolean)&&man.m.icons.some(i=>i.purpose==='maskable'));
+ok('app: service worker er aktiv',await pw.evaluate(()=>navigator.serviceWorker.ready.then(r=>!!r.active)));
+await gjest(pw);await pw.click('#b-konto');ok('app: ingen installknapp uten tilbud fra nettleseren',await pw.isHidden('#ko-app'));await pw.click('#ko-lukk');
+await pw.evaluate(()=>{const e=new Event('beforeinstallprompt');e.prompt=()=>{window.spurt=1;return Promise.resolve()};e.userChoice=Promise.resolve({outcome:'accepted'});dispatchEvent(e)});
+await pw.click('#b-konto');ok('app: installknapp i Min konto',await pw.isVisible('#ko-inst'));await pw.click('#ko-inst');ok('app: knappen åpner installvinduet',await pw.evaluate(()=>window.spurt===1));
+await pw.reload();await inne(pw);await pw.context().setOffline(true);await pw.reload();ok('app: åpner uten nett',await pw.evaluate(()=>!!document.getElementById('jbm')));await pw.context().setOffline(false);await pw.c.close();
+let pi=await side({viewport:{width:390,height:844},userAgent:UA,isMobile:true,hasTouch:true,sprak:'nn'});await gjest(pi);await pi.tap('#b-konto');
+ok('app: iPhone ser knappen',await pi.isVisible('#ko-inst'));await pi.tap('#ko-inst');const iv=await pi.innerText('#ko-ios');
+ok('app: iPhone får forklaring med Safari-menyen',await pi.isVisible('#ko-ios')&&/Del-knappen/.test(iv)&&/Legg til på Hjem-skjerm/.test(iv));
+await pi.screenshot({path:o+'l-app-ios.png'});console.log('   ',await pi.innerText('#ko-app'));await pi.c.close()}
 await close()})().catch(e=>{console.log('STOPP',e.message.slice(0,600));process.exit(1)})
