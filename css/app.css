@@ -242,13 +242,15 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 @media(max-width:1500px){.sett span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sett button{width:44px}}
 @media(max-width:1280px){.brand{font-size:22px}.b-logo{width:40px;height:40px}}
 @media(max-aspect-ratio:1/1){.hi{top:92px}}
-/* Mobil: to rader øverst (logo og navn, så verktøy og Min konto), én smal rad med bare logoen når man ruller */
-@media(max-width:480px){:root{--barh:108px}:root.rullet{--barh:58px}
- #bar{flex-wrap:wrap;align-content:center;row-gap:0;padding:0 12px}#bar .brand{flex:1 0 100%;font-size:23px;gap:9px;padding:4px 2px}.b-logo{width:40px;height:40px;border-radius:11px}
- #verktoy{flex:1 1 100%;margin:0;display:flex;justify-content:space-between;align-items:center}
- .rullet #bar{flex-wrap:nowrap}.rullet #bar .brand{flex:0 0 auto}.rullet .b-navn{display:none}.rullet .b-logo{width:32px;height:32px;border-radius:9px}.rullet #verktoy{flex:0 1 auto;margin-left:auto;justify-content:flex-end}
- .view:not([data-v=hjem]){padding-top:112px}.hi{top:122px}}
-@media(max-width:365px){.b-ord{position:static;width:auto;height:auto;overflow:visible;clip-path:none}#bar .brand{font-size:21px}}
+/* Mobil: én rad. Høyere øverst, lavere når man ruller. Verktøy og Min konto samlet til høyre */
+@media(max-width:480px){:root{--barh:68px}:root.rullet{--barh:54px}
+ #bar{padding:0 6px 0 8px;gap:4px}#bar .brand{flex:1 1 0;min-width:0;container-type:inline-size;gap:6px;padding:2px}#bar .b-navn{font-size:clamp(13px,calc((100cqw - 52px) / 7.4),21px)}.b-logo{width:40px;height:40px;border-radius:11px}
+ #verktoy{flex:none;margin-left:auto;gap:0}#verktoy button:not(#b-konto){width:34px;min-width:34px;padding-left:0;padding-right:0;justify-content:center}
+ .rullet #bar .b-navn{font-size:clamp(14px,calc((100cqw - 44px) / 7.4),18px)}.rullet .b-logo{width:32px;height:32px;border-radius:9px}
+ .view:not([data-v=hjem]){padding-top:72px}.hi{top:80px}}
+/* PC 901–1340 px: menyen får ikonet over teksten, og Min konto skyves aldri ut av skjermen */
+@media(min-width:901px) and (max-width:1340px){#nav button{flex-direction:column;gap:2px;padding:5px 7px;font-size:12.5px;min-height:44px}#bar .brand{font-size:20px}}
+@media(min-width:901px){#bar .brand,#verktoy{flex:none}#nav{min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-block:4px}#nav::-webkit-scrollbar{display:none}}
 @media(prefers-reduced-motion:reduce){#bar,.brand,.b-logo{transition:none}}
 /* Karusell på forsiden */
 .kar-spor{display:flex;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.kar-spor::-webkit-scrollbar{display:none}

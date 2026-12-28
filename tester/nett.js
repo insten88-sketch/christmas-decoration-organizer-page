@@ -15,7 +15,7 @@ if(m==='OPTIONS')return J(200,{});if(DB.nede)return r.abort();let body={};try{bo
 const uid=(()=>{try{return JSON.parse(Buffer.from(hh.authorization.split('.')[1],'base64url')).sub}catch{}})();const er=(s,c)=>J(s,{code:c,error_code:c,message:c,msg:c});
 const sp=u.searchParams,eqv=k=>sp.get(k)?.replace(/^eq\./,'');
 // --- auth
-if(p==='/auth/v1/settings')return J(200,{external:DB.ext});
+if(p==='/auth/v1/settings'){if(DB.treg)await new Promise(f=>setTimeout(f,DB.treg));return J(200,{external:DB.ext})}
 if(p==='/auth/v1/otp'){if(DB.ext.email===false)return er(422,'signup_disabled');const us=DB.users[body.email]||ny(body.email);DB.pending={email:us.email};return J(200,{})}
 if(p==='/auth/v1/signup'){if(!body.email){if(!DB.anon)return er(422,'anonymous_provider_disabled');return J(200,ses(ny(null,true)))}const us=DB.users[body.email]||ny(body.email);DB.pending={email:us.email};return J(200,{id:us.id,email:us.email,identities:[{}]})}
 if(p==='/auth/v1/authorize'){DB.pending={google:1};return r.fulfill({contentType:'text/html',body:`<p>g</p><script>location='${u.searchParams.get('redirect_to')}?code=abc'</script>`})}
