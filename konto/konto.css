@@ -53,7 +53,7 @@
 .k-sprak{display:flex;justify-content:center;gap:6px;margin:14px 0 0}.k-sprak button{min-height:40px;padding:6px 12px;border-radius:12px;font-size:14px}.k-sprak [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ute>#tommy,.ute>#tm,.ute>#sok{display:none!important}
 .hj-rad .kode{font-size:15px;color:var(--ink)}.hj-rad .kode b{font-size:19px;letter-spacing:1.5px;font-family:ui-monospace,Menlo,monospace}
-.hj-del{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.hj-del button{min-height:40px;padding:6px 12px;font-size:14px}
+.hj-del{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.hj-del button{min-height:44px;padding:6px 12px;font-size:14px}
 #ko-feil.ok{color:var(--ok)}
 /* Kallenavnet under nissen i topplinja */
 #verktoy #b-konto{flex-direction:column;justify-content:center;gap:1px;line-height:1;padding:2px 4px;width:auto;min-width:44px;max-width:76px}
@@ -71,7 +71,7 @@
 .hj-rad.na .hj-del{grid-column:1/-1;margin-top:0}
 .hj-bildeboks{position:relative;width:min(140px,36vw)}
 .hj-bilde{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 3px 10px #0003}
-.hj-bildeboks .namerke{position:absolute;top:6px;left:6px;background:#0f1917d9;color:#8ccfb0;padding:2px 8px;border-radius:99px;font-size:12px}
+.hj-bildeboks .namerke{position:absolute;top:6px;left:6px;background:#0f1917d9;color:#8ccfb0;padding:2px 8px;border-radius:99px;font-size:14px}
 .hj-forlat{grid-column:1/-1;justify-self:end;font-size:14px;padding:4px 8px}
 #konto .acts #ko-slett{flex-basis:100%;flex-grow:0;margin-top:4px}
 
@@ -88,7 +88,7 @@
 #kikkd p{margin:8px 0 14px}
 /* Julehus i 3D: uten bakgrunn, snurrer rolig. Velgeren viser alle seks. */
 .hj-bilde.hj-3d{box-shadow:none;border-radius:0;aspect-ratio:4/3;width:100%;height:auto}
-.hj-velg{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:4px;font-size:13px;padding:5px 8px}
+.hj-velg{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:4px;font-size:14px;padding:5px 8px}
 #ko-husvalg{margin-top:10px;background:var(--soft);border-radius:14px;padding:10px 12px}
 #hv-liste{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .hv-knapp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 4px 6px;border-radius:12px;background:transparent;border:2px solid transparent}
@@ -120,3 +120,5 @@ img.nisse-fig{border-radius:50%;box-shadow:0 0 0 1px #0f19171f;-webkit-user-drag
 #husstor{width:min(560px,calc(100% - 24px));margin:auto;border-radius:24px;padding:22px;position:relative}#husstor h2{font:400 24px/1.2 var(--ser);margin:0 48px 8px 0}
 #hs-cv{display:block;width:100%;height:auto;aspect-ratio:4/3;touch-action:none;cursor:grab}#hs-cv:active{cursor:grabbing}
 #husstor .pk-tips{text-align:center;margin:6px 0 10px}#husstor .acts{justify-content:center}
+/* «Min konto» helt til høyre: lua synes også før du har valgt nisse */
+#b-konto svg.tom{stroke:currentColor}
