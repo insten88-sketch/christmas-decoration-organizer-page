@@ -122,3 +122,8 @@ img.nisse-fig{border-radius:50%;box-shadow:0 0 0 1px #0f19171f;-webkit-user-drag
 #husstor .pk-tips{text-align:center;margin:6px 0 10px}#husstor .acts{justify-content:center}
 /* «Min konto» helt til høyre: lua synes også før du har valgt nisse */
 #b-konto svg.tom{stroke:currentColor}
+/* «Min konto» skal synes på alle skjermer: lys brikke med rød kant, nissen og teksten. Bred skjerm: side om side */
+#verktoy #b-konto{background:var(--panel);border:2px solid var(--red);border-radius:16px;color:var(--ink);text-shadow:none;padding:3px 6px}
+#verktoy #b-konto-navn{font-size:12.5px;font-weight:700}
+@media(min-width:401px){#verktoy #b-konto{margin-left:4px}}
+@media(min-width:1181px){#verktoy #b-konto{flex-direction:row;gap:8px;max-width:none;padding:3px 14px 3px 3px;border-radius:999px}#verktoy #b-konto-navn{max-width:none;font-size:15px}#verktoy #b-konto svg,#verktoy #b-konto img.nisse-fig{width:34px;height:34px}}
