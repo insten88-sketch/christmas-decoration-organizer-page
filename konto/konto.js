@@ -24,9 +24,15 @@ const NISSER=[
  ['ungdom','Ungdom',['#3a6456','#24433a','#142a24'],2,['hestehale','#2b2220'],['#d99a28','skjerf'],'beanie',''],
  ['tante','Tante',['#a055b0','#7a2a8a','#4e1a5a'],3,['krus','#1f1714'],['#2f8a5c','lus'],'hoy',''],
  ['onkel','Onkel',['#c75a4e','#a3362c','#6e2019'],4,['kort','#4a362b'],['#3f5f8a','stripe'],'hoy','']];
+// Kjønn per nisse (k, m, eller tomt for begge). Valgt kjønn løfter fram nissene som passer.
+const KJ={rod:'m',gronn:'m',bla:'k',rosa:'k',gull:'m',pepper:'k',baby:'',ungdom:'',tante:'k',onkel:'m'};
+// Tomt kallenavn: registrerte får et tilfeldig julenavn, gjester får «Gjest» og tre sifre
+const JULENAVN=['Rudolf','Komet','Kupido','Danser','Lyn','Torden','Grinchen','Miss Sophie','Hovmester James','Admiral von Schneider','Sir Toby','Mr. Pommeroy','Mr. Winterbottom','Snekker Andersen','Askepott','Prinsesse Gulltopp','Nøtteknekkeren','Julebukken','Marsipangrisen','Mandelvinneren','Stjernegutten','Lucia','Grautnissen','Pepperkakebakeren','Lussekatten','Pinnekjøttprinsen','Ribbedronninga','Kransekaka','Gløggmesteren','Snøengelen'];
+const trekk=ikke=>{let n;do n=JULENAVN[Math.floor(Math.random()*JULENAVN.length)];while(n===ikke);return n},gjestNavn=()=>'Gjest'+(100+Math.floor(Math.random()*900));
 const HUD=[['#f8d0bd','#eeab95','#c97a63'],['#eec3a3','#d99c78','#a86a4c'],['#e0ab85','#c4885f','#8e5a3a'],['#b98262','#8c5a3c','#5e3a24'],['#94654a','#6b4029','#40230f']];
 const nisseAv=a=>NISSER.find(x=>x[0]===a)||NISSER[0];let nisseNr=0;
 function figur(id,s=60){
+  if(!id)return `<svg class="nisse-fig tom" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${IKO.lue}</svg>`; // ingen nisse valgt ennå
   // ID-ene i defs må være unike per tegning: Chrome tegner ikke en gradient som bare finnes i et skjult element
   const[k,,L,h,[ht,hf],[pf,pm],lt,ex]=nisseAv(id),H=HUD[h],P='n-'+k+(++nisseNr)+'-',u=[];
   const fur=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${P}f)"/>`;
@@ -134,8 +140,8 @@ $('k-gjest').onclick=gjest;
 const spSync=()=>document.querySelectorAll('#k-sprak [data-sprak]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sprak===(window.JP?.inn.sprak||'nb')));spSync();
 $('k-sprak').onclick=e=>{const v=e.target.closest('[data-sprak]')?.dataset.sprak;if(v&&window.JP){JP.sett('sprak',v);spSync()}};
 window.tommyEkstra={faq:[
- ['lagres','Hvor lagres pynten, og hva lagres om meg?','Pynten og bildene lagres i huset ditt, og bare de som er med i huset, ser dem. Om deg lagres bare kallenavnet, nissen du valgte og e-posten hvis du logget inn med den. Gjester har ingen e-post. Du kan slette kontoen din i <b>Nissehuset</b> øverst.<br><br><b>Hvem lagrer hva?</b> Supabase lagrer kontoen, pynten og bildene på servere i Stockholm (EU). Cloudflare Turnstile sjekker at det er et menneske som logger inn, uten informasjonskapsler for reklame. Vercel leverer selve nettsiden. Appen har ingen sporing og ingen reklame.'],
- ['inviter','Hvordan blir familien med?','Trykk på <b>Nissehuset</b> øverst. Der står koden til huset. Send koden til familien. De velger <b>Fortsett som gjest</b> eller logger inn, og skriver koden under <b>Bli med</b>.'],
+ ['lagres','Hvor lagres pynten, og hva lagres om meg?','Pynten og bildene lagres i huset ditt, og bare de som er med i huset, ser dem. Om deg lagres bare kallenavnet, nissen du valgte, kjønn hvis du oppga det, og e-posten hvis du logget inn med den. Gjester har ingen e-post. Du kan slette kontoen din i <b>Nissehuset</b> øverst.<br><br><b>Hvem lagrer hva?</b> Supabase lagrer kontoen, pynten og bildene på servere i Stockholm (EU). Cloudflare Turnstile sjekker at det er et menneske som logger inn, uten informasjonskapsler for reklame. Vercel leverer selve nettsiden. Appen har ingen sporing og ingen reklame.'],
+ ['inviter','Hvordan blir familien med?','Trykk på <b>Nissehuset</b> øverst. Der står koden til huset. Send koden til familien. De velger <b>Fortsett som gjest</b> eller logger inn, og skriver koden under <b>Har du en kode fra familien?</b>'],
  ['bilde','Hvordan legger jeg inn pynt med bilde?','Åpne <b>Samlingen</b> og trykk <b>Ta bilde</b>. Ta bilde av pynten og gi den et navn. Ingenting lagres før du godkjenner det.']],
  sider:[['x:konto','Nissehuset','Kontoen din, huset og koden til familien']],hus:()=>hjem.find(h=>h.id===aktivt)?.navn||'',gjor:id=>{if(id==='konto')$('b-konto').click()}};
 $('k-tommy').onclick=()=>{const t=$('k-tips'),vis=t.hidden;t.hidden=!vis;$('k-tommy').setAttribute('aria-expanded',vis)};
@@ -148,43 +154,43 @@ $('kf').onsubmit=async e=>{
   vis('post',`Vi har sendt en lenke til ${email}. Trykk på den for å ${s==='ny'?'fullføre nissekontoen':'logge inn'}. Lenken virker en liten stund.`);
 };
 // ---- Hjem: last profil + medlemskap, og vis oppsett hvis det trengs
-let valgtAvatar='rod',valgtNavn='';
+let valgtAvatar=null,valgtNavn='',valgtKjonn=null,forslag='';
 const SLAG={ned:['Pakket ned','📦'],opp:['Funnet fram','🎄'],scan:['Scannet','📸'],lagt:['Lagt til','✨']};
 const KLASS=(o,n)=>{if(!o)return n.photo?'scan':'lagt';if(n.photo&&n.photo!==o.photo)return'scan';if(n.out===false&&n.box&&(o.out!==false||o.box!==n.box))return'ned';if(n.out===true&&o.out!==true)return'opp';return null};
 async function lastHjem(){
   const uid=bruker.id;
   const[{data:pr},{data:ms}]=await Promise.all([
-    sb.from('profil').select('avatar,navn,aktivt_hjem').eq('user_id',uid).maybeSingle(),
+    sb.from('profil').select('avatar,navn,aktivt_hjem,kjonn').eq('user_id',uid).maybeSingle(),
     sb.from('medlem').select('rolle,hjem:hjem_id(id,navn,adresse,kode)').eq('user_id',uid)]);
-  hjem=(ms||[]).map(m=>({...m.hjem,rolle:m.rolle})).filter(h=>h.id);valgtAvatar=pr?.avatar||'rod';valgtNavn=pr?.navn||'';
+  hjem=(ms||[]).map(m=>({...m.hjem,rolle:m.rolle})).filter(h=>h.id);valgtAvatar=pr?.avatar||null;valgtNavn=pr?.navn||'';valgtKjonn=pr?.kjonn||null;
   aktivt=hjem.find(h=>h.id===pr?.aktivt_hjem)?.id||hjem[0]?.id||null;
 }
 function visAvatarvalg(container,valgt){
-  container.innerHTML=NISSER.map(([k,navn])=>`<button type="button" class="av-knapp${k===valgt?' valgt':''}" data-av="${k}" aria-pressed="${k===valgt}">${figur(k,52)}<small>${navn}</small></button>`).join('');
+  // Med valgt kjønn kommer nissene som passer først, og de andre blir svakere
+  const kj=valgtKjonn,pass=k=>!kj||!KJ[k]||KJ[k]===kj,l=[...NISSER].sort((a,b)=>pass(b[0])-pass(a[0]));
+  container.innerHTML=l.map(([k,navn])=>`<button type="button" class="av-knapp${k===valgt?' valgt':''}${kj&&KJ[k]===kj?' fram':''}${pass(k)?'':' svak'}" data-av="${k}" aria-pressed="${k===valgt}">${figur(k,52)}<small>${navn}</small></button>`).join('');
 }
+// Oppsett for nye: bare et valgfritt kallenavn (og kode hvis de er invitert). Nisse, kjønn og hus kan registrerte velge senere.
+const forslagVis=()=>{const tom=!$('o-kallenavn').value.trim();$('o-forslag').hidden=!tom;$('o-forslag').innerHTML=`Står feltet tomt, heter du <b translate="no">${esc(forslag)}</b>.`};
 function visOppsett(){
+  const reg=!bruker.is_anonymous;
   $('k-kort').hidden=true;$('oppsett').hidden=false;$('inn').hidden=false;document.body.classList.add('ute');
-  visAvatarvalg($('o-avatar'),valgtAvatar);$('o-kallenavn').value=valgtNavn;if(INV()&&!$('o-kode').value)$('o-kode').value=INV();
-  $('o-liste').innerHTML=hjem.length?`<p class="pk-tips">Du er med i ${hjem.length} av 3 hjem. Legg til ett til, eller gå videre.</p>`:'';
-  $('o-feil').textContent='';$('o-fortsett').hidden=!hjem.length;$('o-navn').focus?.();
+  forslag=reg?trekk():gjestNavn();$('o-kallenavn').value=valgtNavn;$('o-kallenavn').placeholder=forslag;$('o-trekk').hidden=!reg;$('o-senere').hidden=!reg;forslagVis();
+  if(INV()&&!$('o-kode').value)$('o-kode').value=INV();$('o-kodeboks').open=!!$('o-kode').value;$('o-feil').textContent='';
 }
-$('o-avatar')?.addEventListener('click',e=>{const k=e.target.closest('[data-av]')?.dataset.av;if(k){valgtAvatar=k;visAvatarvalg($('o-avatar'),k)}});
-$('o-kallenavn')?.addEventListener('input',e=>valgtNavn=e.target.value.trim().slice(0,40));
+$('o-kallenavn')?.addEventListener('input',forslagVis);
+$('o-trekk')?.addEventListener('click',()=>{forslag=trekk(forslag);$('o-kallenavn').placeholder=forslag;forslagVis()});
+for(const i of['o-kallenavn','o-kode'])$(i)?.addEventListener('keydown',e=>{if(e.key==='Enter')$('o-start').click()});
 $('ko-kallenavn')?.addEventListener('change',async e=>{valgtNavn=e.target.value.trim().slice(0,40);navnTopp();await lagreAvatar()});
-async function lagreAvatar(){try{await sb.from('profil').upsert({user_id:bruker.id,avatar:valgtAvatar,navn:valgtNavn||null})}catch{}}
-$('o-lag')?.addEventListener('click',async()=>{
-  const navn=$('o-navn').value.trim();if(!navn)return void($('o-feil').textContent='Gi huset et navn.');
-  $('o-lag').disabled=true;$('o-feil').textContent='';await lagreAvatar();
-  const{data,error}=await sb.rpc('lag_hjem',{p_navn:navn,p_adresse:$('o-adresse').value.trim()});$('o-lag').disabled=false;
-  if(error)return void($('o-feil').textContent=feil(error));aktivt=data;await lastHjem();startApp();
+async function lagreAvatar(){try{await sb.from('profil').upsert({user_id:bruker.id,avatar:valgtAvatar,navn:valgtNavn||null,kjonn:valgtKjonn})}catch{}}
+$('o-start')?.addEventListener('click',async()=>{
+  const reg=!bruker.is_anonymous,kode=$('o-kode').value.trim();valgtNavn=$('o-kallenavn').value.trim().slice(0,40)||forslag;
+  $('o-start').disabled=true;$('o-feil').textContent='';await lagreAvatar();
+  // Uten kode får alle et eget hus i bakgrunnen, så pynten har et sted å bo
+  const{data,error}=kode?await sb.rpc('bli_med',{p_kode:kode}):await sb.rpc('lag_hjem',{p_navn:reg?'Nissehuset til '+valgtNavn:'Gjestehuset',p_adresse:''});
+  $('o-start').disabled=false;if(error)return void($('o-feil').textContent=feil(error));
+  if(kode)invFerdig();aktivt=data;await lastHjem();startApp();
 });
-$('o-bli')?.addEventListener('click',async()=>{
-  const kode=$('o-kode').value.trim();if(!kode)return void($('o-feil').textContent='Skriv invitasjonskoden.');
-  $('o-bli').disabled=true;$('o-feil').textContent='';await lagreAvatar();
-  const{data,error}=await sb.rpc('bli_med',{p_kode:kode});$('o-bli').disabled=false;
-  if(error)return void($('o-feil').textContent=feil(error));invFerdig();aktivt=data;await lastHjem();startApp();
-});
-$('o-fortsett')?.addEventListener('click',async()=>{await lagreAvatar();startApp()});
 // ---- Skylagring, delt per hjem. Samme grensesnitt som appen bruker.
 function sky(hjemId,uid){
   const M={},subs={},ko={},urls=new Map;let vent=0,runde=0,signert=0;const T=()=>sb.from('pynt');
@@ -215,15 +221,18 @@ let oppe='',appLastet=false;
 async function apne(u){
   if(oppe)return;oppe=u.id;bruker=u;
   $('k-feil').textContent='';try{await lastHjem()}catch{oppe='';$('k-feil').textContent='Fikk ikke kontakt. Sjekk nettforbindelsen.';return}
-  if(!aktivt||!lagret(localStorage,'avatar-satt-'+u.id))return visOppsett();
+  if(!aktivt)return visOppsett();
   startApp();
 }
-function startApp(){
-  $('oppsett')&&($('oppsett').hidden=true);lagret(localStorage,'avatar-satt-'+bruker.id,'1');
-  window.claude=sky(aktivt,bruker.id);
-  const m=lagret(sessionStorage,'mål');lagret(sessionStorage,'mål',null);if(m)history.replaceState(null,'','/'+m);else if(location.search)history.replaceState(null,'','/'+location.hash);
+function lastApp(){
   if(!appLastet){appLastet=true;const s=document.createElement('script');s.src='js/app.js';s.onload=()=>{document.body.classList.remove('ute');$('inn').hidden=true};s.onerror=()=>{appLastet=false;vis('start');$('k-feil').textContent='Siden lot seg ikke laste. Prøv igjen.'};document.body.append(s)}
   else{document.body.classList.remove('ute');$('inn').hidden=true}
+}
+function startApp(){
+  $('oppsett')&&($('oppsett').hidden=true);
+  window.claude=sky(aktivt,bruker.id);
+  const m=lagret(sessionStorage,'mål');lagret(sessionStorage,'mål',null);if(m)history.replaceState(null,'','/'+m);else if(location.search)history.replaceState(null,'','/'+location.hash);
+  lastApp();
   $('b-konto').hidden=false;$('b-kapp').hidden=false;visKonto();$('b-konto-fig').innerHTML=figur(valgtAvatar,30);
   if(INV()){if(hjem.some(h=>h.kode===INV()))invFerdig();else setTimeout(()=>{$('b-konto').click();$('ko-legg').click();$('kn-kode').value=INV();$('ko-feil').textContent='Du er invitert til et hus. Trykk «Bli med».'},300)}
 }
@@ -240,7 +249,12 @@ function visKonto(){navnTopp();
       :`<div class="hj-rad"><div>${info}${del}</div><div class="hj-akt"><button data-bytt="${h.id}">${ik('heim')}Bytt hit</button><button class="plain" data-forlat="${h.id}">${ik('forlat')}Forlat</button></div></div>`}).join('')||'<p class="pk-tips">Du har ingen hjem ennå.</p>';
   $('ko-legg').hidden=hjem.length>=3;
 }
-$('b-konto').onclick=()=>{$('ko-sl').hidden=true;$('ko-ny').hidden=true;$('ko-feil').textContent='';$('ko-kallenavn').value=valgtNavn;visAvatarvalg($('ko-avatarvalg'),valgtAvatar);$('konto').showModal()};
+$('b-konto').onclick=()=>{
+  // Gjester har ikke nisse, kjønn eller egne hus, men kan bli med i et hus med kode
+  const reg=!bruker.is_anonymous;$('ko-reg').hidden=!reg;$('kn-lagboks').hidden=!reg;$('ko-legg').lastChild.textContent=reg?'Legg til et hjem':'Bli med i et hus';
+  document.querySelectorAll('#ko-kjonn input').forEach(r=>r.checked=r.value===(valgtKjonn||''));
+  $('ko-sl').hidden=true;$('ko-ny').hidden=true;$('ko-feil').textContent='';$('ko-kallenavn').value=valgtNavn;visAvatarvalg($('ko-avatarvalg'),valgtAvatar);$('konto').showModal()};
+$('ko-kjonn').addEventListener('change',async e=>{valgtKjonn=e.target.value||null;visAvatarvalg($('ko-avatarvalg'),valgtAvatar);await lagreAvatar()});
 $('ko-lukk').onclick=()=>$('konto').close();
 $('ko-avatarvalg').addEventListener('click',async e=>{const k=e.target.closest('[data-av]')?.dataset.av;if(!k)return;valgtAvatar=k;visAvatarvalg($('ko-avatarvalg'),k);$('ko-avatar').innerHTML=figur(k,76);$('b-konto-fig').innerHTML=figur(k,30);await lagreAvatar()});
 $('ko-hjem').addEventListener('click',async e=>{
@@ -251,9 +265,12 @@ $('ko-hjem').addEventListener('click',async e=>{
   if(bytt){e.target.disabled=true;await sb.from('profil').upsert({user_id:bruker.id,aktivt_hjem:bytt});location.reload()}
   if(forlat){if(!confirm('Forlate dette hjemmet? Du mister tilgang til pynten der.'))return;const{error}=await sb.rpc('forlat',{p_hjem:forlat});if(error){$('ko-feil').textContent=feil(error);return}location.reload()}
 });
-$('ko-legg').onclick=()=>{$('ko-ny').hidden=false;$('ko-feil').textContent='';$('kn-navn').focus()};
+$('ko-legg').onclick=()=>{$('ko-ny').hidden=false;$('ko-feil').textContent='';(bruker.is_anonymous?$('kn-kode'):$('kn-navn')).focus()};
 $('kn-lag').onclick=async()=>{const navn=$('kn-navn').value.trim();if(!navn)return void($('ko-feil').textContent='Gi huset et navn.');$('kn-lag').disabled=true;const{data,error}=await sb.rpc('lag_hjem',{p_navn:navn,p_adresse:$('kn-adresse').value.trim()});$('kn-lag').disabled=false;if(error)return void($('ko-feil').textContent=feil(error));await sb.from('profil').upsert({user_id:bruker.id,aktivt_hjem:data});location.reload()};
-$('kn-bli').onclick=async()=>{const kode=$('kn-kode').value.trim();if(!kode)return void($('ko-feil').textContent='Skriv koden.');$('kn-bli').disabled=true;const{data,error}=await sb.rpc('bli_med',{p_kode:kode});$('kn-bli').disabled=false;if(error)return void($('ko-feil').textContent=feil(error));invFerdig();await sb.from('profil').upsert({user_id:bruker.id,aktivt_hjem:data});location.reload()};
+$('kn-bli').onclick=async()=>{const kode=$('kn-kode').value.trim();if(!kode)return void($('ko-feil').textContent='Skriv koden.');$('kn-bli').disabled=true;const{data,error}=await sb.rpc('bli_med',{p_kode:kode});$('kn-bli').disabled=false;if(error)return void($('ko-feil').textContent=feil(error));invFerdig();
+  // En gjest som blir med i familiens hus, trenger ikke det tomme gjestehuset lenger
+  if(bruker.is_anonymous)for(const h of hjem)if(h.navn==='Gjestehuset'&&h.id!==data)try{const[{count:n},{count:m}]=await Promise.all([sb.from('pynt').select('id',{count:'exact',head:true}).eq('hjem_id',h.id),sb.from('medlem').select('user_id',{count:'exact',head:true}).eq('hjem_id',h.id)]);if(n===0&&m===1)await sb.rpc('forlat',{p_hjem:h.id})}catch{}
+  await sb.from('profil').upsert({user_id:bruker.id,aktivt_hjem:data});location.reload()};
 $('ko-ut').onclick=async()=>{await sb.auth.signOut({scope:'local'});location.replace('/')};
 $('ko-slett').onclick=()=>{$('ko-sl').hidden=false;$('ko-ja').focus()};
 $('ko-ja').onclick=async()=>{
@@ -299,9 +316,34 @@ $('kp-lagre').onclick=async()=>{
   const{error}=await sb.from('kappleik').upsert({hjem_id:aktivt,premie:$('kp-premie').value.trim()||null,utfordringer,fra:$('kp-fra').value||null,til:$('kp-til').value||null,endret:new Date().toISOString()});
   $('kp-lagre').disabled=false;if(error)return void($('kp-feil').textContent=feil(error));$('kp-opp').hidden=true;visKappleik();
 };
+// ---- Bare kikk rundt: appen med eksempelpynt i minnet, uten innlogging. Ingenting blir lagret.
+function demo(){
+  const d={},b=(id,no,code,kat,place,name='')=>d['boxes/'+id]={no,code,kat,name,place,note:'',early:false,closed:true},
+    I=(name,room,kat,box,x={})=>d['items/d'+Object.keys(d).length]={name,room,kat,qty:1,box,note:'',out:!box,lost:false,photo:'',...x};
+  b('b1',1,'TRE 1','tre','Loftet');b('b2',2,'NISSE 1','nisse','Loftet','Nissene fra bestemor');b('b3',3,'LYS 1','lys','Boden');b('b4',4,'KJØKKEN 1','kjokken','Kjelleren');
+  I('Røde julekuler','Stue','tre','b1',{qty:24});I('Glasskuler i gull','Stue','tre','b1',{qty:12});I('Trestjerne','Stue','tre','b1',{note:'Batteri AA'});I('Glitterlenke','Stue','tre','b1');
+  I('Rød filtnisse','Stue','nisse','b2',{qty:2});I('Halmbukk','Gang','nisse','b2');I('Nissefamilie i tre','Stue','nisse','b2',{qty:4});
+  I('Lyslenke, varmhvit','Ute','lys','b3');I('Adventsstake','Kjøkken','lys','b3');I('Papirstjerne til vinduet','Stue','lys','b3');
+  I('Pepperkakeformer','Kjøkken','kjokken','b4',{qty:9});I('Juleduk med rødt mønster','Kjøkken','kjokken','b4');
+  I('Dørkrans','Gang','krans','');I('Julekrybbe','Stue','krybbe','');I('Engel i glass','Stue','engel','');
+  return d;
+}
+function kikk(){
+  lagret(sessionStorage,'jp-kikk','1');const M={},subs={};
+  for(const[k,v]of Object.entries(demo())){const[c,id]=k.split('/');(M[c]??=new Map).set(id,v)}
+  const si=c=>setTimeout(()=>{const s={metadata:{fromCache:false},docs:[...(M[c]??=new Map)].map(([id,d])=>({id,data:()=>d}))};subs[c]?.forEach(f=>f(s))});
+  const db={collection:c=>({onSnapshot(f){(subs[c]??=[]).push(f);si(c)}}),doc:k=>{const[c,id]=k.split('/');return{set:async d=>{(M[c]??=new Map).set(id,d);si(c)},delete:async()=>{M[c]?.delete(id);si(c)}}}};
+  window.claude={use:async k=>k==='db'?db:null,bilde:()=>''};lastApp();
+  const t=s=>window.JP?JP.t(s):s;$('b-konto').hidden=false;$('b-konto-fig').innerHTML=figur(null,30);$('b-konto-navn').textContent=t('Kikker');$('b-konto').setAttribute('aria-label',t('Du kikker bare'));
+  $('b-konto').onclick=()=>$('kikkd').showModal();if(!lagret(sessionStorage,'jp-kikket')){lagret(sessionStorage,'jp-kikket','1');$('kikkd').showModal()}
+}
+$('k-kikk').onclick=kikk;
+$('kk-lukk').onclick=()=>$('kikkd').close();
+$('kk-ut').onclick=()=>{lagret(sessionStorage,'jp-kikk',null);location.replace('/')};
 (async()=>{
   vis('start');if(!sb){$('k-valg').hidden=true;$('k-gjest').hidden=true;$('k-t').textContent='Innloggingen er ikke koblet til ennå.';return}
   const{data}=await sb.auth.getSession();if(data.session)return apne(data.session.user);
+  if(lagret(sessionStorage,'jp-kikk'))return kikk();
   capLast();
   try{const r=await fetch(C.url+'/auth/v1/settings',{headers:{apikey:C.key}});if(!r.ok)throw 0;const x=(await r.json()).external||{};kilder=['google'].filter(k=>x[k]);epost=x.email!==false}catch{epost=true;$('k-feil').textContent='Fikk ikke kontakt. Sjekk nettforbindelsen.'}
   $('k-med').innerHTML=kilder.map(k=>`<button type="button" data-med="${k}">${LOGO[k]}Fortsett med Google</button>`).join('');

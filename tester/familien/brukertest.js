@@ -30,7 +30,7 @@ await køyr(Pr('mamma'),async({app,nett,tap,skriv,mål,sjå})=>{const p=await ap
  await tap(p,'#shut','Lukk eska');await tap(p,'[data-bk=tre]','Juletrepynt');await tap(p,'#b-ok','Neste');await tap(p,'[data-plass=Loftet]','Loftet');await tap(p,'#b-ok','Neste');await tap(p,'#b-ok','Ferdig');
  const kodeTekst=await p.innerText('#dh');sjå(/TRE/.test(kodeTekst),'får kode å skrive på eska: «'+kodeTekst+'»');await mål(p,'kode');await p.click('[data-hjem]').catch(()=>{});
  // nettversjonen: lag huset og finn koden til familien
- const q=await nett();await q.click('#k-gjest');await q.waitForSelector('#oppsett:not([hidden])');await q.fill('#o-kallenavn','Mamma');await q.click('#o-avatar [data-av=rod]');await q.fill('#o-navn','Tomtebo');await q.click('#o-lag');await N.inne(q);await q.waitForTimeout(500);
+ const q=await nett();await q.click('#k-gjest');await q.waitForSelector('#oppsett:not([hidden])');await q.fill('#o-kallenavn','Mamma');await q.click('#o-start');await N.inne(q);await q.waitForTimeout(500);
  await tap(q,'#b-konto','Nissehuset');kode=await q.$eval('#ko-hjem .kode b',e=>e.textContent).catch(()=>'');await mål(q,'nissehuset');
  sjå(!!kode,'finn koden til familien på 1 trykk frå topplinja ('+(kode||'ingen kode')+')');sjå(await q.isVisible('#b-konto'),'Nissehuset ligg i topplinja');
  await tap(q,'#ko-hjem [data-del]','Del invitasjon');const inv=await q.evaluate(()=>navigator.clipboard.readText()).catch(()=>'');sjå(inv.includes('?kode='+kode),'«Del invitasjon» lagar ei lenkje med koden i: «'+inv.slice(0,70)+' …»');
@@ -69,7 +69,7 @@ await køyr(Pr('bestefar'),async({app,tap,mål,sjå})=>{const p=await app();awai
 await køyr(Pr('onkel'),async({nett,tap,skriv,mål,sjå})=>{const p=await nett();await mål(p,'innlogging');
  sjå(/gjest/i.test(await p.innerText('#inn')),'kan halde fram som gjest utan e-post');
  await tap(p,'#k-tommy','Tommy på kortet');const tips=await p.innerText('#k-tips');sjå(/bare med dem som er med i huset|berre med dei som er med i huset/i.test(tips),'Tommy forklarer kven som ser pynten, før innlogging');
- await tap(p,'#k-gjest','Hald fram som gjest');await p.waitForSelector('#oppsett:not([hidden])');await skriv(p,'#o-kallenavn','Onkel');await skriv(p,'#o-kode',kode||'KODE1');await tap(p,'#o-bli','Bli med');const inne=await N.inne(p);await p.waitForTimeout(500);
+ await tap(p,'#k-gjest','Hald fram som gjest');await p.waitForSelector('#oppsett:not([hidden])');await skriv(p,'#o-kallenavn','Onkel');await tap(p,'#o-kodeboks summary','Har du en kode fra familien?');await skriv(p,'#o-kode',kode||'KODE1');await tap(p,'#o-start','Kom i gang');const inne=await N.inne(p);await p.waitForTimeout(500);
  sjå(inne,'kom inn i Tomtebo med koden, utan e-post');await mål(p,'heim');
  await tap(p,'#tommy','Tommy');await tap(p,'#tm-mer','?-hjelp');await p.click('#hj-faq [data-k=lagres] summary');const svar=await p.innerText('#hj-faq [data-k=lagres]');await mål(p,'personvern');
  sjå(/kallenavn|kallenamn/i.test(svar)&&/slett/i.test(svar),'finn kva som blir lagra om han, og korleis han slettar kontoen');
