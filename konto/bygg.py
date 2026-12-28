@@ -9,6 +9,7 @@ def ed(s,*rs):
 for d in('css','img','audio'):shutil.copytree(os.path.join(A,d),os.path.join(U,d),dirs_exist_ok=True)
 os.makedirs(os.path.join(U,'js'),exist_ok=True)
 for f,t in(('konto.js','js/konto.js'),('hus3d.js','js/hus3d.js'),('konto.css','css/konto.css')):shutil.copy(os.path.join(K,f),os.path.join(U,t))
+shutil.copytree(os.path.join(K,'nisser'),os.path.join(U,'img/nisser'),dirs_exist_ok=True)
 shutil.copy(os.path.join(A,'js/tilpass.js'),os.path.join(U,'js/tilpass.js'))
 shutil.copy(os.path.join(A,'vercel.json'),os.path.join(U,'vercel.json'))
 shutil.copy(os.path.join(A,'node_modules/@supabase/supabase-js/dist/umd/supabase.js'),os.path.join(U,'js/supabase.js'))

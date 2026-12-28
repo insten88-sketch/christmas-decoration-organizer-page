@@ -60,8 +60,8 @@
 #verktoy #b-konto svg{width:26px;height:26px}
 #verktoy #b-konto-navn{position:static;width:auto;height:auto;clip-path:none;overflow:hidden;max-width:72px;white-space:nowrap;text-overflow:ellipsis;font-size:12px;font-weight:600}
 /* Nissekontoen: avatarar, ikon og bilete av heimen */
-.av-rad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.av-knapp{display:grid;justify-items:center;gap:2px;padding:6px 2px 5px;line-height:1.1}.av-knapp svg{width:100%;max-width:56px;height:auto}.av-knapp small{font-size:11px;font-weight:600;color:var(--mut);white-space:nowrap;letter-spacing:-.1px}
+.av-rad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}@media(max-width:380px){.av-rad{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.av-knapp{display:grid;justify-items:center;gap:2px;padding:6px 2px 5px;line-height:1.1}.av-knapp .nisse-fig{width:100%;max-width:56px;height:auto}.av-knapp small{font-size:11px;font-weight:600;color:var(--mut);white-space:nowrap;letter-spacing:-.1px}
 .av-knapp.valgt small{color:var(--ink)}
 .ko-fig svg{width:76px;height:76px}
 .ko-ik{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:7px}.ko-ik .a{stroke:var(--ika,var(--nisse))}.go .ko-ik .a{stroke:currentColor}
@@ -99,3 +99,5 @@
 @media (max-width:420px){#hv-liste{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hj-bildeboks:has(.hj-3d){width:min(180px,42vw)}
 .hv-merk{display:block;margin-top:6px;color:var(--mut);font-size:12.5px}
+/* Nisseambassadørene: runde bilder med lys bakgrunn, tynn kant så sirkelen synes på lys flate */
+img.nisse-fig{border-radius:50%;box-shadow:0 0 0 1px #0f19171f;-webkit-user-drag:none}#b-konto img.nisse-fig{width:30px;height:30px}#verktoy #b-konto img.nisse-fig{width:26px;height:26px}

@@ -9,7 +9,7 @@
 //           ord = maks antall ord på første skjermbilde før det blir for mye å lese
 module.exports=[
 {
-  id:'mamma',navn:'Mamma Tomte',kallenavn:'Mamma',alder:44,avatar:'rod',
+  id:'mamma',navn:'Mamma Tomte',kallenavn:'Mamma',alder:44,avatar:'ingrid',
   rolle:'Prosjektlederen',
   om:'Jobber som prosjektleder i kommunen og er den som får jula til å skje. Hun tok initiativ til appen, lager huset Tomtebo og inviterer resten av familien. Vil ha orden, men ikke mer jobb.',
   holdning:{endring:'åpen',teknikk:4,tålmodighet:3,personvern:3},
@@ -24,7 +24,7 @@ module.exports=[
   oppgave:{tittel:'Pakk ned én eske fra start til kode på eska, og inviter familien',suksess:'Får en kode å skrive på eska, og finner husets kode for å invitere på maks 3 trykk'}
 },
 {
-  id:'pappa',navn:'Pappa Tomte',kallenavn:'Pappa',alder:47,avatar:'gronn',
+  id:'pappa',navn:'Pappa Tomte',kallenavn:'Pappa',alder:47,avatar:'henrik',
   rolle:'Bæreren',
   om:'Elektriker som bærer eskene opp og ned fra loftet. Praktisk og rask, men skumleser og gidder ikke lese lange forklaringer. Bruker ofte telefonen med én hånd, gjerne med arbeidshansker på.',
   holdning:{endring:'nøktern',teknikk:3,tålmodighet:2,personvern:2},
@@ -39,7 +39,7 @@ module.exports=[
   oppgave:{tittel:'Finn ut hvilken eske stjerna ligger i, og hvor eska står',suksess:'Ser eske og plass på maks 3 trykk'}
 },
 {
-  id:'bestemor',navn:'Bestemor Tomte',kallenavn:'Bestemor',alder:74,avatar:'rosa',
+  id:'bestemor',navn:'Bestemor Tomte',kallenavn:'Bestemor',alder:74,avatar:'signe',
   rolle:'Minnevokteren',
   om:'Pensjonert lærer som eier arvestykkene: nissefamilien fra 1962 og julekrybba oldefar snekret. Bruker iPad til FaceTime, nettavis og bilder av barnebarna, med forstørret tekst. Nysgjerrig, men redd for å «ødelegge noe», og blir svimmel av mye bevegelse.',
   holdning:{endring:'tilbøyelig',teknikk:2,tålmodighet:4,personvern:3},
@@ -54,7 +54,7 @@ module.exports=[
   oppgave:{tittel:'Legg til «Nissefamilien fra 1962» med historien, og finn den igjen',suksess:'Tingen og historien er lagret, og søk på «1962» finner den'}
 },
 {
-  id:'bestefar',navn:'Bestefar Tomte',kallenavn:'Bestefar',alder:78,avatar:'bla',
+  id:'bestefar',navn:'Bestefar Tomte',kallenavn:'Bestefar',alder:78,avatar:'olav',
   rolle:'Reparatøren',
   om:'Pensjonert elektromekaniker som har fikset familiens lyslenker hver desember i 40 år. Konservativ: papir og tusj har alltid virket. Har en Android-telefon med største skrift, ser dårlig på nært hold og skjelver litt på hånda. Bruker den nesten bare til å ringe og sende SMS.',
   holdning:{endring:'konservativ',teknikk:1,tålmodighet:3,personvern:4},
@@ -69,7 +69,7 @@ module.exports=[
   oppgave:{tittel:'Merk utelyslenka «trenger reparasjon» fra Samlingen, og kryss den av som fikset på Handlelista',suksess:'Kan sette reparasjon uten Nisselinsa, og finner den på Handlelista'}
 },
 {
-  id:'onkel',navn:'Onkel Tomte',kallenavn:'Onkel',alder:52,avatar:'pepper',
+  id:'onkel',navn:'Onkel Tomte',kallenavn:'Onkel',alder:52,avatar:'henrik',
   rolle:'Skeptikeren',
   om:'Regnskapsfører, Mammas bror. God på data, men skeptisk til skytjenester, sporing og «nok en konto». Bruker Windows-laptop med annonseblokkering. Hjelper gjerne til, men vil vite hva som lagres og hvem som ser det.',
   holdning:{endring:'konservativ',teknikk:4,tålmodighet:3,personvern:5},
@@ -84,7 +84,7 @@ module.exports=[
   oppgave:{tittel:'Bli med i Tomtebo som gjest via kode, og finn ut hva som lagres om ham',suksess:'Kommer inn uten e-post, og finner en forklaring på hva som lagres'}
 },
 {
-  id:'tante',navn:'Tante Tomte',kallenavn:'Tante',alder:38,avatar:'gull',
+  id:'tante',navn:'Tante Tomte',kallenavn:'Tante',alder:38,avatar:'ingrid',
   rolle:'Entusiasten',
   om:'Interiørinteressert og første til å prøve alt nytt. Kjøper ny pynt hvert år på mellomjulssalget, elsker kappleik og premier, og deler gjerne bilder. iPhone-bruker som forventer at ting er pene og raske.',
   holdning:{endring:'åpen',teknikk:5,tålmodighet:3,personvern:1},
@@ -99,7 +99,7 @@ module.exports=[
   oppgave:{tittel:'Legg tre ting på handlelista og kopier den til en melding',suksess:'Kopiert liste inneholder alle tre tingene'}
 },
 {
-  id:'soster',navn:'Søster Tomte',kallenavn:'Søster',alder:15,avatar:'rosa',
+  id:'soster',navn:'Søster Tomte',kallenavn:'Søster',alder:15,avatar:'maya',
   rolle:'Kapplederen',
   om:'Går første år på videregående. Arvet en liten iPhone, bruker alltid mørk modus, er rask og utålmodig og leser aldri lange tekster. Konkurranseinstinkt: vil vinne kappleiken.',
   holdning:{endring:'åpen',teknikk:5,tålmodighet:1,personvern:2},
@@ -114,7 +114,7 @@ module.exports=[
   oppgave:{tittel:'Ta bilde med Nisselinsa og godkjenn alle funn',suksess:'Alle funn lagret med maks 4 trykk'}
 },
 {
-  id:'bror',navn:'Bror Tomte',kallenavn:'Bror',alder:9,avatar:'gronn',
+  id:'bror',navn:'Bror Tomte',kallenavn:'Bror',alder:9,avatar:'leo',
   rolle:'Utforskeren',
   om:'Går i fjerde klasse og leser sakte. Trykker på alt for å se hva som skjer, elsker kameraet og nissen Tommy. Bruker familiens felles iPad, som Mamma er logget inn på.',
   holdning:{endring:'åpen',teknikk:3,tålmodighet:2,personvern:1},
