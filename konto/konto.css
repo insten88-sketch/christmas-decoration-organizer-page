@@ -85,7 +85,8 @@
 .kj input:checked+span{border-color:var(--nisse);background:var(--nisseL)}.kj input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
 .av-knapp.fram{border-color:var(--gold)}.av-knapp.svak{opacity:.45}.av-knapp.svak:hover,.av-knapp.svak:focus-visible,.av-knapp.svak.valgt{opacity:1}
 .nisse-fig.tom{background:var(--soft);border-radius:50%;padding:16%;box-sizing:border-box;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.nisse-fig.tom .a{stroke:var(--red)}
-#kikkd p{margin:8px 0 14px}
+/* «Du kikker bare»: et kort midt på skjermen med luft rundt, og knappene under hverandre */
+#kikkd{width:min(420px,calc(100% - 32px));margin:auto;border-radius:24px;padding:24px 22px 20px;box-shadow:0 30px 80px #0006}#kikkd[open]{animation:inn2 .45s cubic-bezier(.2,1.1,.4,1)}#kikkd h2{font:400 26px/1.2 var(--ser);margin:0}#kikkd p{margin:10px 0 18px;font-size:17px;line-height:1.45}#kikkd .acts{display:grid;gap:10px;margin:0}#kikkd .acts button{width:100%;min-height:52px;justify-content:center}
 /* Julehus i 3D: uten bakgrunn, snurrer rolig. Velgeren viser alle seks. */
 .hj-bilde.hj-3d{box-shadow:none;border-radius:0;aspect-ratio:4/3;width:100%;height:auto}
 .hj-velg{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:4px;font-size:14px;padding:5px 8px}

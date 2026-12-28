@@ -58,24 +58,83 @@ let sist=0;function falle(t){raf=0;if(!sno||document.hidden)return;const d=Math.
 function snow(on){sno=on;$('b-sno').setAttribute('aria-pressed',on);sc.hidden=!on;if(on){size();if(!raf)raf=requestAnimationFrame(falle)}}
 $('b-sno').onclick=()=>{LS.set('sno',sno?'0':'1');snow(!sno)};addEventListener('resize',()=>{if(sno)size()});
 const aud=$('aud');let vent=LS.get('mus')!=='0',pause=false;aud.volume=Math.min(1,(+LS.get('vol')||38)/100);
-// Jukeboksen: tre frie julesanger (melodiene er eldre enn 1900). Fullskala jukeboks med casting kommer senere, se NOTATER.md.
-const JB=[['Glade jul','Franz Xaver Gruber, 1818','glade-jul'],['Jeg er så glad hver julekveld','Peder Knudsen, 1859','jeg-er-sa-glad'],['Deilig er jorden','Schlesisk folketone, 1842','deilig-er-jorden']];
+// ---- Jukeboksen: seks julesanger der både melodi og tekst er fri (alle som skrev dem, døde for over 70 år siden).
+// Innspillingene er våre egne, uten sang (verktoy/julesongar.py): to takter forspill, så ett vers per runde.
+// bpm: fjerdedeler i minuttet, slag: fjerdedeler per takt, opp: opptakt, L: fjerdedeler per vers, l: der linjene starter i verset,
+// p: pulsen i fjerdedeler (Tommy og lysene følger den), f: fargen på plateetiketten, n: vers i alt når vi synger et utvalg. Teksten er lett modernisert.
+const JB=[
+{t:'Glade jul',k:'glade-jul',m:'Franz Xaver Gruber, 1818',x:'B.S. Ingemann',bpm:72,slag:3,opp:0,L:36,l:[0,6,12,18,24,30],p:1.5,f:'#b3231c',v:['Glade jul, hellige jul,|engler daler ned i skjul.|Hit de flyver med paradis grønt,|hvor de ser hva for Gud er skjønt.|Lønnlig i blant oss de går,|lønnlig i blant oss de går.','Julefryd, evig fryd,|hellig sang med himmelsk lyd!|Det er engler som hyrdene så,|dengang Herren i krybben lå.|Evig er englenes sang,|evig er englenes sang.','Fred på jord, fryd på jord,|Jesusbarnet i blant oss bor.|Engler synger om barnet så smukt,|han har himmeriks dør opplukt.|Salig er englenes sang,|salig er englenes sang.','Salig fred, himmelsk fred,|toner julenatt herned.|Engler bringer til store og små|bud om ham som i krybben lå.|Fryd deg, hver sjel han har frelst,|fryd deg, hver sjel han har frelst!']},
+{t:'Jeg er så glad hver julekveld',k:'jeg-er-sa-glad',m:'Peder Knudsen, 1859',x:'Marie Wexelsen, 1859',bpm:80,slag:3,opp:.5,L:24,l:[0,6,12,18],p:1.5,f:'#c98b1c',v:['Jeg er så glad hver julekveld,|for da ble Jesus født;|da lyste stjernen som en sol,|og engler sang så søtt.','Det lille barn i Betlehem,|han var en konge stor,|som kom fra himlens høye slott|ned til vår arme jord.','Nå bor han vel i himmerik,|han er Guds egen Sønn,|men husker alltid på de små|og hører deres bønn.','Jeg er så glad hver julekveld,|da synger vi hans pris;|da åpner han for alle små|sitt søte paradis.','Da tenner moder alle lys,|så ingen krok er mørk;|hun sier: Stjernen lyste så|i hele verdens ørk.','Hun sier at den lyser enn|og slukkes aldri ut,|og hvis den skinner på min vei,|da kommer jeg til Gud.','Hun sier at de engler små,|de synger og i dag|om fred og fryd på jorderik|og om Guds velbehag.','Å, gid jeg kunne synge så,|da ble visst Jesus glad;|for jeg jo også ble Guds barn|engang i dåpens bad.','Jeg holder av vår julekveld|og av den Herre Krist,|og at han elsker meg igjen,|det vet jeg ganske visst.']},
+{t:'Deilig er jorden',k:'deilig-er-jorden',m:'Schlesisk folketone, 1842',x:'B.S. Ingemann',bpm:92,slag:4,opp:0,L:60,l:[0,8,16,32,45],p:1,f:'#1f6e4f',v:['Deilig er jorden,|prektig er Guds himmel,|skjønn er sjelenes pilgrimsgang!|Gjennom de fagre riker på jorden|går vi til paradis med sang.','Tider skal komme,|tider skal henrulle,|slekt skal følge slekters gang;|aldri forstummer tonen fra himlen|i sjelens glade pilgrimssang!','Englene sang den|først for markens hyrder;|skjønt fra sjel til sjel det lød:|Fred over jorden! Menneske, fryd deg.|Oss er en evig Frelser født!']},
+{t:'Det kimer nå til julefest',k:'det-kimer',m:'C. Balle, 1850',x:'N.F.S. Grundtvig, 1817',bpm:104,slag:3,opp:1,L:48,l:[0,12,24,36],p:1,f:'#2b5c8a',n:9,v:['Det kimer nå til julefest,|det kimer for den høye gjest,|som steg til lave hytter ned|med nyttårsgaver: fryd og fred.','O kommer med til Davids by,|hvor engler synger under sky;|o ganger med på marken ut,|hvor hyrder hører nytt fra Gud!','Og la oss gå med stille sinn|som hyrdene til barnet inn,|med gledestårer takke Gud|for miskunnhet og nådebud!','Velan, min sjel, så vær nå glad,|og hold din jul i Davids stad;|ja, pris din Gud i allen stund|med liflig sang av hjertens grunn!','Kom, Jesu, vær vår hyttegjest,|hold selv i oss din julefest!|Da skal med Davidsharpens klang|deg takke høyt vår nyttårssang!']},
+{t:'Her kommer dine arme små',k:'her-kommer',m:'J.A.P. Schulz, 1786',x:'H.A. Brorson, 1732',bpm:84,slag:4,opp:1,L:36,l:[0,8,16,24],p:1,f:'#6b3f86',n:10,v:['Her kommer dine arme små,|o Jesus, i din stall å gå;|opplys enhver i sjel og sinn|å finne veien til deg inn.','Vi løper deg med sang imot|og kysser støvet for din fot;|o salig stund, o søte natt,|da du ble født, vår sjeleskatt!','Velkommen fra din himmelsal|til denne verdens gråtedal,|hvor man deg intet annet bød|enn stall og krybbe, kors og død.','Så drag oss ganske til deg hen,|o søte, fromme sjeleven,|at hver av oss så inderlig|i troen må omfavne deg.','Her står vi nå i flokk og rad|om deg, vårt skjønne hjerteblad;|akk, hjelp at vi og alle må|i himlen for din trone stå!']},
+{t:'Deilig er den himmel blå',k:'himmel-blaa',m:'J.G. Meidell, 1853',x:'N.F.S. Grundtvig, 1810',bpm:88,slag:4,opp:0,L:52,l:[0,8,16,24,32,40],p:1,f:'#3f7fb5',n:7,v:['Deilig er den himmel blå,|lyst det er å se derpå,|hvor de gylne stjerner blinke,|hvor de smile, hvor de vinke|oss fra jorden opp til seg,|oss fra jorden opp til seg!','Det var midt i julenatt,|hver en stjerne glimtet matt,|men med ett der ble å skue|én så klar på himlens bue|som en liten stjernesol,|som en liten stjernesol.','Når den stjerne, lys og blid,|seg lot se ved midnattstid,|var det sagn fra gamle dage|at en konge uten mage|skulle fødes på vår jord,|skulle fødes på vår jord.','Vise menn fra Østerland|drog i verden ut på stand,|for den konge å opplede,|for den konge å tilbede,|som var født i samme stund,|som var født i samme stund.']}];
 const JB_SPILL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L19 12L8 19Z"/></svg>',JB_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5V19M16 5V19"/></svg>';
-let jbN=Math.min(JB.length-1,Math.max(0,+LS.get('sang')||0)),jbDra=false;
-const jbTid=s=>isFinite(s)&&s>0?`${s/60|0}:${String(s%60|0).padStart(2,'0')}`:'0:00';
-$('jb-liste').innerHTML=JB.map(([t,k],i)=>`<li><button type="button" data-jb="${i}" aria-pressed="false"><b translate="no">${t}</b><small translate="no">${k}</small></button></li>`).join('');
-function jbVis(){const[t,k]=JB[jbN],p=!aud.paused;$('jb-h').textContent=t;$('jb-info').textContent=k;$('jb').classList.toggle('spel',p);$('b-mus').classList.toggle('av-lyd',!p);$('jbm-pp').setAttribute('aria-label',p?'Pause':'Spill');$('jbm-pp').innerHTML=p?JB_PAUSE:JB_SPILL;$('jbm-sang').textContent=t;$('jbm-status').textContent=p?'Spiller nå':'Musikken er av';$('jb-pp').setAttribute('aria-label',p?'Pause':'Spill');$('jb-pp').innerHTML=p?JB_PAUSE:JB_SPILL;$('jb-liste').querySelectorAll('[data-jb]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.jb===jbN))}
-function jbSang(i,start){jbN=(i+JB.length)%JB.length;LS.set('sang',jbN);aud.src=`audio/${JB[jbN][2]}.mp3`;jbVis();if(start){LS.set('mus','1');spill(true)}}
-aud.onplay=aud.onpause=jbVis;
+const JK_NR=i=>(i<3?'A':'B')+(i%3+1),jkX=i=>11.5+15.4*i,jbTid=s=>isFinite(s)&&s>0?`${s/60|0}:${String(s%60|0).padStart(2,'0')}`:'0:00';
+// Platevekslaren: plata står i hylla (hylle), løftes (opp), føres til midten (midt) og snus ned på platetallerkenen (tall)
+// A-plassene vender mot høyre og B-plassene mot venstre, så begge sidene av hylla ser like ut i perspektivet.
+const jkR=i=>i<3?52:-52,JKP={hylle:i=>`translate(0cqw, 0cqw) rotateX(0deg) rotateY(${jkR(i)}deg) scale(1)`,opp:i=>`translate(0cqw, -8.8cqw) rotateX(0deg) rotateY(${jkR(i)}deg) scale(1)`,midt:i=>`translate(${(50-jkX(i)).toFixed(1)}cqw, -8.8cqw) rotateX(0deg) rotateY(${jkR(i)}deg) scale(1)`,tall:i=>`translate(${(50-jkX(i)).toFixed(1)}cqw, 20.5cqw) rotateX(74deg) rotateY(0deg) scale(1.25)`};
+let jbN=Math.min(JB.length-1,Math.max(0,+LS.get('sang')||0)),jkKr=LS.get('jk-kr'),jkKø=[],jkB='',jkMeld='',jkMt=0,jkTyst=false,jkOpp=false,jkPå=-1,jkArmPå=false,jkGang=null,jkIgjen=false,jkVent=false,jkGen=0,jkBetalt=false,jkVx=50,jkVk=-2,jkLk=-2;
+jkKr=jkKr===null||isNaN(jkKr)?3:+jkKr;
+$('jk-strips').innerHTML=JB.map((s,i)=>`<li><button type="button" class="jk-strip" data-jk="${i}" aria-pressed="false" style="--f:${s.f}"><b class="jk-nr">${JK_NR(i)}</b><span class="jk-st"><b translate="no">${s.t}</b><small translate="no">${s.m}</small></span></button></li>`).join('');
+$('jk-scene').insertAdjacentHTML('beforeend',JB.map((s,i)=>`<b class="jk-hk" style="left:${(jkX(i)-3).toFixed(1)}cqw">${JK_NR(i)}</b><div class="jk-pl" data-i="${i}" style="left:${(jkX(i)-11).toFixed(1)}cqw;--f:${s.f};transform:${JKP.hylle(i)}"><i class="jk-ri"><b></b></i></div>`).join(''));
+$('jk-lys').innerHTML=Array.from({length:15},(_,i)=>{const u=(i+1)/8-1;return`<i style="--x:${((i+1)/16*100).toFixed(2)}%;--y:${Math.round(-44+84*Math.sqrt(1-u*u))}px;--d:${(-(i*.73)%2.2).toFixed(2)}s"></i>`}).join('');
+const jkMs=d=>calm()||mode!=='jukeboks'||document.hidden?0:d;
+function jkGå(el,til,d,e='cubic-bezier(.45,0,.25,1)'){const fra=el.style.transform;el.style.transform=til;d=jkMs(d);return d&&fra&&fra!==el.style.transform&&el.animate?el.animate([{transform:fra},{transform:til}],{duration:d,easing:e}).finished.catch(()=>{}):Promise.resolve()}
+const jkPl=i=>$('jk-scene').querySelector(`.jk-pl[data-i="${i}"]`),jkTur=x=>{const d=200+5*Math.abs(x-jkVx);jkVx=x;return d};
+const jkVogn=(x,d)=>jkGå($('jk-vogn'),`translateX(${(x-5).toFixed(1)}cqw)`,d),jkKlo=(y,d)=>Promise.all([jkGå($('jk-klo'),`translateY(${y}cqw)`,d),jkGå($('jk-stang'),`scaleY(${(1+y/1.5).toFixed(2)})`,d)]),jkArm=(på,d)=>jkGå($('jk-arm'),`rotate(${på?63:38}deg)`,d,'cubic-bezier(.3,.1,.3,1)');
+async function jkHent(i){const p=jkPl(i);p.classList.add('flytt');let d=jkTur(jkX(i));await jkVogn(jkX(i),d);await jkKlo(8.8,220);await Promise.all([jkKlo(0,280),jkGå(p,JKP.opp(i),280)]);d=jkTur(50);await Promise.all([jkVogn(50,d),jkGå(p,JKP.midt(i),d)]);await jkGå(p,JKP.tall(i),620,'cubic-bezier(.5,0,.3,1.12)');p.classList.remove('flytt');p.classList.add('på');jkPå=i}
+async function jkTilbake(i){const p=jkPl(i);p.classList.remove('på');p.classList.add('flytt');let d=jkTur(50);await jkVogn(50,d);await jkGå(p,JKP.midt(i),520);d=jkTur(jkX(i));await Promise.all([jkVogn(jkX(i),d),jkGå(p,JKP.opp(i),d)]);await Promise.all([jkKlo(8.8,260),jkGå(p,JKP.hylle(i),260)]);await jkKlo(0,200);p.classList.remove('flytt');jkPå=-1}
+// Mekanikken følger alltid sangen som er valgt og om den spiller. Endringer underveis tas med i neste runde, så ingenting kolliderer.
+function jkSynk(){if(jkGang){jkIgjen=true;return jkGang}
+ jkGang=Promise.resolve().then(async()=>{do{jkIgjen=false;const mål=jbN;
+  if(jkPå!==mål){if(jkArmPå){jkArmPå=false;await jkArm(false,320)}if(jkPå>=0)await jkTilbake(jkPå);await jkHent(mål)}
+  const på=jkVent||!aud.paused;if(på!==jkArmPå){jkArmPå=på;await jkArm(på,420)}}while(jkIgjen)}).catch(()=>{}).finally(()=>{jkGang=null});return jkGang}
+function jbVis(){const s=JB[jbN],p=!aud.paused;$('b-mus').classList.toggle('av-lyd',!p);$('jbm-pp').setAttribute('aria-label',p?'Pause':'Spill');$('jbm-pp').innerHTML=p?JB_PAUSE:JB_SPILL;$('jbm-sang').textContent=s.t;$('jbm-status').textContent=p?'Spiller nå':'Musikken er av';jkVis()}
+const jkTx=(el,t)=>{if(el.dataset.b!==t){el.dataset.b=t;el.textContent=t}};
+function jkVis(){const s=JB[jbN],p=!aud.paused,v=$('jk'),pp=$('jk-pp'),på=p||jkVent;v.classList.toggle('spel',p);v.style.setProperty('--puls',(s.p*60/s.bpm).toFixed(3)+'s');
+ pp.setAttribute('aria-label',på?'Pause':'Spill');pp.innerHTML=på?JB_PAUSE:JB_SPILL;
+ jkTx($('jk-kode'),jkB?jkB+'_':JK_NR(jbN));jkTx($('jk-tittel'),s.t);jkTx($('jk-status'),jkMeld||(jkVent?'Henter plata …':p?'Spiller nå':'Velg en sang'));
+ for(const b of $('jk-strips').querySelectorAll('[data-jk]'))b.setAttribute('aria-pressed',+b.dataset.jk===jbN&&på);
+ for(const b of $('jk-tast').querySelectorAll('[data-tast=A],[data-tast=B]'))b.setAttribute('aria-pressed',b.dataset.tast===jkB)}
+function jbSang(i,start){jbN=(i+JB.length)%JB.length;LS.set('sang',jbN);aud.src=`audio/${JB[jbN].k}.mp3`;jkTekst();jbVis();if(start){LS.set('mus','1');spill(true)}jkSynk()}
+aud.onplay=aud.onpause=()=>{if(!jkTyst){jbVis();jkSynk()}};
+aud.addEventListener('playing',()=>{if(!jkTyst)jkOpp=true});
 async function spill(meg){vent=false;try{await aud.play()}catch(e){if(meg&&e?.name!=='AbortError')toast('Musikken lot seg ikke starte. Prøv igjen.')}}
-aud.onended=()=>jbSang(jbN+1,true);
-aud.ontimeupdate=aud.onloadedmetadata=()=>{const d=aud.duration;$('jb-no').textContent=jbTid(aud.currentTime);$('jb-len').textContent=jbTid(d);if(!jbDra)$('jb-pos').value=d?Math.round(aud.currentTime/d*1000):0};
-$('jb-pos').onpointerdown=()=>{jbDra=true};$('jb-pos').oninput=()=>{if(aud.duration)aud.currentTime=$('jb-pos').value/1000*aud.duration};$('jb-pos').onchange=()=>{jbDra=false};
-$('jb-vol').value=$('jbm-vol').value=Math.round(aud.volume*100);$('jb-vol').oninput=$('jbm-vol').oninput=e=>{const v=e.target.value;aud.volume=v/100;LS.set('vol',v);$('jb-vol').value=$('jbm-vol').value=v};
-$('jb-pp').onclick=$('jbm-pp').onclick=()=>{if(aud.paused){LS.set('mus','1');spill(true)}else{LS.set('mus','0');vent=false;aud.pause()}jbVis()};
-$('jb-forr').onclick=$('jbm-forr').onclick=()=>{if(aud.currentTime>3)aud.currentTime=0;else jbSang(jbN-1,true)};$('jb-neste').onclick=$('jbm-neste').onclick=()=>jbSang(jbN+1,true);
-$('jb-liste').onclick=e=>{const b=e.target.closest('[data-jb]');if(!b)return;if(+b.dataset.jb===jbN&&!aud.paused)return;if(+b.dataset.jb===jbN)$('jb-pp').click();else jbSang(+b.dataset.jb,true)};
-$('jb-lukk').onclick=$('jb').querySelector('.jb-x').onclick=()=>$('jb').close();$('jb').addEventListener('click',e=>{if(e.target===$('jb'))$('jb').close()});
+// iPhone vil at lyden startes i selve trykket. Første gang spilles det et lydløst øyeblikk der, så kan plata komme på plass først.
+function jkLås(){if(jkOpp)return;jkOpp=jkTyst=true;aud.muted=true;const t=aud.currentTime;return aud.play().then(()=>aud.pause(),()=>{}).finally(()=>{try{aud.currentTime=t}catch{}aud.muted=false;jkTyst=false})}
+// betalt: valgt og betalt i jukeboksen. Bakgrunnsmusikk (neste sang av seg selv, minispilleren) viker straks for et betalt valg, slik som på ekte jukebokser.
+async function jkStart(i,betalt){const g=++jkGen;jkBetalt=!!betalt;vent=false;jkVent=true;jkMeld='';jbSang(i,false);const l=jkLås();await jkSynk();await l;if(g!==jkGen)return;jkVent=false;LS.set('mus','1');await spill(true);jbVis();jkSynk()}
+function jkNeste(){aud.pause();const k=jkKø.length>0,n=k?jkKø.shift():jbN+1;jkKøVis();return jkStart(n,k)}
+async function jkPP(){if(!aud.paused||jkVent){++jkGen;jkVent=false;LS.set('mus','0');vent=false;aud.pause();jbVis();jkSynk();return}
+ const g=++jkGen;LS.set('mus','1');vent=false;const l=jkLås();jkVent=true;jbVis();await jkSynk();await l;if(g!==jkGen)return;jkVent=false;await spill(true);jbVis();jkSynk()}
+aud.onended=()=>jkNeste();
+// Kreditt, kø og tastatur: A eller B, så 1, 2 eller 3, slik som på ekte jukebokser. Er kreditten brukt opp, spanderer Tommy en mynt.
+function jkKrVis(){$('jk-kr').textContent=jkKr;jkTx($('jk-krt'),jkKr===1?'sang på kreditt':'sanger på kreditt')}
+function jkMynt(tommy){jkKr+=3;LS.set('jk-kr',jkKr);jkKrVis();const c=$('jk-ny');c.classList.remove('fall');void c.offsetWidth;c.classList.add('fall');if(tommy)toast('Tommy la på en mynt for deg. Tre nye sanger! 🪙')}
+function jkKøVis(){$('jk-ko').innerHTML=jkKø.map((i,n)=>`<li><b class="jk-nr" style="--f:${JB[i].f}">${JK_NR(i)}</b><span translate="no">${JB[i].t}</span><button type="button" data-ut="${n}" aria-label="Ta ut av køen">×</button></li>`).join('');$('jk-tom').hidden=jkKø.length>0}
+function jkSi(t){jkMeld=t;clearTimeout(jkMt);if(t)jkMt=setTimeout(()=>{jkMeld='';jkVis()},4000);jkVis()}
+function jkVelg(i){jkB='';if(jkKr<1)jkMynt(true);jkKr--;LS.set('jk-kr',jkKr);jkKrVis();if(jkVent||!aud.paused&&jkBetalt){jkKø.push(i);jkKøVis();jkSi(`${JK_NR(i)} står i køen som nummer ${jkKø.length}.`)}else jkStart(i,true)}
+$('jk-strips').onclick=e=>{const b=e.target.closest('[data-jk]');if(b)jkVelg(+b.dataset.jk)};
+$('jk-tast').onclick=e=>{const t=e.target.closest('[data-tast]')?.dataset.tast;if(!t)return;if(t>'9'){jkB=jkB===t?'':t;jkSi(jkB?'Trykk 1, 2 eller 3.':'')}else if(!jkB)jkSi('Trykk A eller B først.');else jkVelg((jkB==='B'?3:0)+(+t-1))};
+$('jk-ko').onclick=e=>{const b=e.target.closest('[data-ut]');if(!b)return;jkKø.splice(+b.dataset.ut,1);jkKr++;LS.set('jk-kr',jkKr);jkKrVis();jkKøVis()};
+$('jk-mynt').onclick=()=>{jkMynt(false);jkSi('Klink! Tre nye sanger på kreditt.')};
+$('jk-avvis').onclick=()=>jkNeste();
+$('jk-pp').onclick=$('jbm-pp').onclick=jkPP;
+$('jbm-forr').onclick=()=>{if(aud.currentTime>3)aud.currentTime=0;else jkStart(jbN-1,false)};$('jbm-neste').onclick=()=>jkNeste();
+const jkVol=v=>{$('jk-vol').value=$('jbm-vol').value=v;$('jk-knott').style.setProperty('--v',v)};jkVol(Math.round(aud.volume*100));
+$('jk-vol').oninput=$('jbm-vol').oninput=e=>{const v=e.target.value;aud.volume=v/100;LS.set('vol',v);jkVol(v)};
+// Allsang: verset og linja regnes ut fra tida i sangen (tempoet er fast til siste takt). Linja lyser litt før, så alle rekker å lese den.
+function jkTekst(){const s=JB[jbN];$('jk-sh').textContent=s.t;$('jk-kred').textContent=`Melodi: ${s.m}. Tekst: ${s.x}.`+(s.n?` Her er ${s.v.length} av ${s.n} vers.`:'');$('jk-alle').innerHTML=s.v.map((v,k)=>`<p><b>${k+1}.</b> ${v.split('|').join('<br>')}</p>`).join('');jkVk=jkLk=-2;jkLinje(-1,-1)}
+function jkLinje(vk,lk){if(vk===jkVk&&lk===jkLk)return;const s=JB[jbN],v=Math.max(0,vk);if(jkVk===-2||v!==Math.max(0,jkVk))$('jk-linjer').innerHTML=s.v[v].split('|').map(l=>`<li>${l}</li>`).join('');
+ jkVk=vk;jkLk=lk;jkTx($('jk-vers'),vk<0?'Forspill':`Vers ${v+1} av ${s.v.length}`);[...$('jk-linjer').children].forEach((li,j)=>{li.classList.toggle('na',vk>=0&&j===lk);li.classList.toggle('sunget',vk>=0&&j<lk)})}
+aud.ontimeupdate=aud.onloadedmetadata=()=>{const s=JB[jbN],b=aud.currentTime*s.bpm/60-(2*s.slag-s.opp)+.25;let vk=-1,lk=-1;if(b>=0){vk=Math.min(s.v.length-1,Math.floor(b/s.L));lk=0;s.l.forEach((y,j)=>{if(b-vk*s.L>=y)lk=j})}jkLinje(vk,lk);
+ $('jk-tid').textContent=jbTid(aud.currentTime)+(isFinite(aud.duration)&&aud.duration>0?' / '+jbTid(aud.duration):'');$('jk-fram').style.width=(aud.duration?aud.currentTime/aud.duration*100:0).toFixed(1)+'%'};
+// Allsang i fullskjerm, til TV-en eller storskjermen. Der fullskjerm ikke går (iPhone, innebygd visning), dekker teksten hele vinduet.
+function jkFs(){const p=$('jk-syng');jkTx($('jk-fs').querySelector('span'),document.fullscreenElement===p||p.classList.contains('jk-stor')?'Lukk fullskjerm':'Syng med i fullskjerm')}
+$('jk-fs').onclick=()=>{const p=$('jk-syng');if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}if(p.classList.contains('jk-stor')){p.classList.remove('jk-stor');jkFs();return}const f=()=>{p.classList.add('jk-stor');jkFs()};if(p.requestFullscreen)p.requestFullscreen().then(jkFs,f);else f()};
+document.addEventListener('fullscreenchange',jkFs);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('jk-syng').classList.contains('jk-stor')){$('jk-syng').classList.remove('jk-stor');jkFs()}});
 // Minimenyen ligg utanfor topplinja (fixed), og blir plassert rett under lydikonet utan å gå utanfor skjermen
 const BM=$('b-mus'),JBM=$('jbm');
 function jbmPlass(){const r=BM.getBoundingClientRect(),w=JBM.offsetWidth,x=Math.min(innerWidth-w-8,Math.max(8,r.left+r.width/2-w/2));JBM.style.left=x+'px';JBM.style.top=r.bottom+6+'px';JBM.style.setProperty('--pil',r.left+r.width/2-x+'px')}
@@ -84,12 +143,10 @@ BM.onclick=()=>jbm(JBM.hidden);addEventListener('resize',()=>{if(!JBM.hidden)jbm
 // composedPath, fordi spill/pause bytter ikonet i knappen og trykket da kommer fra et element som ikke lenger finnes
 document.addEventListener('click',e=>{const v=e.composedPath();if(!JBM.hidden&&!v.includes(JBM)&&!v.includes(BM))jbm(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!JBM.hidden){jbm(false);BM.focus()}});
-$('jbm-stor').onclick=()=>{jbm(false);jbVis();$('jb').showModal()};$('jb').addEventListener('close',()=>BM.focus());
-// Plasshaldar til den store jukeboksen (eiga side, fleire songar, vising på TV), sjå NOTATER.md
-$('jb-full').onclick=()=>toast('Kommer snart: jukeboksen i fullskjerm, med flere sanger og visning på TV.');
-jbSang(jbN,false);
+$('jbm-stor').onclick=()=>{jbm(false);go('jukeboks')};
+jkKrVis();jkKøVis();jbSang(jbN,false);
 // Nettlesere stoppar lyd før første trykk, så musikken startar då (òg på lydikonet), med mindre han er skrudd av
-document.addEventListener('click',e=>{if(vent&&!e.target.closest('#camon,#jb,#jbm-pp'))spill()},true);
+document.addEventListener('click',e=>{if(vent&&!e.target.closest('#camon,#jk,#jbm-pp,#jbm-stor,[data-go=jukeboks]'))spill()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause=!aud.paused;aud.pause()}else{if(pause)spill();if(sno&&!raf)raf=requestAnimationFrame(falle)}});
 if(matchMedia('(hover:hover)').matches)addEventListener('pointermove',e=>{if(mode==='hjem'&&!calm()){$('bilde').style.setProperty('--px',(e.clientX/innerWidth-.5).toFixed(3));$('bilde').style.setProperty('--py',(e.clientY/innerHeight-.5).toFixed(3))}});
 addEventListener('scroll',()=>root.classList.toggle('rullet',scrollY>40),{passive:true});
@@ -97,7 +154,7 @@ addEventListener('scroll',()=>root.classList.toggle('rullet',scrollY>40),{passiv
 // Ikona kjem frå merkevarepakken (fase 3, strekvariant for 24 px). Den raude detaljen har class="a".
 const IK={hjem:'<path d="M2 11L12 3L22 11H20V21H4V11Z"/><path class="a" d="M9 21V14H15V21"/>',pakk:'<path d="M4 13H20V21H4ZM4 13L2 10H6L8 13M20 13L22 10H18L16 13M12 7V12M10 10L12 12L14 10"/><circle class="a" cx="12" cy="4.5" r="2.5"/>',linse:'<path d="M4 9L7 3L11 9M3 9H21V21H3Z"/><circle class="a" cx="12" cy="15" r="3.3"/>',finn:'<path d="M9 11H3V21H17V15M7 16H12"/><circle cx="14.5" cy="8" r="5.5"/><path class="a" d="M18.5 12L22 15.5"/>',samling:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3V21M3 12H21"/><circle class="a" cx="7.5" cy="7.5" r="1.7"/><circle cx="16.5" cy="7.5" r="1.7"/><circle cx="7.5" cy="16.5" r="1.7"/><circle cx="16.5" cy="16.5" r="1.7"/>',handle:'<path d="M6 4H2V21H9M11 4H14M5 10L7 12L10 8M5 16H8"/><rect x="6" y="2" width="5" height="4" rx="1"/><path d="M15.5 8V6.5A1.5 1.5 0 0 1 18.5 6.5V8M14.5 9H19.5V11H14.5Z"/><circle cx="17" cy="16.5" r="5.6"/><path class="a" d="M11.5 17L15.5 15L18 18L22.5 16"/>'};
 const UIK=n=>`<svg class="uik" viewBox="0 0 24 24" aria-hidden="true">${{knust:'<path d="M9.8 5.5V3.9A2.2 2.2 0 0 1 14.2 3.9V5.5"/><rect x="8" y="5.4" width="8" height="3.5" rx="0.8"/><circle cx="12" cy="15.3" r="7.25"/><path class="a" d="M5.2 17.8L10 14.7L12 17.2L15.4 12.7L19.05 14"/>',reparer:'<path d="M19.8 11.6A6 6 0 0 1 13.6 13.8L7.2 20.5A2.7 2.7 0 0 1 3.4 16.7L10.2 10.2A6.1 6.1 0 0 1 16.5 2.3L13.5 5.5L18.4 10.3L21.7 7A6 6 0 0 1 19.8 11.6Z"/><path class="a" d="M5.4 18.5L6.2 17.7"/>',gjenbruk:'<path d="M2.8 10A9.3 9.3 0 0 1 19.8 6.2L21 7M21 2.5V7H17.5M21.2 14A9.3 9.3 0 0 1 4.2 17.8L3 17M3 21.5V17H6.5"/><path class="a" d="M12 15.7L8.8 12.5C6.5 10 9.8 7.3 12 10.2C14.2 7.3 17.5 10 15.2 12.5Z"/>'}[n]}</svg>`;
-const NAV=[['hjem','Hjem'],['pakk','Pakk ned'],['linse','Linse'],['finn','Finn fram'],['samling','Samling'],['handle','Handleliste']],VW=['hjem','pakk','finn','samling','handle','koder'];
+const NAV=[['hjem','Hjem'],['pakk','Pakk ned'],['linse','Linse'],['finn','Finn fram'],['samling','Samling'],['handle','Handleliste']],VW=['hjem','pakk','finn','samling','handle','koder','jukeboks'];
 $('nav').innerHTML=NAV.map(([k,n])=>`<button ${k==='linse'?'data-lens="ny"':`data-go="${k}"`} class="n-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IK[k]}</svg><span>${n}</span></button>`).join('');
 let work=false,how='',wz=1;
 function go(v,o={}){
@@ -108,20 +165,28 @@ function go(v,o={}){
 const plain=()=>{const h=location.hash.slice(1);return VW.includes(h)?h:''};
 addEventListener('popstate',()=>{if(ready&&!/^#eske-/.test(location.hash)&&(plain()||'hjem')!==mode)go(plain(),{stille:true})});
 // Hva slags tid på året det er: oktober til lille julaften (finn fram), jula (nyt den), romjul til februar (pakk ned)
-// Nedtelleren midt under topplinja: dager, timer og minutter til julaften kl. 17, som i nedtellingsvinduet
-let wNeste=false,wJul=false;
-function wTegn(){const w=$('when');if(wJul){if(!w.querySelector('.nw-god'))w.innerHTML='<span class="nw-god"><svg class="nw-glim" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>I dag er det julaften!</span>';w.setAttribute('aria-label','I dag er det julaften! Åpne nedtellingen');return}
-  const n=new Date,y=n.getFullYear(),mal=new Date(n>new Date(y,11,24,17)?y+1:y,11,24,17),ms=Math.max(0,mal-n),D=Math.floor(ms/864e5),T=Math.floor(ms/36e5)%24,M=Math.floor(ms/6e4)%60,til=(wNeste?'neste ':'')+'julaften';
-  if(!w.querySelector('.nw-fliser'))w.innerHTML=`<span class="nw-over"><svg class="nw-glim" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg><span class="nw-til"></span></span><span class="nw-fliser" aria-hidden="true"><span class="nw-f"><b></b><small></small></span><span class="nw-f"><b></b><small>timer</small></span><span class="nw-f"><b></b><small>min</small></span></span><span class="nw-pil" aria-hidden="true">›</span>`;
-  w.querySelector('.nw-til').textContent='Til '+til;w.querySelector('.nw-f small').textContent=D===1?'dag':'dager';
+// Nedtelleren midt under topplinja: dager, timer og minutter, og bare «igjen til jul» eller «igjen til advent» under.
+// Familien velger selv i nedtellingsvinduet om den skal telle ned til advent eller jul, og kan endre dato og klokkeslett.
+const NT0={jul:{md:'12-24',tid:'17:00'},advent:{md:'',tid:'00:00'}};// md '' = første søndag i advent, regnet ut for hvert år
+function ntValg(){let v={};try{v=JSON.parse(LS.get('nedt')||'{}')||{}}catch{}return{mal:v.mal==='advent'?'advent':'jul',jul:{...NT0.jul,...v.jul},advent:{...NT0.advent,...v.advent}}}
+function adventStart(Y){const a=new Date(Y,11,24);a.setDate(24-a.getDay()-21);return a}
+// Neste gang målet inntreffer. Hele måldagen regnes som «i dag», og først dagen etter teller vi mot neste år.
+function ntMal(n=new Date,v=ntValg()){const m=v[v.mal],[h,mi]=m.tid.split(':').map(Number),lag=Y=>{let d;if(m.md){const[mo,da]=m.md.split('-').map(Number);d=new Date(Y,mo-1,da,h||0,mi||0)}else{d=adventStart(Y);d.setHours(h||0,mi||0)}return d};
+  let d=lag(n.getFullYear());if(new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)<=n)d=lag(n.getFullYear()+1);return{mal:v.mal,d}}
+const GLIM='<svg class="nw-glim" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>';
+function wTegn(){const w=$('when'),n=new Date,{mal,d}=ntMal(n),til=mal==='advent'?'advent':'jul';
+  if(n.toDateString()===d.toDateString()){const g=mal==='advent'?'God advent!':d.getMonth()===11&&d.getDate()===24?'I dag er det julaften!':'God jul!';
+    if(w.dataset.g!==g){w.dataset.g=g;w.innerHTML=`<span class="nw-god">${GLIM}<span></span>${GLIM}</span>`;w.querySelector('.nw-god span').textContent=g}w.setAttribute('aria-label',g+' Åpne nedtellingen');return}
+  const ms=Math.max(0,d-n),D=Math.floor(ms/864e5),T=Math.floor(ms/36e5)%24,M=Math.floor(ms/6e4)%60;
+  if(!w.querySelector('.nw-fliser')){delete w.dataset.g;w.innerHTML=`<span class="nw-fliser" aria-hidden="true"><span class="nw-f"><b></b><small></small></span><span class="nw-f"><b></b><small>timer</small></span><span class="nw-f"><b></b><small>min</small></span></span><span class="nw-til" aria-hidden="true">${GLIM}<span></span>${GLIM}</span>`}
+  w.querySelector('.nw-til span').textContent='igjen til '+til;w.querySelector('.nw-f small').textContent=D===1?'dag':'dager';
   [String(D),String(T).padStart(2,'0'),String(M).padStart(2,'0')].forEach((v,k)=>{const b=w.querySelectorAll('.nw-f b')[k];if(b.textContent!==v){const f=b.textContent!=='';b.textContent=v;if(f&&!calm()){b.classList.remove('flipp');void b.offsetWidth;b.classList.add('flipp')}}});
-  w.setAttribute('aria-label',`${D} ${D===1?'dag':'dager'}, ${T} ${T===1?'time':'timer'} og ${M} ${M===1?'minutt':'minutter'} til ${til}. Åpne nedtellingen`)}
+  w.setAttribute('aria-label',`${D} ${D===1?'dag':'dager'}, ${T} ${T===1?'time':'timer'} og ${M} ${M===1?'minutt':'minutter'} igjen til ${til}. Åpne nedtellingen`)}
 setInterval(()=>{if(!document.hidden&&mode==='hjem')wTegn()},15000);
 function season(){
   const n=new Date,y=n.getFullYear(),t=new Date(y,n.getMonth(),n.getDate());
-  const jul=t>=new Date(y,11,24)&&t<=new Date(y,11,26),ned=t>new Date(y,11,26)||t<=new Date(y,1,28);// Nedtellingen går alltid til julaften. Fra 1. juledag til tjuendedag (13. januar) står det «neste julaften», så det store tallet ikke virker feil.
-  const ja=new Date(t>new Date(y,11,24)?y+1:y,11,24),d=Math.round((ja-t)/864e5);
-  wNeste=t>new Date(y,11,24)||t<=new Date(y,0,13);wJul=d===0;wTegn();
+  const jul=t>=new Date(y,11,24)&&t<=new Date(y,11,26),ned=t>new Date(y,11,26)||t<=new Date(y,1,28);
+  wTegn();
   return jul?'jul':ned?'pakk':n.getMonth()>=9?'finn':'rolig';
 }
 const opne=()=>boxes().filter(b=>!b.closed&&inBox(b.id).length);
@@ -613,10 +678,11 @@ $('sam-vis').onclick=e=>{const v=e.target.closest('[data-sv]')?.dataset.sv;if(v)
 $('album').addEventListener('toggle',e=>{const d=e.target.closest?.('details.grpk');if(!d)return;d.open?samLukk.delete(d.dataset.k):samLukk.add(d.dataset.k);LS.set('samlukk',[...samLukk].join(','))},true);
 // ---- Nedtellingen: knappen på forsiden åpner et vindu med levende nedtelling og merkedager
 {const nd=$('nedt'),to=n=>String(n).padStart(2,'0'),DAG=864e5;let mal=0,tik=0,valgt=null;
- const merk=()=>{const n=new Date,y=n.getFullYear(),i=new Date(y,n.getMonth(),n.getDate()),Y=i>new Date(y,11,24)?y+1:y,a=new Date(Y,11,24);a.setDate(24-a.getDay()-21);
-  const l=[['Første søndag i advent',a,'Da tennes det første lyset.'],['Luciadagen',new Date(Y,11,13),'Lussekatter og lystog.'],['Lille julaften',new Date(Y,11,23),'Pynt treet, hvis dere ikke har gjort det.'],['Julaften',new Date(Y,11,24,17),'Kirkeklokkene ringer jula inn kl. 17.'],['Tjuendedag jul',new Date(i.getMonth()===11?y+1:y,0,13),'Jula er slutt. Tid for å pakke ned pynten.']];
+ const tidAv=(m,std)=>(m.md===std.md?m.tid:std.tid).split(':').map(Number);
+ const merk=()=>{const n=new Date,y=n.getFullYear(),i=new Date(y,n.getMonth(),n.getDate()),Y=i>new Date(y,11,24)?y+1:y,v=ntValg(),a=adventStart(Y),[ah,am]=tidAv(v.advent,NT0.advent),[jh,jm]=tidAv(v.jul,NT0.jul);a.setHours(ah,am);
+  const l=[['Første søndag i advent',a,'Da tennes det første lyset.'],['Luciadagen',new Date(Y,11,13),'Lussekatter og lystog.'],['Lille julaften',new Date(Y,11,23),'Pynt treet, hvis dere ikke har gjort det.'],['Julaften',new Date(Y,11,24,jh,jm),jh===17&&!jm?'Kirkeklokkene ringer jula inn kl. 17.':'Da starter jula.'],['Tjuendedag jul',new Date(i.getMonth()===11?y+1:y,0,13),'Jula er slutt. Tid for å pakke ned pynten.']];
   return l.filter(([,d])=>new Date(d.getFullYear(),d.getMonth(),d.getDate())>=i).sort((p,q)=>p[1]-q[1])};
- const UKE=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],MND=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'],dato=d=>`${UKE[d.getDay()]} ${d.getDate()}. ${MND[d.getMonth()]} ${d.getFullYear()}`;
+ const UKE=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],MND=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'],dato=d=>`${UKE[d.getDay()]} ${d.getDate()}. ${MND[d.getMonth()]} ${d.getFullYear()}`,kl=d=>d.getHours()||d.getMinutes()?` kl. ${d.getHours()}${d.getMinutes()?'.'+to(d.getMinutes()):''}`:'';
  const om=d=>{const n=new Date,i=new Date(n.getFullYear(),n.getMonth(),n.getDate()),x=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-i)/DAG);return x===0?'i dag':x===1?'i morgen':`om ${x} dager`};
  const TOM=d=>[`Bare ${d} netter igjen? Da rekker jeg å gjemme fjernkontrollen ${Math.max(1,Math.round(d/7))} ganger til. Hihi.`,'Jeg planlegger allerede hvor jeg skal gjemme pynten neste år. Ikke si det til noen.',d<25?'Nå er det nesten! Har dere funnet fram pynten? Trykk Finn fram, så sladrer jeg.':'Tips: Pakk ned pynten nå, så slipper dere å lete i desember. Jeg sier ikke hvem som gjemmer den.','Visste du? Jeg teller ned hele året. Det er det eneste jeg ikke jukser med.'][Math.floor(Math.random()*4)];
  function tegn(){const n=new Date,[navn,d]=valgt||[],ms=Math.max(0,mal-n);const D=Math.floor(ms/DAG),T=Math.floor(ms/36e5)%24,M=Math.floor(ms/6e4)%60,S=Math.floor(ms/1e3)%60;
@@ -624,10 +690,20 @@ $('album').addEventListener('toggle',e=>{const d=e.target.closest?.('details.grp
   sett('nt-d',String(D));sett('nt-t',to(T));sett('nt-m',to(M));sett('nt-s',to(S));
   if(ms===0){$('nt-sove').textContent=navn==='Julaften'?'God jul! 🎄 Klokkene har ringt jula inn.':'Det er i dag! 🎉';return}
   const nt=Math.max(0,Math.ceil((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/DAG));$('nt-sove').textContent=nt===0?'Det er i dag!':nt===1?'Bare én natt å sove!':`${nt} netter å sove`;
-  const y=n.getFullYear(),forrige=new Date(n>new Date(y,11,24,17)?y:y-1,11,24,17),jul=merk().find(m=>m[0]==='Julaften')[1],p=Math.min(100,Math.max(0,Math.round((n-forrige)/(jul-forrige)*100)));$('nt-bar').style.width=p+'%';$('nt-barp').textContent=`Dere er ${p} % av veien fram til julaften.`}
- function velg(m){valgt=m;mal=m[1];$('nt-h').textContent=m[0];$('nt-dato').textContent=dato(m[1])+(m[0]==='Julaften'?' kl. 17':'');
+  const jul=merk().find(m=>m[0]==='Julaften')[1],forrige=new Date(jul.getFullYear()-1,11,24,jul.getHours(),jul.getMinutes()),p=Math.min(100,Math.max(0,Math.round((n-forrige)/(jul-forrige)*100)));$('nt-bar').style.width=p+'%';$('nt-barp').textContent=`Dere er ${p} % av veien fram til julaften.`}
+ function velg(m){valgt=m;mal=m[1];$('nt-h').textContent=m[0];$('nt-dato').textContent=dato(m[1])+kl(m[1]);
   $('nt-liste').innerHTML=merk().map(([navn,d,tekst],k)=>`<li><button type="button" data-mi="${k}" aria-pressed="${navn===m[0]}"><b>${navn}</b><span>${dato(d)} · ${om(d)}</span><small>${tekst}</small></button></li>`).join('');tegn()}
- $('when').onclick=()=>{const l=merk();velg(l.find(m=>m[0]==='Julaften'));$('nt-tommy').textContent=TOM(Math.round((mal-new Date)/DAG));nd.showModal?.();clearInterval(tik);tik=setInterval(tegn,1000)};
+ const valgtMal=()=>{const v=ntValg(),{d}=ntMal(new Date,v),std=v[v.mal].md===NT0[v.mal].md;return v.mal==='advent'?[std?'Første søndag i advent':'Advent',d,'']:[std?'Julaften':'Jul',d,'']};
+ const iso=d=>`${d.getFullYear()}-${to(d.getMonth()+1)}-${to(d.getDate())}`;
+ function ntSett(){const v=ntValg(),m=v[v.mal],{d}=ntMal(new Date,v);
+  $('nt-mal').querySelectorAll('[data-mal]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mal===v.mal));$('nt-dt').value=iso(d);$('nt-kl').value=m.tid;
+  $('nt-std').textContent=v.mal==='jul'?'Standard er julaften 24. desember kl. 17.':'Standard er første søndag i advent kl. 00.';$('nt-null').hidden=m.md===NT0[v.mal].md&&m.tid===NT0[v.mal].tid}
+ function ntLagre(f){const v=ntValg();f(v);LS.set('nedt',JSON.stringify(v));wTegn();velg(valgtMal());ntSett()}
+ $('nt-mal').onclick=e=>{const b=e.target.closest('[data-mal]');if(b)ntLagre(v=>{v.mal=b.dataset.mal})};
+ $('nt-dt').onchange=e=>{const x=e.target.value;if(!/^\d{4}-\d\d-\d\d$/.test(x))return;ntLagre(v=>{const m=v[v.mal],md=x.slice(5);m.md=v.mal==='advent'&&md===iso(adventStart(+x.slice(0,4))).slice(5)?'':md})};
+ $('nt-kl').onchange=e=>{const x=e.target.value;if(/^\d\d:\d\d/.test(x))ntLagre(v=>{v[v.mal].tid=x.slice(0,5)})};
+ $('nt-null').onclick=()=>{ntLagre(v=>{v[v.mal]={...NT0[v.mal]}});$('nt-mal').querySelector('[aria-pressed=true]').focus()};
+ $('when').onclick=()=>{velg(valgtMal());ntSett();$('nt-tommy').textContent=TOM(Math.round((mal-new Date)/DAG));nd.showModal?.();clearInterval(tik);tik=setInterval(tegn,1000)};
  nd.addEventListener('close',()=>clearInterval(tik));$('nt-lukk').onclick=nd.querySelector('.nt-x').onclick=()=>nd.close();
  nd.addEventListener('click',e=>{if(e.target===nd)nd.close();const b=e.target.closest('[data-mi]');if(b)velg(merk()[+b.dataset.mi])});
  $('nt-del').onclick=async()=>{const t=`${$('nt-sove').textContent} til ${valgt[0].toLowerCase()}! 🎄 Følg nedtellingen i Christ-Mess?`;try{if(navigator.share){await navigator.share({title:'Christ-Mess?',text:window.JP?JP.t(t):t,url:HOME});return}}catch(e){if(e?.name==='AbortError')return}copy(t+' '+HOME,'Nedtellingen er kopiert')};
@@ -641,6 +717,7 @@ pakk:['Pakk ned, og ikke jukse!','<ol><li>Trykk <b>Start en ny eske</b>.</li><li
 finn:['Hvor ble det av …?','<p>Skriv hva du leter etter, for eksempel <b>stjerne</b>. Jeg sladrer om hvilken eske det ligger i, og hvor eska står.</p><p>Fant du det? Trykk <b>Funnet</b>. Og nei, det var ikke jeg som gjemte det.</p>'],
 samling:['Skattkammeret!','<p>Trykk på en ting for å endre navn, rom, antall eller tilstand. Ødelagt? Jeg var ikke der. Ærlig!</p><p><b>Ta bilde</b> åpner Nisselinsa. Den ser nesten like mye som meg.</p>'],
 handle:['Handlelista (ikke ønskelista!)','<p>Her havner det som er ødelagt, borte eller trenger reparasjon, pluss det dere skriver selv.</p><p>Prøv å fikse før dere kjøper nytt. Trykk <b>Fikset</b> eller <b>Funnet</b>, eller <b>Del lista</b>.</p>'],
+jukeboks:['Rock and roll, nissestil!','<p>Trykk på en sang, eller tast <b>A</b> eller <b>B</b> og så et tall, slik som på ekte jukebokser. Velger du flere, havner de i køen.</p><p><b>Avvis</b> hopper til neste sang. Teksten står på skjermen, så alle kan synge med. Jeg synger høyest. Og falskest.</p>'],
 koder:['Hemmelige nissekoder','<p>Skriv koden på eska med tusj, eller skriv ut merkelapper med QR-kode.</p><p>Skann koden neste jul, så ser du hva som er i eska uten å åpne den. Nissemagi!</p>']};
 const HJELP=[
 ['hva','Hva betyr Christ-Mess?','Navnet er en spøk. Jula blir lett et rot, og rot heter «mess» på engelsk. Spørsmålstegnet er ironien: her blir det nettopp ikke rot. Christ-Mess? er et sted å holde orden på julepynten: hva som ligger i hvilken eske, og hvor eska står. Neste jul søker du, så sier jeg hvor du finner det.'],
@@ -648,6 +725,7 @@ const HJELP=[
 ['finn','Hvordan finner jeg en ting raskt?','Trykk på forstørrelsesglasset øverst, og skriv hva du leter etter. Søket leter i pynten, eskene, handlelista og hjelpen.'],
 ['bilde','Hvordan legger jeg inn pynt med bilde?','Åpne <b>Samlingen</b> og trykk <b>Ta bilde</b>. Nisselinsa foreslår hva det er, og ingenting lagres før du godkjenner det.'],
 ['se','Teksten er for liten, eller skjermen beveger seg for mye.','Trykk på hjelpemiddel-knappen øverst. Der kan du gjøre teksten større, få sterkere kontrast, slå av snø og bevegelse, få siden lest opp og velge nynorsk eller bokmål.'],
+['jukeboks','Hvor finner jeg jukeboksen og julesangene?','Åpne menyen øverst til venstre, og velg <b>Jukeboksen</b> under <b>Moro og kultur</b>. Du kan også trykke på musikknappen og så <b>Åpne jukeboksen</b>. Der står teksten til alle versene.'],
 ['lagres','Hvor lagres pynten?','Pynten lagres i Claude, sammen med denne siden.']];
 const tmB=$('tommy'),tmP=$('tm'),tale=window.speechSynthesis;
 function tmVis(vis){tmP.hidden=!vis;tmB.setAttribute('aria-expanded',vis);if(!vis){tale?.cancel();return}

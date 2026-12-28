@@ -3,6 +3,24 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 6 – 2026-12-28 (jukeboksen, nedtelleren og kikk-ruta)
+Versjon: jukeboksen er nå en egen side med seks julesanger. Mekanikken henter platene, og siden har kø, kreditt, tastatur (A/B + tall) og allsangtekst med alle versene. Du finner den under Moro og kultur i menyen, eller via musikknappen og «Åpne jukeboksen». Nedtelleren viser bare «igjen til jul» eller «igjen til advent». I vinduet kan man velge advent eller jul og endre tidspunktet. Kikk-ruta i innloggingen har «Ok», og «Opprett konto» står rett under.
+Kjørt med `npm run brukertest`: alle 16 oppgavene ble fullført, med 74 ✓ og 0 ✗. `npm test` ga 212 ok.
+
+**Rettet i denne runden**
+- 🔧 **M** Tante: jukeboksen var et lite vindu med tre sanger og uten tekst. Nå er den en egen side. Linjen som synges, lyser opp i takt med musikken, og allsangen kan vises i fullskjerm på TV-en.
+- 🔧 **M** Onkel (mobil, meldt av prosjekteier med skjermbilde): kikk-ruta gikk fra kant til kant uten luft. Nå er den et kort med luft rundt. Knappen heter «Ok», og «Opprett konto» står rett under.
+- 🔧 **L** Bestemor og Bestefar: nedtelleren hadde mye tekst og var skjev. Nå står det bare «igjen til jul», og flisene er like store. Målt: den står midt på skjermen med minst 12 px luft til overskriften på 320, 360, 390, 768 og 1280 px, og ved 160 % zoom.
+- 🔧 **L** Bestemor: komponistnavnene på sangstripene var 12,5 px. Nå er de 13 px.
+
+**Nytt i denne runden**
+- ✅ Tante: «Deilig er jorden» starter når plata er hentet og nålen er senket (målt i nettleseren).
+- ✅ Felles: alle knappene i jukeboksen er minst 44 × 44 px, og siden ruller ikke sidelengs på 320–1280 px.
+- ✅ Rolig side og redusert bevegelse: mekanikken står stille, og platene byttes uten animasjon.
+- ✅ Pappa: musikken kan fortsatt skrus av og på fra topplinja, og minispilleren styrer den samme spilleren som jukeboksen.
+- ⏳ **L** Søster (320 px): tastaturet i jukeboksen går over to rader. Det virker, men ser mindre ut som en ekte jukeboks.
+- 💬 Felles: skal sangene ha sang (vokal)? Det krever egne opptak (for eksempel familien eller et kor) eller lisens for innspillinger. Se svaret om opphavsrett i PR-en.
+
 ## Runde 5 – 2026-12-28 (menyen etter alternativ A fra Gemini)
 Versjon: menyen er bygd om etter alternativ A, «Julehuset», fra fase 10. Øverst ligger Min konto. Så kommer Pynt med Handlelista, Merkelapper og tusjmal, Kappleiken og Nedtelling og merkedager, og fire grupper som er på vei. Deretter sideinnstillinger og hjelpemidler med store knapper og brytere, og nederst Hjelp fra Tommy og Personvern. «Tilbakestill» ligger under «Avansert».
 Kjørt med `npm run brukertest`: alle 16 oppgavene ble fullført, med 73 ✓ og 0 ✗.
