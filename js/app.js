@@ -128,7 +128,26 @@ function home(){
   const n=need().length+extra().length;
   $('mods').innerHTML=[['data-go="pakk"','pakk','Pakk ned',opne().length?`${opne().length} åpen${opne().length>1?'e esker':' eske'}`:'Én eske om gangen'],['data-go="finn"','finn','Finn fram',inn?`${ting(inn)} i ${D.boxes.size===1?'1 eske':D.boxes.size+' esker'}`:'Søk eller skann en eske'],['data-lens="ny"','linse','Nisselinsa',cands.length?`${cands.length} venter på godkjenning`:'Pek på pynten, så kjenner jeg den igjen'],['data-go="samling"','samling','Samlingen',D.items.size?ting(D.items.size):'Alt dere har, i kategorier'],['data-go="handle"','handle','Handlelista',n?`${ting(n)} å skaffe`:'Ødelagt eller borte havner her'],['data-go="koder"','koder','Koder og QR','Tusjkoder og merkelapper']].map(([a,i,t,u])=>`<button ${a}><img src="img/merke/cm-ikon-${i}-fylt.svg" alt="" width="64" height="64"><b>${t}</b><small>${u}</small></button>`).join('');
   $('wipe').hidden=!D.items.size&&!D.boxes.size&&!D.shop.size;
+  karLag(ting);
 }
+// Karusell på forsiden: årstidskortet først, så de viktigste tjenestene. Sveip, piler, prikker eller piltaster. Går ikke av seg selv, så alle rekker å lese.
+const KS=$('kar-spor');let kI=0,kT;
+const KAR=[['linse','Nisselinsa','Pek, knips, ferdig','Pek kameraet på pynten, så kjenner Tommy den igjen og foreslår navn og kategori. Du godkjenner alt før det lagres.','Åpne Nisselinsa','data-lens="ny"'],
+ ['samling','Samlingen vår','Alt dere eier, med bilde','Bla i kategorier, se hva som står framme og hva som ligger i eske. Trykk på et bilde for å se det stort.','Se samlingen','data-go="samling"'],
+ ['finn','Finn fram','Finn alt igjen neste jul','Søk etter pynten, eller skann QR-koden på eska. Da ser du med en gang hva som ligger hvor.','Finn fram pynten','data-go="finn"'],
+ ['koder','Koder og QR','Esker med navn','Hver eske får en kode som TRE 1 til tusjen, og en QR-lapp du kan skrive ut og feste på eska.','Lag merkelapper','data-go="koder"'],
+ ['handle','Handlelista','Det som mangler','Er noe ødelagt eller borte, havner det her. Da vet du hva som må skaffes før neste jul.','Åpne handlelista','data-go="handle"']];
+function karLag(ting){const f=KS.firstElementChild;while(f.nextSibling)f.nextSibling.remove();
+  f.insertAdjacentHTML('afterend',KAR.map(([i,e,t,p,k,a])=>`<div class="kar-ark" role="group" aria-roledescription="lysbilde"><p class="kar-e"><img src="img/merke/cm-ikon-${i}-fylt.svg" alt="" width="34" height="34">${e}${i==='samling'&&D.items.size?` <small>${ting(D.items.size)}</small>`:''}</p><h2 class="kar-t">${t}</h2><p class="kar-p">${p}</p><div class="cta"><button class="go" ${a}>${k}</button></div></div>`).join(''));
+  $('kar-prikker').innerHTML=[...KS.children].map((x,n)=>`<button type="button" data-kar="${n}" aria-label="Vis ${n+1} av ${KS.children.length}: ${esc(x.querySelector('h1,h2').textContent)}"></button>`).join('');
+  $('kar-nav').hidden=false;KS.scrollLeft=kI*KS.clientWidth;karVis()}
+function karVis(n){const a=[...KS.children];kI=n??Math.max(0,Math.min(a.length-1,Math.round(KS.scrollLeft/(KS.clientWidth||1))));
+  a.forEach((x,n)=>{x.inert=n!==kI;x.setAttribute('aria-label',`${n+1} av ${a.length}`)});$('kar-prikker').querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-current',n===kI))}
+function karTil(n){const l=KS.children.length;kI=(n+l)%l;KS.scrollTo({left:kI*KS.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});karVis(kI)}
+KS.addEventListener('scroll',()=>{clearTimeout(kT);kT=setTimeout(karVis,90)},{passive:true});
+$('kar-forr').onclick=()=>karTil(kI-1);$('kar-neste').onclick=()=>karTil(kI+1);$('kar-prikker').onclick=e=>{const b=e.target.closest('[data-kar]');if(b)karTil(+b.dataset.kar)};
+$('kar').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();karTil(kI+(e.key==='ArrowRight'?1:-1))}});
+addEventListener('resize',()=>{KS.scrollLeft=kI*KS.clientWidth});
 
 function fly(from,to,text){
   if(calm()||!from||!to)return;const a=from,b=to.getBoundingClientRect(),e=document.createElement('div');e.className='fly';e.textContent=text;(document.querySelector('dialog[open]')||document.body).append(e);

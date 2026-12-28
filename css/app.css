@@ -232,3 +232,35 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 
 /* Samlingen: trykk på bildet for fullskjerm */
 .kort{position:relative;display:grid}.kort>.card{height:100%}.zoom{position:absolute;z-index:1;top:8px;left:8px;right:8px;aspect-ratio:1;padding:0;border:0;border-radius:12px;background:none;cursor:zoom-in;min-height:0}.zoom::after{content:"";position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:50%;background:rgba(15,25,23,.55) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272.2%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%2710.5%27 cy=%2710.5%27 r=%276%27/%3E%3Cpath d=%27M15 15l5 5M10.5 8v5M8 10.5h5%27/%3E%3C/svg%3E") center/18px no-repeat}#album.liste .zoom{top:50%;left:6px;right:auto;width:48px;height:48px;translate:0 -50%;border-radius:10px}#album.liste .zoom::after{width:20px;height:20px;right:-5px;bottom:-5px;background-size:12px}#storbilde{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:max(16px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));border:0;border-radius:0;background:#0b1210f0;color:#fff;cursor:zoom-out}#storbilde[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}#storbilde::backdrop{background:#000c}#sb-img{max-width:100%;max-height:calc(100dvh - 110px*var(--z,1));object-fit:contain;border-radius:8px}#sb-h{margin:0;font-weight:600;font-size:calc(17px*var(--z,1));text-align:center}.sb-x{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;width:calc(48px*var(--z,1));height:calc(48px*var(--z,1));padding:0;border-radius:50%;border:0;background:#ffffff26;color:#fff;font-size:calc(28px*var(--z,1));line-height:1}
+
+/* Topplinja: større med logo øverst på siden, litt mindre når man ruller nedover (.rullet settes av app.js) */
+:root{--barh:76px}:root.rullet{--barh:58px}
+#bar{height:var(--barh);transition:background .4s,height .25s ease}#sok{top:calc(var(--barh) + 2px)}
+.view:not([data-v=hjem]){padding-top:76px}#nav button{white-space:nowrap}
+.brand{font-size:26px;gap:10px;transition:font-size .25s ease}.b-logo{width:46px;height:46px;flex:none;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.22);transition:width .25s ease,height .25s ease}
+.rullet .brand{font-size:20px}.rullet .b-logo{width:34px;height:34px;border-radius:9px}
+@media(max-width:1500px){.sett span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sett button{width:44px}}
+@media(max-width:1280px){.brand{font-size:22px}.b-logo{width:40px;height:40px}}
+@media(max-aspect-ratio:1/1){.hi{top:92px}}
+/* Mobil: to rader øverst (logo og navn, så verktøy og Min konto), én smal rad med bare logoen når man ruller */
+@media(max-width:480px){:root{--barh:108px}:root.rullet{--barh:58px}
+ #bar{flex-wrap:wrap;align-content:center;row-gap:0;padding:0 12px}#bar .brand{flex:1 0 100%;font-size:23px;gap:9px;padding:4px 2px}.b-logo{width:40px;height:40px;border-radius:11px}
+ #verktoy{flex:1 1 100%;margin:0;display:flex;justify-content:space-between;align-items:center}
+ .rullet #bar{flex-wrap:nowrap}.rullet #bar .brand{flex:0 0 auto}.rullet .b-navn{display:none}.rullet .b-logo{width:32px;height:32px;border-radius:9px}.rullet #verktoy{flex:0 1 auto;margin-left:auto;justify-content:flex-end}
+ .view:not([data-v=hjem]){padding-top:112px}.hi{top:122px}}
+@media(max-width:365px){.b-ord{position:static;width:auto;height:auto;overflow:visible;clip-path:none}#bar .brand{font-size:21px}}
+@media(prefers-reduced-motion:reduce){#bar,.brand,.b-logo{transition:none}}
+/* Karusell på forsiden */
+.kar-spor{display:flex;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.kar-spor::-webkit-scrollbar{display:none}
+.kar-ark{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+.kar-e{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}.kar-e img{width:34px;height:34px;flex:none}.kar-e small{color:inherit;opacity:.8;font-size:14px;letter-spacing:0;text-transform:none;font-weight:500}
+.kar-t{font-family:var(--ser);font-weight:400;font-size:clamp(34px,4.6vw,58px);line-height:1.1;margin-bottom:14px;text-wrap:balance}.kar-p{font-size:19px;max-width:34ch;text-wrap:pretty}
+@media(max-aspect-ratio:1/1){.kar-t{font-size:clamp(32px,8.6vw,52px);margin-bottom:10px}.kar-p{font-size:17.5px}}
+.kar-nav{display:flex;align-items:center;gap:4px;margin-top:18px}
+.kar-pil{width:48px;height:48px;padding:0;border-radius:50%;border:2px solid var(--gold);background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.kar-pil svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.kar-prikker{display:flex}.kar-prikker button{width:26px;height:44px;min-width:0;padding:0;border:0;background:none;display:inline-flex;align-items:center;justify-content:center}
+.kar-prikker button::before{content:"";width:11px;height:11px;border-radius:6px;background:var(--ink);opacity:.45;box-shadow:0 0 0 1.5px rgba(0,0,0,.25);transition:width .25s}
+.kar-prikker button[aria-current=true]{width:40px}.kar-prikker button[aria-current=true]::before{width:30px;opacity:1;background:repeating-linear-gradient(-45deg,var(--red) 0 5px,#fff 5px 10px)}
+/* Tommy-tittelen: lesbar tekst med polkagris-stripe under */
+#tm h2{color:var(--ink)}#tm h2::after{content:"";display:block;width:min(230px,85%);height:8px;margin-top:6px;border-radius:4px;background:repeating-linear-gradient(-45deg,var(--red) 0 7px,#fff 7px 14px);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--red) 70%,transparent)}
