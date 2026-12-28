@@ -69,6 +69,7 @@ pc=await cap();await pc.click('[data-steg=ny]');await pc.fill('#k-e','c@x.no');a
 ok('uten nøkkel: ingen token',(await(async()=>{DB.cap='x';const q=await side();await q.click('#k-gjest');await q.waitForSelector('#oppsett:visible');await q.c.close();return DB.cap===undefined||DB.cap===null})()));
 // 5) bare det som er koblet til, mobil, uten nett, avbrutt, utløpt
 DB.ext={google:false,email:true};let pe=await side({viewport:{width:375,height:667}});await pe.click('[data-steg=ny]');ok('bare det som er koblet til',!await pe.isVisible('#k-med')&&await pe.isVisible('#kf'));DB.ext={google:true,email:true};await pe.c.close();
+DB.treg=1500;let pt=await side({viewport:{width:375,height:667}});await pt.click('[data-steg=inn]');const tomt=!await pt.isVisible('#k-med');await pt.waitForSelector('#k-med button:visible',{timeout:6000}).catch(()=>{});ok('treg forbindelse: Google-knappen og e-postfeltet dukker opp når svaret kommer',tomt&&await pt.isVisible('#k-med button')&&await pt.isVisible('#kf'));DB.treg=0;await pt.c.close();
 let pm=await side({viewport:{width:375,height:720},colorScheme:'light'});await pm.waitForTimeout(600);await pm.screenshot({path:o+'l-mob1.png'});await pm.click('[data-steg=ny]');await pm.waitForTimeout(300);await pm.screenshot({path:o+'l-mob2.png'});ok('bredde mobil',await pm.evaluate(()=>document.documentElement.scrollWidth)<=375);await pm.c.close();
 DB.nede=true;let pn=await side();ok('uten nett: forklares',/kontakt/.test(await pn.innerText('#k-feil')));DB.nede=false;await pn.c.close();
 let pa=await side({},'?error=access_denied');ok('avbrutt innlogging',/avbrutt/.test(await pa.innerText('#k-feil')));await pa.c.close();
@@ -92,4 +93,10 @@ let pi=await side({viewport:{width:390,height:844},userAgent:UA,isMobile:true,ha
 ok('app: iPhone ser knappen',await pi.isVisible('#ko-inst'));await pi.tap('#ko-inst');const iv=await pi.innerText('#ko-ios');
 ok('app: iPhone får forklaring med Safari-menyen',await pi.isVisible('#ko-ios')&&/Del-knappen/.test(iv)&&/Legg til på Hjem-skjerm/.test(iv));
 await pi.screenshot({path:o+'l-app-ios.png'});console.log('   ',await pi.innerText('#ko-app'));await pi.c.close()}
+// --- topplinja: én rad på mobil, Min konto alltid på skjermen, ingenting overlapper
+{const pb=await side({viewport:{width:390,height:800},sprak:'nn'});await pb.click('#k-gjest');await pb.waitForSelector('#oppsett:visible');await pb.click('#o-start');await inne(pb);const feil=[];
+for(const w of[320,360,375,390,412,480,768,901,1024,1180,1280,1366,1920])for(const y of[0,700]){await pb.setViewportSize({width:w,height:800});await pb.evaluate(y=>scrollTo(0,y),y);await pb.waitForTimeout(350);
+ const r=await pb.evaluate(()=>{const g=s=>document.querySelector(s).getBoundingClientRect(),n=document.getElementById('nav'),b=document.getElementById('bar');return{h:g('#bar').height,k:g('#b-konto'),br:g('#bar .brand'),v:g('#verktoy'),bunn:getComputedStyle(n).position==='fixed',nav:n.scrollWidth-n.clientWidth,over:b.scrollWidth-b.clientWidth}});
+ if(r.k.right>w+1||r.k.left<0||r.over>0||r.br.right>r.v.left+1||(!r.bunn&&r.nav>1)||(w<=480&&r.h>70))feil.push(w+(y?' rullet':' øverst'))}
+ok('topplinje: én rad på mobil, Min konto alltid synlig og ingen overlapp (320–1920 px)'+(feil.length?' – feil: '+feil.join(', '):''),!feil.length);await pb.c.close()}
 await close()})().catch(e=>{console.log('STOPP',e.message.slice(0,600));process.exit(1)})
