@@ -14,7 +14,7 @@ input,select,textarea{font:400 17px/1.3 Figtree,sans-serif;color:var(--ink);back
 #bar{position:fixed;inset:0 0 auto;z-index:20;height:60px;display:flex;align-items:center;gap:10px;padding:0 max(18px,env(safe-area-inset-left));transition:background .4s}
 #bar::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(var(--scrim),.82),rgba(var(--scrim),.5) 60%,transparent)}body:not([data-v=hjem]) #bar::before,.rullet #bar::before{background:var(--bar);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .brand{border:0;background:none;padding:6px 4px;font-size:20px;white-space:nowrap}#nav{display:flex;gap:2px;margin:0 auto}#nav button{border:0;background:none;font-weight:500;padding:9px 13px;gap:7px}#nav svg,.sett svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}#nav svg{width:20px;height:20px}
-#nav [aria-current]{background:var(--ink);color:var(--bg)}.sett{display:flex;gap:4px}.sett button{border:0;background:none;padding:9px 10px;font-size:14px;font-weight:500}.sett [aria-pressed=true] .av{display:none}.sett [aria-pressed=false]{opacity:.75}[data-t=dag] .sol,[data-t=natt] .mane{display:none}
+#nav [aria-current]{background:var(--ink);color:var(--bg)}.sett{display:flex;gap:4px}.sett button{border:0;background:none;padding:9px 10px;font-size:14px;font-weight:500}.sett [aria-pressed=true] .av{display:none}.sett [aria-pressed=false]{opacity:.75}
 body[data-v=hjem] #bar{text-shadow:0 0 12px rgba(var(--scrim),.8)}
 @media(max-width:1180px){.sett span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sett button{width:44px}}
 @media(max-width:900px){:root{--nav:66px}#nav{position:fixed;inset:auto 0 0;margin:0;background:var(--bar);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:5px 6px calc(5px + env(safe-area-inset-bottom));justify-content:space-around;border-top:1px solid var(--line)}#nav button{flex:1;flex-direction:column;gap:2px;font-size:12.5px;padding:6px 2px;min-height:54px;text-shadow:none}#nav [aria-current]{background:none;color:var(--red)}[data-t=natt] #nav [aria-current]{color:var(--gold)}.n-handle{display:none!important}.sett{margin-left:auto}body{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom))}#nav .n-linse{color:var(--ink)}#nav .n-linse svg{width:44px;height:30px;padding:4px;margin-top:-4px;background:var(--red);color:#fff;border-radius:15px}#nav svg{width:24px;height:24px}}
@@ -117,10 +117,7 @@ body::after{content:"";display:block;height:96px}
 #hjelp h2,#hm h2{margin:0 0 10px;font-family:var(--ser)}#hjelp h3,#hm h3{font-size:16px;margin:18px 0 8px}
 #hj-faq details{border-bottom:1px solid var(--line)}#hj-faq summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px;display:flex;align-items:center}#hj-faq p{margin:0 0 12px;line-height:1.5}#hjelp ol{padding-left:22px;line-height:1.5}
 .valg{display:flex;flex-wrap:wrap;gap:6px}.valg button{min-height:44px;padding:8px 14px;border-radius:12px}.valg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.hm-l{margin:0 0 6px;font-weight:600}.hm-bryt{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:8px}.hm-bryt input{width:22px;height:22px;flex:none}
-.hm-rad{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.hm-rad button{min-height:44px}
-#hm .hm-sett{flex-wrap:wrap;margin-top:8px}#hm .hm-sett button{width:auto;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--soft);display:flex;align-items:center;gap:8px}
-#hm .hm-sett span{position:static;width:auto;height:auto;overflow:visible;clip-path:none}#hm .acts,#hjelp .acts{margin-top:18px}
+.hm-l{margin:0 0 6px;font-weight:600}#hjelp .acts{margin-top:18px}
 .kontrast{--mut:#2c3a35;--line:#62756e}.kontrast[data-t=natt]{--mut:#ebe4d6;--line:#9aaca5}
 .kontrast #bar::before{background:var(--panel)!important;backdrop-filter:none!important}.kontrast :focus-visible{outline:3px solid #f0a400!important;outline-offset:2px}
 .kontrast button,.kontrast input,.kontrast select,.kontrast textarea{border-color:var(--ink)}.kontrast .say p,.kontrast #tm{box-shadow:0 0 0 2px var(--ink)}
@@ -279,18 +276,48 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 /* Når teksten er forstørret på mobil, er det ikke plass til ordmerket. Da vises bare logoen, så den aldri dekker menyknappen */
 @container (max-width:127px){#bar .b-navn{display:none}}@container (max-width:47px){#bar .b-logo{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){.b-meny,.b-meny svg,#verktoy svg,.b-navn{transition:none}}
-/* Menyen: skuff fra venstre med Min konto, sideinnstillinger, hjelpemidler og hjelp */
-#hm.meny{position:fixed;inset:0 auto 0 0;margin:0;width:min(380px,90vw);height:100dvh;max-height:none;border-radius:0 22px 22px 0;padding:0 0 calc(18px + env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;box-shadow:12px 0 40px rgba(0,0,0,.3)}
+/* Menyen, alternativ A «Julehuset» fra fase 10: Min konto, modulene, sideinnstillinger, hjelpemidler og hjelp i én kolonne. Alle rader er minst 48 px høye. Bredde og høyde i % (ikke vw/dvh), så skuffen får plass også med forstørret tekst */
+#hm.meny{position:fixed;inset:0 auto 0 0;margin:0;width:min(360px,82%);height:100%;max-height:none;border-radius:0 22px 22px 0;padding:0 0 calc(18px + env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;box-shadow:12px 0 40px rgba(0,0,0,.3)}
 #hm.meny[open]{animation:m-inn .34s cubic-bezier(.2,.8,.3,1)}@keyframes m-inn{from{transform:translateX(-100%)}}
-.m-topp{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 12px 10px 20px;background:var(--panel);border-bottom:1px solid var(--line)}#hm .m-topp h2{margin:0;font-size:26px}
-.m-x{width:46px;height:46px;min-width:0;padding:0;border-radius:50%;font-size:28px;line-height:1}
-.m-del{padding:2px 20px 16px;border-bottom:1px solid var(--line)}#hm .m-del h3{display:flex;align-items:center;gap:9px;font-size:13.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 0 10px}#hm .m-del h3 .uik{width:21px;height:21px;color:var(--ink)}
-#hm .hm-l{margin:12px 0 6px}#hm .hm-l:first-of-type{margin-top:0}#hm .hm-sett{margin-top:0}
-.m-rad{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:10px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font:inherit;font-weight:600;text-align:left;color:var(--ink);text-decoration:none;cursor:pointer}.m-rad+.m-rad{margin-top:8px}
-.m-pil{font-size:24px;line-height:1;opacity:.6}#hm .acts{padding:16px 20px 0;margin:0}
-/* Nedtelleren: midt under topplinja på forsiden. Den ruller med siden og følger ikke med nedover */
-.when-rad{position:absolute;z-index:3;top:calc(var(--bar0) + 10px);left:0;right:0;margin:0;display:flex;justify-content:center;pointer-events:none}
-.hero #when{pointer-events:auto;font:inherit;display:inline-flex;align-items:center;gap:12px;margin:0;padding:7px 8px 7px 14px;min-height:58px;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--gold) 80%,transparent);background:color-mix(in srgb,var(--panel) 84%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);box-shadow:0 10px 28px rgba(0,0,0,.25);cursor:pointer;transition:transform .2s;text-shadow:none}
+.m-topp{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:6px 10px 6px 18px;background:var(--panel);border-bottom:1px solid var(--line)}#hm .m-topp h2{margin:0;font-size:26px}
+.m-x{width:48px;height:48px;min-width:0;padding:0;border-radius:14px;font-size:28px;line-height:1;background:var(--soft)}
+.m-del{padding:2px 16px 14px;border-bottom:1px solid var(--line);container-type:inline-size}
+#hm .m-del h3{font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:14px 2px 8px}
+#hm .hm-l{margin:12px 2px 6px;font-size:14px;color:var(--mut)}#hm h3+.hm-l{margin-top:0}
+.m-tx{display:flex;flex-direction:column;flex:1;min-width:0;text-align:left;line-height:1.25}.m-tx small{font-size:13px;font-weight:500;color:var(--mut);margin-top:2px}.m-t{font-weight:700}
+/* Modulgruppene: Pynt er åpen, de andre forteller hva som kommer */
+.m-mod{border:1px solid var(--line);border-radius:14px;background:var(--soft);margin-top:8px;overflow:hidden}
+.m-mod summary,.m-avansert summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px 8px 14px;cursor:pointer;list-style:none}.m-mod summary::-webkit-details-marker,.m-avansert summary::-webkit-details-marker{display:none}
+.m-prikk{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none}
+.m-merke{flex:none;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--gold);color:var(--gold);white-space:nowrap}.m-aktiv{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.m-chev{flex:none;width:9px;height:9px;margin:0 5px 3px 3px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);opacity:.7;transition:transform .2s}.m-mod:not([open]) .m-chev,.m-avansert:not([open]) .m-chev{transform:rotate(-45deg);margin-bottom:0}
+.m-under,.m-snart p{border-top:1px solid var(--line);background:var(--panel)}
+.m-u{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:48px;padding:8px 14px;border:0;border-radius:0;background:none;font:inherit;font-weight:600;color:var(--ink);text-align:left}
+.m-under .m-u+.m-u{border-top:1px solid var(--line)}.m-u .uik,.m-rad .uik{width:22px;height:22px}
+.m-tal{flex:none;min-width:26px;padding:2px 8px;border-radius:999px;background:var(--red);color:#fff;font-size:13px;text-align:center}.m-hoyre{flex:none;color:var(--mut);font-weight:500}
+.m-snart p{margin:0;padding:10px 14px 14px;color:var(--mut);line-height:1.45}
+/* Segmentknapper for språk, dag eller natt og tekststørrelse. Ved stor tekst blir tekststørrelsen 2 × 2 */
+#hm .m-seg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#hm .m-seg4{grid-template-columns:repeat(4,1fr)}
+#hm .m-seg button{min-height:48px;padding:6px 8px;flex-direction:row;align-items:center;justify-content:center;text-align:center;gap:6px;border-radius:12px;background:var(--panel)}
+#hm .m-seg [aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+@container (max-width:250px){#hm .m-seg4{grid-template-columns:repeat(2,1fr)}}@container (max-width:170px){#hm .m-seg{grid-template-columns:1fr}}
+/* Brytere for sterk kontrast og rolig side */
+.m-bryt{display:flex;align-items:center;gap:12px;min-height:52px;margin-top:8px;padding:8px 12px 8px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);font-weight:600;cursor:pointer}
+.m-bryt input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:52px;min-width:52px;height:30px;min-height:0;padding:0;margin:0;border-radius:999px;border:2px solid var(--mut);background:var(--panel);cursor:pointer;transition:background .2s}
+.m-bryt input::before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--mut);transition:transform .2s}
+.m-bryt input:checked{background:var(--ok);border-color:var(--ok)}.m-bryt input:checked::before{transform:translateX(22px);background:var(--bg)}
+.m-kort{margin-top:8px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+#hm .m-trygg,#hm #hm-li{margin:8px 2px 0;font-size:13.5px}
+/* Hjelp fra Tommy og personvern nederst. «Tilbakestill» ligger under «Avansert», så ingen trykker på den ved et uhell */
+.m-bunn{border-bottom:0;padding-top:14px}
+.m-rad{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:8px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font:inherit;font-weight:600;text-align:left;color:var(--ink);text-decoration:none;cursor:pointer}.m-rad+.m-rad{margin-top:8px}
+.m-tommy{min-height:60px;padding-left:8px;border:2px solid var(--gold)}.m-tommy img{flex:none;width:40px;height:40px;object-fit:contain}
+.m-pv{background:none;border-color:transparent}
+.m-pil{font-size:24px;line-height:1;opacity:.6}
+.m-avansert{margin-top:6px}.m-avansert summary{min-height:48px;padding:0 14px;color:var(--mut);font-weight:600}.m-avansert summary .m-chev{margin-left:auto}.m-avansert p{margin:0 14px 8px}.m-avansert button{margin:0 14px 6px;min-height:48px}
+/* Nedtelleren: midt under topplinja på forsiden. Den ruller med siden og følger ikke med nedover. Se regelen for stor tekst etter flisene */
+.when-rad{position:absolute;z-index:3;top:calc(var(--bar0) + 10px);left:0;right:0;margin:0;display:flex;justify-content:center;pointer-events:none;container-type:inline-size}
+.hero #when{pointer-events:auto;font:inherit;display:inline-flex;max-width:calc(100% - 16px);align-items:center;gap:12px;margin:0;padding:7px 8px 7px 14px;min-height:58px;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--gold) 80%,transparent);background:color-mix(in srgb,var(--panel) 84%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);box-shadow:0 10px 28px rgba(0,0,0,.25);cursor:pointer;transition:transform .2s;text-shadow:none}
 .hero #when:hover{transform:translateY(-2px)}
 .nw-over{display:flex;align-items:center;gap:7px;font-family:var(--ser);font-size:15.5px;line-height:1.15;text-align:left;max-width:7.2em}
 .nw-glim{width:17px;height:17px;flex:none;fill:var(--gold);stroke:none}
@@ -302,6 +329,8 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 .nw-god{display:flex;align-items:center;gap:8px;font-family:var(--ser);font-size:19px;padding-right:6px}
 .hi{top:calc(50% + 34px)}@media(max-aspect-ratio:1/1){.hi{top:calc(var(--bar0) + 92px)}}
 @media(max-width:380px){.hero #when{gap:9px;padding-left:11px}.nw-over{font-size:14px;max-width:6.4em}.nw-f b{min-width:40px;font-size:20px}}
+/* Stor tekst eller smal skjerm: nedtelleren blir kompakt, og helt smalt vises bare flisene */
+@container (max-width:330px){.hero #when{gap:8px;padding:6px 6px 6px 10px}.nw-over{font-size:13.5px;max-width:5.6em}.nw-fliser{gap:5px}.nw-f b{min-width:38px;padding:5px 5px 3px;font-size:19px}}@container (max-width:250px){.nw-over,.nw-pil{display:none}}@container (max-width:200px){.hero #when{padding:5px 6px}.nw-fliser{gap:4px}.nw-f b{min-width:30px;padding:4px 4px 3px;font-size:17px}}
 /* Nisselinsa: større linse, en lysende julekule nederst i kransen, og Last opp og Autoskann side om side med tydelige ikon */
 .lg{grid-template-columns:1.3fr 1fr}.kam{--d:min(29vw,41dvh)}.vf{margin:calc(var(--d)*.34) 0 calc(var(--d)*.47)}
 #shot{position:absolute;z-index:3;left:50%;top:calc(50% + var(--d)*.71);translate:-50% -50%;border:0;background:none;padding:0;min-width:0;border-radius:50%}

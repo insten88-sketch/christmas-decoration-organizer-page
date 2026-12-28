@@ -49,8 +49,8 @@ $('toast').lastChild.onclick=()=>{undo?.reverse().forEach(x=>write(...x));$('toa
 // ---- Utseende: dag/natt, snø og musikk. Valgene huskes på denne enheten.
 const root=document.documentElement,LS={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const mork=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
-function lys(t){root.dataset.t=t;$('t-dag').textContent=t==='natt'?'Dag':'Natt';$('b-dag').setAttribute('aria-label',t==='natt'?'Bytt til dag':'Bytt til natt');flake=null}
-$('b-dag').onclick=async()=>{const t=root.dataset.t==='natt'?'dag':'natt';LS.set('lys',t);root.classList.add('begge');const i=document.querySelector('.bilde .'+t+' img');await Promise.race([i.decode?.().catch(()=>{}),new Promise(f=>setTimeout(f,900))]);lys(t)};
+function lys(t){root.dataset.t=t;document.querySelectorAll('#hm-tema [data-tema]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tema===t));flake=null}
+$('hm-tema').onclick=async e=>{const t=e.target.closest('[data-tema]')?.dataset.tema;if(!t||t===root.dataset.t)return;LS.set('lys',t);root.classList.add('begge');const i=document.querySelector('.bilde .'+t+' img');await Promise.race([i.decode?.().catch(()=>{}),new Promise(f=>setTimeout(f,900))]);lys(t)};
 let flake=null,fl=[],raf=0,sno=false;const sc=$('snow'),sx=sc.getContext('2d');
 function sprite(){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,15),d=root.dataset.t==='dag';for(const[a,b]of d?[[0,.95],[.4,.8],[1,0]]:[[0,1],[.45,.9],[.62,.35],[1,0]])r.addColorStop(a,`rgba(${d?'160,186,206':'255,255,255'},${b})`);g.fillStyle=r;g.fillRect(0,0,32,32);return c}
 function size(){const k=Math.min(2,devicePixelRatio||1);sc.width=innerWidth*k;sc.height=innerHeight*k;sx.setTransform(k,0,0,k,0,0);const n=Math.min(130,Math.round(innerWidth*innerHeight/9000));fl=Array.from({length:n},()=>{const z=Math.random();return{x:Math.random()*innerWidth,y:Math.random()*innerHeight,z,r:2+z*z*7,v:14+z*42,a:Math.random()*6.3}})}
@@ -683,11 +683,12 @@ $('s-res').onclick=e=>{const k=e.target.closest('[data-s]')?.dataset.s;if(!k)ret
  else if(t==='h')go('handle');else if(t==='v')go(id);else if(t==='f')visHjelp(id);else if(id==='hm')visHm();else if(id==='tommy')tmVis(true);else window.tommyEkstra?.gjor?.(id)};
 // ---- Hjelpemidler: språk, tekst, kontrast, opplesing, rolig side
 function les(t){if(!tale)return;tale.cancel();const u=new SpeechSynthesisUtterance(String(t).slice(0,4000)),v=tale.getVoices();u.voice=v.find(x=>/^n[bon]/i.test(x.lang))||null;u.lang=u.voice?.lang||'nb-NO';u.rate=.95;u.onend=u.onerror=()=>{$('hm-stopp').hidden=true};$('hm-stopp').hidden=false;tale.speak(u)}
-function stemmeInfo(){if(!tale){$('hm-li').textContent='Nettleseren din kan ikke lese opp tekst.';$('hm-les').disabled=true;return}const v=tale.getVoices().find(x=>/^n[bon]/i.test(x.lang));$('hm-li').textContent=v?'Leser med stemmen '+v.name+'.':'Fant ingen norsk stemme på enheten. Opplesingen kan høres utenlandsk ut.'}
+// Meldingen under «Les opp» vises bare når noe mangler
+function stemmeInfo(){const li=$('hm-li');li.hidden=false;if(!tale){li.textContent='Nettleseren din kan ikke lese opp tekst.';$('hm-les').disabled=true;return}const v=tale.getVoices().find(x=>/^n[bon]/i.test(x.lang));li.hidden=!!v;li.textContent=v?'':'Fant ingen norsk stemme på enheten. Opplesingen kan høres utenlandsk ut.'}
 if(tale)tale.onvoiceschanged=stemmeInfo;
 function hmSync(){const I=window.JP?.inn||{};document.querySelectorAll('#hm-sprak [data-sprak]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sprak===(I.sprak||'nb')));document.querySelectorAll('#hm-tekst [data-tekst]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tekst===+(I.tekst||1)));$('hm-kontrast').checked=!!I.kontrast;$('hm-rolig').checked=!!I.rolig}
-function visHm(){hmSync();stemmeInfo();$('hm').showModal()}
-$('b-hm').onclick=visHm;$('hm-lukk').onclick=$('hm-x').onclick=()=>$('hm').close();$('hm-hjelp').onclick=()=>visHjelp();
+function visHm(){hmSync();stemmeInfo();const n=need().length+extra().length;$('hm-hn').hidden=!n;$('hm-hn').innerHTML=n+'<span class="vh"> å skaffe</span>';$('hm').showModal()}
+$('b-hm').onclick=visHm;$('hm-x').onclick=()=>$('hm').close();$('hm-nedt').onclick=()=>$('when').click();$('hm-hjelp').onclick=()=>visHjelp();
 $('hm').addEventListener('click',e=>{const m=$('hm'),r=m.getBoundingClientRect();if(e.target===m&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))return m.close();if(e.target.closest('[data-lukk]'))m.close()},true);$('hm').onclose=()=>{tale?.cancel()};
 $('hm-sprak').onclick=e=>{const v=e.target.closest('[data-sprak]')?.dataset.sprak;if(v&&window.JP){JP.sett('sprak',v);hmSync()}};
 $('hm-tekst').onclick=e=>{const v=e.target.closest('[data-tekst]')?.dataset.tekst;if(v&&window.JP){JP.sett('tekst',+v);hmSync();if(sno)size()}};
