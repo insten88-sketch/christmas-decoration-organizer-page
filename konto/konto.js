@@ -185,6 +185,8 @@ function sky(hjemId,uid){
 let oppe='',appLastet=false;
 async function apne(u){
   if(oppe)return;oppe=u.id;bruker=u;
+  // «Meld fra» i hovedmenyen: meldingen lagres i databasen, knyttet til kontoen. Bare de som lager appen, kan lese den.
+  window.jpMeld=async m=>{const{error}=await sb.from('meldinger').insert({slag:m.slag,tekst:m.tekst,side:String(m.side||'').slice(0,40),teknisk:m.teknisk?String(m.teknisk).slice(0,4000):null});if(error)throw error};
   $('k-feil').textContent='';try{await lastHjem()}catch{oppe='';$('k-feil').textContent='Fikk ikke kontakt. Sjekk nettforbindelsen.';return}
   if(!aktivt)return visOppsett();
   startApp();

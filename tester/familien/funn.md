@@ -3,6 +3,23 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 11 – 2026-12-29 (julekransen som linse, zoom på jukeboksen, «Vis på TV», «Meld fra» og nedteller med bare dager)
+Versjon: på mobil er julekransen selve Nisselinsa igjen, så stor som skjermen tillater og midt på, med julekula nederst i kransen. Jukeboks-skiltet har ikke lenger ramme, så spilleren starter høyere opp. 3D-jukeboksen kan zoomes fra hele jukeboksen og helt inn til platespilleren og knappene, og knappene A1–C3 kan trykkes på. Uten ekte fullskjerm dekker sangteksten nå hele siden. «Vis på TV» sender lyden og forklarer skjermspeiling. På jukeboks-siden forteller Tommy bare om julesanger og sangskikker. Ikonene i karusellen er større, og nedtelleren viser bare dager. Hovedmenyen har fått «Meld fra».
+Kjørt med `npm run brukertest`: alle 16 oppgavene ble fullført, med 78 ✓ og 0 ✗. `npm test` ga 248 ok.
+
+**Nytt i denne runden**
+- ✅ Søster og Bror: julekransen står midt på skjermen og er like bred som skjermen. Den er ikke skjevt avskåret på 360 og 412 px.
+- ✅ Tante: zoomer inn med glidebryteren eller med to fingre, til bare platespilleren og knappene vises. Hun trykker C3 på selve jukeboksen, og «Eg synger julekvad» starter.
+- ✅ Tante: Tommy forteller om julesanger og skikker, for eksempel julefreden i 1914, når hun trykker på ham på jukeboks-siden. Vanlige pyntetips kommer ikke der.
+- ✅ Pappa: «Vis på TV» viser «Send lyden» og steg for speiling fra Android, iPhone og iPad, PC eller Mac og med kabel.
+- ✅ Mamma: «Meld fra» i hovedmenyen har fire valg: feil, avvik, forslag og annet. På nett lagres meldingen trygt med kontoen. Uten konto, og i Claude-versjonen, kopieres den. Teksten hun skriver, blir ikke endret av språkreglene.
+- ✅ Bestefar: nedtelleren under topplinja viser bare dager, «360 dagar igjen til jul». Det er lettere å lese.
+
+**Gjenstår**
+- ⏳ **M** Felles: koden som skulle vises i fullskjerm, fant vi ikke igjen i testene. Uten ekte fullskjerm ligger teksten nå over alt annet. Hvis noe fortsatt vises, trengs et skjermbilde fra telefonen.
+- ⏳ **L** Felles: «Send lyden» krever Chrome eller Edge (Chromecast) eller Safari (AirPlay). Firefox får beskjed om Bluetooth eller speiling i stedet.
+- ⏳ **L** Felles: allsang på TV med vår egen visning krever egen Cast-mottaker. Den er en kostnadsmodul i NOTATER.md og er ikke laget.
+
 ## Runde 10 – 2026-12-29 (to valg på landingssiden, «Last ned appen» og ni julesanger)
 Versjon: toppen av landingssiden har nå to valg, «Logg inn» (eller ny bruker) og «Nysgjerrigper» (bare kikker). «Logg inn» åpner kortet, og der kan man også registrere seg eller fortsette som gjest. Det som er på vei, er skjult, både på landingssiden og i hovedmenyen. «Last ned appen» står i topplinja, nederst og i bunnteksten på landingssiden, og nederst i hovedmenyen på nett. Jukeboksen har fått tre nye frie julesanger og ni plater, og teksten om rettigheter er fjernet.
 Kjørt med `npm run brukertest`: alle 16 oppgavene ble fullført, med 78 ✓ og 0 ✗. `npm test` ga 247 ok.

@@ -176,3 +176,34 @@ create policy "hjemmets kappleik" on public.kappleik for all to authenticated
 -- Endring 2026-12-27: eieren kan velge julehus for hjemmet (kjørt som migrering)
 -- alter table public.hjem add column if not exists hus text check (hus in ('bolig1','bolig2','hytte1','hytte2','smaa1','smaa2'));
 -- grant update (hus) on public.hjem to authenticated;
+
+-- ---- Meld fra (runde 11, kjørt som migrering 2026-12-29): feil, avvik, forslag og annet fra hovedmenyen ----
+-- Hver innlogget bruker (også gjest) kan sende. Ingen kan lese meldingene gjennom appen; prosjekteieren leser dem i Supabase.
+create table public.meldinger (
+  id bigint generated always as identity primary key,
+  laget timestamptz not null default now(),
+  bruker uuid not null references auth.users (id) on delete cascade,
+  slag text not null check (slag in ('feil','avvik','forslag','annet')),
+  tekst text not null check (char_length(tekst) between 3 and 2000),
+  side text check (char_length(side) <= 40),
+  teknisk text check (char_length(teknisk) <= 4000)
+);
+create index meldinger_bruker_laget on public.meldinger (bruker, laget);
+alter table public.meldinger enable row level security;
+revoke all on public.meldinger from anon, authenticated;
+grant insert (slag, tekst, side, teknisk) on public.meldinger to authenticated;
+create policy "meld fra: egen melding" on public.meldinger for insert to authenticated
+  with check (bruker = (select auth.uid()));
+-- Setter avsenderen fra innloggingen, og stopper mer enn 10 meldinger i timen fra samme bruker
+create function public.meld_fra_sjekk() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  new.bruker := auth.uid();
+  if new.bruker is null then raise exception 'ikke innlogget' using errcode = '42501'; end if;
+  if (select count(*) from public.meldinger m where m.bruker = new.bruker and m.laget > now() - interval '1 hour') >= 10 then
+    raise exception 'for mange meldinger' using errcode = 'P0001';
+  end if;
+  new.laget := now();
+  return new;
+end $$;
+revoke execute on function public.meld_fra_sjekk() from public, anon, authenticated;
+create trigger meld_fra_sjekk before insert on public.meldinger for each row execute function public.meld_fra_sjekk();

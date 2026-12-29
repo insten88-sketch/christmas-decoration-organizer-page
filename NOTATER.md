@@ -7,7 +7,8 @@ Jukeboksen har nå en egen side. Øverst ligger en musikkspiller med ni julesang
 Det som gjenstår:
 
 - Flere sanger og spillelister, gjerne valgt per hjem.
-- **Casting:** familien skal kunne sende jukeboksen til TV-en (for eksempel Chromecast/Google Cast eller AirPlay) og bruke den som stemnings- og bakgrunnsskjerm i julen, med rolig animasjon (snø, peis, Tommy) og sangtittel.
+- **Casting, første steg (laget 2026-12-29):** knappen «Vis på TV» sender lyden med nettleserens egen sending (Chromecast i Chrome, AirPlay i Safari) og forklarer skjermspeiling steg for steg for allsang med bilde og tekst.
+- **Casting, neste steg:** familien skal kunne bruke TV-en som stemnings- og bakgrunnsskjerm i julen, med rolig animasjon (snø, peis, Tommy) og sangtittel. Det krever egen Cast-mottaker, se «Kostnadsmoduler».
 - En egen visning for TV: stor tekst, ingen knapper som må trykkes på, og mulighet for å skru av bevegelse.
 - Bare musikk som er fri å bruke (eldre melodier eller lisensiert innhold).
 
@@ -22,6 +23,33 @@ Fra jukeboks-siden skal familien kunne bestille en fysisk jukeboks som henger p�
   - Avklar pris, frakt, mva. og retur.
   - Avgjør om det blir en vanlig lenke eller en affiliatelenke. En affiliatelenke må merkes som reklame etter markedsføringsloven.
   - Lag gjerne egne plater med Tommy Tomte-motiv, slik at produktet passer til merkevaren.
+
+## Meld fra: slik leses meldingene (notert 2026-12-29)
+
+«Meld fra» i hovedmenyen tar imot feil, avvik, forslag og annet. På nett, med konto eller som gjest, lagres meldingen i tabellen `meldinger` i Supabase. Ingen kan lese den gjennom appen. Prosjekteieren leser meldingene i Supabase under Table Editor. Hver bruker kan sende høyst ti meldinger i timen. Uten konto, og i Claude-versjonen, blir meldingen kopiert i stedet, så den kan limes inn i en vanlig melding.
+
+## Kostnadsmoduler (notert 2026-12-29)
+
+En kostnadsmodul koster penger å lage eller drive. Ingen kostnadsmodul settes i gang før prosjekteieren har godkjent kostnaden.
+
+### Egen Cast-mottaker for jukeboksen
+
+**Hva:** En egen mottakerside som kjører på Chromecast og Google TV, med vår egen allsangvisning: stor tekst, versene i takt med musikken, snø, Tommy og sangtittel, uten knapper. Telefonen blir fjernkontroll.
+
+**Kostnad og ventetid:**
+- Registrering hos Google Cast SDK Developer Console koster 5 USD én gang.
+- Mottakersiden må ligge på en HTTPS-adresse. Det kan være Vercel, som vi bruker i dag.
+- Google trenger litt tid før en ny app-ID og testenheter virker, og testenheten må registreres med serienummer.
+- Arbeidstid: senderdel i appen, mottakerside, meldinger mellom dem og test på en ekte Chromecast.
+
+**Plan:**
+1. Prosjekteieren godkjenner kostnaden og registrerer seg selv i Cast Developer Console.
+2. Mottakerside (Cast Application Framework) med allsangvisningen, først som privat testapp.
+3. Senderdel i jukeboksen: «Vis på TV» får valget «Allsang på Chromecast». Innholdssikkerhetsreglene (CSP) må åpne for Googles Cast-skript.
+4. Meldingskanal som sender sang, vers og linje, så teksten følger musikken.
+5. Test på ekte Chromecast og Google TV, så publisering.
+
+**Begrensninger:** Gjelder bare Chromecast og Google TV. Apple TV og AirPlay støtter ikke dette; der gjelder skjermspeiling, eller en egen tvOS-app, som ville vært en egen og dyrere kostnadsmodul.
 
 ## Moduler som er på vei: skjult, men fortsatt i planen (notert 2026-12-29)
 

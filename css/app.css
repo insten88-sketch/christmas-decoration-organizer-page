@@ -113,8 +113,8 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--panel);max-width:non
 #tm-mer{display:flex;align-items:center;gap:10px;border:0;background:none;padding:6px 0;text-align:left;font-weight:600;min-height:44px}
 .tm-q{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:18px}
 body::after{content:"";display:block;height:96px}
-#hjelp,#hm{width:min(520px,calc(100% - 24px));margin:auto;border-radius:24px;padding:22px 22px 18px;max-height:calc(100svh - 24px);overflow:auto}
-#hjelp h2,#hm h2{margin:0 0 10px;font-family:var(--ser)}#hjelp h3,#hm h3{font-size:16px;margin:18px 0 8px}
+#hjelp,#hm,#meld{width:min(520px,calc(100% - 24px));margin:auto;border-radius:24px;padding:22px 22px 18px;max-height:calc(100svh - 24px);overflow:auto}
+#hjelp h2,#hm h2,#meld h2{margin:0 0 10px;font-family:var(--ser)}#hjelp h3,#hm h3{font-size:16px;margin:18px 0 8px}
 #hj-faq details{border-bottom:1px solid var(--line)}#hj-faq summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px;display:flex;align-items:center}#hj-faq p{margin:0 0 12px;line-height:1.5}#hjelp ol{padding-left:22px;line-height:1.5}
 .valg{display:flex;flex-wrap:wrap;gap:6px}.valg button{min-height:44px;padding:8px 14px;border-radius:12px}.valg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .hm-l{margin:0 0 6px;font-weight:600}#hjelp .acts{margin-top:18px}
@@ -234,9 +234,10 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 /* Karusell på forsiden */
 .kar-spor{display:flex;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.kar-spor::-webkit-scrollbar{display:none}
 .kar-ark{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
-.kar-e{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}.kar-e img{width:34px;height:34px;flex:none}.kar-e small{color:inherit;opacity:.8;font-size:14px;letter-spacing:0;text-transform:none;font-weight:500}
-.kar-t{font-family:var(--ser);font-weight:400;font-size:clamp(34px,4.6vw,58px);line-height:1.1;margin-bottom:14px;text-wrap:balance}.kar-p{font-size:19px;max-width:34ch;text-wrap:pretty}
-@media(max-aspect-ratio:1/1){.kar-t{font-size:clamp(32px,8.6vw,52px);margin-bottom:10px}.kar-p{font-size:17.5px}}
+.kar-e{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}.kar-e img{width:min(calc(var(--kt)*1.6),84px);height:min(calc(var(--kt)*1.6),84px);flex:none}.kar-e small{color:inherit;opacity:.8;font-size:14px;letter-spacing:0;text-transform:none;font-weight:500}
+.kar-ark{--kt:clamp(34px,4.6vw,58px)}
+.kar-t{font-family:var(--ser);font-weight:400;font-size:var(--kt);line-height:1.1;margin-bottom:14px;text-wrap:balance}.kar-p{font-size:19px;max-width:34ch;text-wrap:pretty}
+@media(max-aspect-ratio:1/1){.kar-ark{--kt:clamp(32px,8.6vw,52px)}.kar-t{margin-bottom:10px}.kar-p{font-size:17.5px}}
 .kar-nav{display:flex;align-items:center;gap:4px;margin-top:18px}
 .kar-pil{width:48px;height:48px;padding:0;border-radius:50%;border:2px solid var(--gold);background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;flex:none}
 .kar-pil svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -305,7 +306,7 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 .nw-til{display:flex;align-items:center;justify-content:center;gap:7px;font-family:var(--ser);font-size:14.5px;line-height:1.15;white-space:nowrap}.nw-til .nw-glim{width:12px;height:12px}
 .nw-glim{width:17px;height:17px;flex:none;fill:var(--gold);stroke:none}
 .nw-fliser{display:flex;gap:6px}.nw-f{display:flex;flex-direction:column;align-items:center;gap:3px}
-.nw-f b{position:relative;display:block;min-width:46px;padding:6px 7px 4px;border-radius:9px;background:linear-gradient(180deg,#26403a 0 50%,#1c2f2a 50% 100%);color:#f5ecdd;font-family:var(--tusj);font-weight:400;font-size:23px;line-height:1;letter-spacing:.5px;font-variant-numeric:tabular-nums;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.28)}
+.nw-f b{position:relative;display:block;min-width:64px;padding:6px 10px 4px;border-radius:9px;background:linear-gradient(180deg,#26403a 0 50%,#1c2f2a 50% 100%);color:#f5ecdd;font-family:var(--tusj);font-weight:400;font-size:23px;line-height:1;letter-spacing:.5px;font-variant-numeric:tabular-nums;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.28)}
 .nw-f b::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.5)}.nw-f:first-child b{color:#f0bf6d}
 .nw-f small{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
 .nw-god{display:flex;align-items:center;gap:8px;font-family:var(--ser);font-size:19px;padding-right:6px}
@@ -327,28 +328,42 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 .skann{margin-top:2px}.sk-l{font-size:14px;color:var(--mut)}
 @media(max-width:860px){.kam{--d:min(70vw,38dvh)}}
 @media(prefers-reduced-motion:reduce){#shot::before{animation:none}}
-/* Nisselinsa på mobil: fullskjermkamera som i Snapchat. Julekula sitter i en liten krans midt nederst, med Last opp til venstre og Autoskann til høyre */
-.ctl-midt:empty{display:none}
+/* Nisselinsa på mobil: julekransen er selve linsa, så stor som skjermen tillater og midt på. Julekula nederst i kransen tar bildet,
+   med Last opp til venstre og Autoskann til høyre under kransen */
 @media(max-width:860px){
  #lens:not(.apv) .lg{position:relative;overflow:hidden;height:100%}
  #lens:not(.apv) .kam{position:absolute;inset:0;justify-content:flex-end;gap:8px;padding:0 0 calc(10px + env(safe-area-inset-bottom));overflow:hidden}
- #lens .vf{position:absolute;inset:0;width:auto;height:auto;margin:0;background:radial-gradient(90% 70% at 50% 40%,#24423a,#0b1412)}
- #lens .vf video,#lens .idle,#lens .flash{border-radius:0}#lens .idle{background:none;padding:22% 12% 46%;font-size:16px}
- #lens .krans{display:none}
+ #lens:not(.apv) .kam{--k:max(190px,min(calc(100vw - 10px),calc(100dvh - 360px - env(safe-area-inset-top) - env(safe-area-inset-bottom))));--d:calc(var(--k)/1.87);background:radial-gradient(90% 70% at 50% 40%,#24423a,#0b1412)}
+ #lens .vf{position:absolute;left:50%;top:max(calc(var(--k)/2 + 64px + env(safe-area-inset-top)),calc(50% - 45px));width:var(--d);height:var(--d);margin:0;translate:-50% -50%}
+ #lens .idle{padding:10%;font-size:14px}
  #lens:not(.apv) .ltop{position:absolute;z-index:5;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 12px 26px;background:linear-gradient(rgba(5,12,10,.7),rgba(5,12,10,0))}
  #lens .ltop .seg{background:rgba(5,12,10,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}#lclose{background:rgba(5,12,10,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
- #lens .liv{top:calc(70px + env(safe-area-inset-top))}
- #lens .kam>*:not(.vf){position:relative;z-index:3}
+ #lens .kam>*:not(.vf){position:relative;z-index:3}#lens .kam>.vf{z-index:3}
  #lens .kam::after{content:"";position:absolute;z-index:2;left:0;right:0;bottom:0;height:270px;background:linear-gradient(rgba(5,12,10,0),rgba(5,12,10,.78));pointer-events:none}
  #lens .ctl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;width:100%;gap:6px;padding:0 10px}
  #lens .ctl>.ctl-v{min-width:0;width:100%;max-width:118px;min-height:76px;padding:8px 6px;border-radius:20px;background:rgba(5,12,10,.42);border-color:rgba(245,236,221,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:15px}
  #lens .ctl>label.ctl-v{grid-column:1}#lens .ctl>#sk-go{grid-column:3}#lens #see{grid-column:1/-1;grid-row:1;justify-self:center}
- .ctl-midt{grid-column:2;position:relative;display:grid;place-items:center;width:150px;height:150px;background:url(../img/krans.webp) center/contain no-repeat}
- #lens .ctl-midt #shot{position:relative;left:auto;top:auto;translate:none}
- #lens .ctl-midt #shot img{height:92px}
  #lens .skann{justify-content:flex-end;width:100%;padding:0 14px;margin:0}
  #lens .film{padding:0 12px;order:-1}
  #lens .fine{font-size:12.5px;max-width:40ch;padding:0 16px;margin:0;opacity:.85}
- #lens .ramme{inset:26% 10% 34%}#lens[data-m=les] .ramme{inset:calc(300px + env(safe-area-inset-top)) 12% 200px}
  #lens[data-m=les] .svar{position:absolute;z-index:4;left:12px;right:12px;top:calc(76px + env(safe-area-inset-top));display:block;padding:12px 14px;border-radius:18px;background:rgba(5,12,10,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:visible}
 }
+/* Meld fra: et eget skjema i hovedmenyen for feil, avvik, forslag og annet */
+.m-meld .m-ik{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff}
+.m-meld .m-ik svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.m-meld .m-tx{flex:1}
+.ml-slag{border:0;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ml-slag legend{font-weight:700;margin-bottom:8px;padding:0}
+.ml-slag label{position:relative;display:block}
+.ml-slag input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0}
+.ml-slag span{display:grid;place-items:center;min-height:48px;padding:6px 4px;border-radius:14px;border:2px solid var(--line);background:var(--panel);font-weight:700;font-size:15px;cursor:pointer;text-align:center}
+.ml-slag input:checked+span{border-color:var(--red);background:var(--red);color:#fff}
+.ml-slag input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:380px){.ml-slag{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#meld .ml-om{margin:8px 0 0}
+.ml-l{display:block;font-weight:700;margin:14px 0 6px}
+.ml-ant{display:block;text-align:right;color:var(--mut);margin-top:4px}
+.ml-tek{display:flex;gap:10px;align-items:flex-start;margin-top:12px;line-height:1.35}
+.ml-tek input{flex:none;width:22px;height:22px;min-height:0;margin:1px 0 0;accent-color:var(--red)}
+.ml-feil{margin:8px 0 0;color:var(--red);font-weight:700}.ml-feil:empty{display:none}
+#meld .acts{margin-top:14px}
