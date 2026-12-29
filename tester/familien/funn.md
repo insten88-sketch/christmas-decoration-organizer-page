@@ -3,6 +3,22 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 9 – 2026-12-29 (landingssiden B, versjon 2)
+Versjon: nettversjonen har fått en landingsside foran innloggingskortet. Den bygger på ChatGPTs variant B, versjon 2 fra fase 12. «Registrer deg» og «Logg inn» åpner kortet, «Fortsett som gjest» går rett til oppsettet, og «Nysgjerrigper» åpner appen med eksempelpynt. Invitasjonslenker og QR-lapper går fortsatt rett til kortet. Claude-versjonen har ingen innlogging og er uendret.
+Kjørt med `npm run brukertest`: alle 16 oppgavene ble fullført, med 78 ✓ og 0 ✗. `npm test` ga 231 ok.
+
+**Nytt i denne runden**
+- ✅ Onkel: ser «Hald fram som gjest» på framsida uten å rulle, og finner lenken til personvern.
+- ✅ Onkel: kommer tilbake fra kortet til framsida, både med «Til framsida» og med tilbakeknappen.
+- ✅ Felles: ingen vannrett rulling fra 320 til 1920 px, heller ikke med 175 % tekst.
+- ✅ Felles: robot-sjekken fra Cloudflare lastes først når man velger å logge inn eller fortsette som gjest. Den som bare leser framsida, kontakter ikke Cloudflare.
+- ✅ Felles: nynorsken på landingssiden er skrevet for hånd, ikke laget av ordlista.
+
+**Gjenstår**
+- ⏳ **L** Felles: «Se hvordan det virker» viser tre steg i bilder. Demovideoen kommer senere (se NOTATER.md).
+- ⏳ **L** Bestemor og Bestefar: med 175 % tekst på en 320 px skjerm står lange ord som «Nysgjerrigper» tett inntil kanten av knappen. Alt er lesbart, og ingenting havner utenfor skjermen.
+- ⏳ **M** Felles: ikonene under «Mer av jula kommer» er ChatGPTs strekikoner. De byttes ut når ikonfamilie C fra fase 11 er levert.
+
 ## Runde 8 – 2026-12-29 (jukeboksen: neonskilt, Tommy ønsker velkommen og Tommy på taket)
 Versjon: «Jukeboksen» står nå som et gammelt neonskilt midt øverst i spilleren. Infoteksten under overskriften er fjernet. I stedet ønsker Tommy velkommen i snakkeboblen sin første gang siden åpnes, og boblen forsvinner når man velger en sang. Tommy på taket ligger ikke lenger inni 3D-modellen, så taket skjærer ikke gjennom ham. Han danser i takt og har noter rundt seg når det spilles.
 Kjørt med `npm run brukertest`: alle 16 oppgavene ble fullført, med 76 ✓ og 0 ✗. `npm test` ga 218 ok.

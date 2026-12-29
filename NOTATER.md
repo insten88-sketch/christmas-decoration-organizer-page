@@ -27,6 +27,8 @@ Fra jukeboks-siden skal familien kunne bestille en fysisk jukeboks som henger p�
 
 Landingssiden, altså det første man ser før innlogging, skal få en demovideo man kan klikke på og spille av. Den viser kort hva appen gjør.
 
+Status 2026-12-29: landingssiden finnes nå på nett (variant B, versjon 2 fra fase 12). Knappen «Se hvordan det virker» viser foreløpig tre steg i bilder, og videoen kan legges inn der.
+
 ## Senere: guidet tur med Tommy Tomte (notert 2026-12-27)
 
 Tommy Tomte skal læres opp til å tilby en guidet tur gjennom siden.

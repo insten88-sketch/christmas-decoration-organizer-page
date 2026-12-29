@@ -19,7 +19,7 @@ async function køyr(pr,fn,tittel){const r={skrift:pr.terskler.skrift,ordGrense:
   skriv:async(p,sel,t)=>{await p.fill(sel,t);r.steg.push('skriv «'+t+'»');await p.waitForTimeout(200)},
   mål:async(p,namn)=>{r.sider[namn]=await måling(p,pr);await p.screenshot({path:UT+pr.id+(tittel?'-r3':'')+'-'+namn+'.png'})},
   app:async(x={})=>{const p=await mk(ctxAv(pr),{data:x.data||data,dato:x.dato||'2026-12-26T18:00:00',sprak:std(pr).sprak});await p.evaluate(s=>{JP.sett('tekst',s.tekst)},std(pr));await p.waitForTimeout(400);loggFeil(p);return p},
-  nett:async(url='',c)=>{const p=await N.side({...ctxAv(pr),sprak:std(pr).sprak},url,c);loggFeil(p);if(std(pr).tekst>1)await p.evaluate(s=>JP.sett('tekst',s),std(pr).tekst);return p},
+  nett:async(url='',c,x={})=>{const p=await N.side({...ctxAv(pr),sprak:std(pr).sprak,lp:x.lp},url,c);loggFeil(p);if(std(pr).tekst>1)await p.evaluate(s=>JP.sett('tekst',s),std(pr).tekst);return p},
   sjå:(v,m)=>{r.merknad.push((v?'✓ ':'✗ ')+m);return v}};
  try{r.ok=await fn(H)}catch(e){r.ok=false;r.merknad.push('✗ stoppa: '+e.message.split('\n')[0].slice(0,160))}
  r.tid=Math.round((Date.now()-t0)/100)/10;R.push(r);console.log((r.ok?'ok  ':'FEIL')+' '+pr.navn.padEnd(15)+' '+r.steg.length+' steg · '+r.merknad.filter(x=>x[0]==='✗').length+' problem')}
@@ -66,10 +66,13 @@ await køyr(Pr('bestefar'),async({app,tap,mål,sjå})=>{const p=await app();awai
  await p.waitForTimeout(400);sjå(!!rad,'kryssar av lyslenka som «'+(rad||'?')+'» på Handlelista');
  return !!rad});
 
-await køyr(Pr('onkel'),async({nett,tap,skriv,mål,sjå})=>{const p=await nett();await mål(p,'innlogging');
- sjå(/gjest/i.test(await p.innerText('#inn')),'kan halde fram som gjest utan e-post');
+await køyr(Pr('onkel'),async({nett,tap,skriv,mål,sjå})=>{const p=await nett('',undefined,{lp:true});await mål(p,'landingsside');
+ sjå(await p.$eval('.lp-hero [data-lp=gjest]',e=>{const r=e.getBoundingClientRect();return r.height>0&&r.bottom<=innerHeight}),'ser «Hald fram som gjest» på framsida utan å rulle');
+ sjå(!!await p.$('#lp a[href="/personvern.html"]'),'framsida har lenkje til personvern');
+ await tap(p,'.lp-hero [data-lp=ny]','Registrer deg');await mål(p,'innlogging');
  await tap(p,'#k-tommy','Tommy på kortet');const tips=await p.innerText('#k-tips');sjå(/bare med dem som er med i huset|berre med dei som er med i huset/i.test(tips),'Tommy forklarer kven som ser pynten, før innlogging');
- await tap(p,'#k-gjest','Hald fram som gjest');await p.waitForSelector('#oppsett:not([hidden])');await skriv(p,'#o-kallenavn','Onkel');await tap(p,'#o-kodeboks summary','Har du en kode fra familien?');await skriv(p,'#o-kode',kode||'KODE1');await tap(p,'#o-start','Kom i gang');const inne=await N.inne(p);await p.waitForTimeout(500);
+ await tap(p,'#k-lp','Til framsida');sjå(await p.isVisible('#lp h1'),'kjem tilbake til framsida frå kortet');
+ await tap(p,'.lp-hero [data-lp=gjest]','Hald fram som gjest');await p.waitForSelector('#oppsett:not([hidden])');await skriv(p,'#o-kallenavn','Onkel');await tap(p,'#o-kodeboks summary','Har du en kode fra familien?');await skriv(p,'#o-kode',kode||'KODE1');await tap(p,'#o-start','Kom i gang');const inne=await N.inne(p);await p.waitForTimeout(500);
  sjå(inne,'kom inn i Tomtebo med koden, utan e-post');await mål(p,'heim');
  await tap(p,'#tommy','Tommy');await tap(p,'#tm-mer','?-hjelp');await p.click('#hj-faq [data-k=lagres] summary');const svar=await p.innerText('#hj-faq [data-k=lagres]');await mål(p,'personvern');
  sjå(/kallenavn|kallenamn/i.test(svar)&&/slett/i.test(svar),'finn kva som blir lagra om han, og korleis han slettar kontoen');
