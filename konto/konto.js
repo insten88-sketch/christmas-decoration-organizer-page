@@ -185,6 +185,8 @@ function sky(hjemId,uid){
 let oppe='',appLastet=false;
 async function apne(u){
   if(oppe)return;oppe=u.id;bruker=u;
+  // «Meld fra» i hovedmenyen: meldingen lagres i databasen, knyttet til kontoen. Bare de som lager appen, kan lese den.
+  window.jpMeld=async m=>{const{error}=await sb.from('meldinger').insert({slag:m.slag,tekst:m.tekst,side:String(m.side||'').slice(0,40),teknisk:m.teknisk?String(m.teknisk).slice(0,4000):null});if(error)throw error};
   $('k-feil').textContent='';try{await lastHjem()}catch{oppe='';$('k-feil').textContent='Fikk ikke kontakt. Sjekk nettforbindelsen.';return}
   if(!aktivt)return visOppsett();
   startApp();
@@ -342,7 +344,7 @@ function lpSprak(){if(!lp)return;const nn=(window.JP?.inn.sprak||'nn')==='nn',na
   $('lp-theme').setAttribute('aria-label',(nn?'Byt til ':'Bytt til ')+(natt?'dagmodus':'nattmodus'))}
 function lpVis(){lagret(sessionStorage,'jp-lp',null);$('inn').classList.add('lp-pa');lpSprak();scrollTo(0,0);$('lp-hoved').focus({preventScroll:true})}
 function lpTil(s){lagret(sessionStorage,'jp-lp','1');$('inn').classList.remove('lp-pa');capLast();vis(s==='gjest'?'start':s);history.pushState({jpKort:1},'');scrollTo(0,0);
-  if(s==='gjest')gjest();else($('k-med').querySelector('button')||$('k-e')).focus()}
+  if(s==='gjest')gjest();else(s==='start'?$('k-valg').querySelector('button'):$('k-med').querySelector('button')||$('k-e')).focus()}
 let lpSteg=0;
 function lpDemo(i,start){const d=$('lp-demo'),reg=$('lp-next').nextElementSibling;if(start){lpSteg=0;d.showModal()}else lpSteg+=i;
   d.querySelectorAll('.lp-slide').forEach((x,k)=>x.hidden=k!==lpSteg);$('lp-prev').disabled=lpSteg===0;$('lp-next').hidden=lpSteg===2;reg.hidden=lpSteg!==2;
@@ -376,11 +378,13 @@ if(lp){
   if(q.has('error')||q.has('error_code'))$('k-feil').textContent=q.get('error')==='access_denied'&&!q.has('error_code')?'Innloggingen ble avbrutt.':'Lenken er brukt eller utløpt. Be om en ny.';
 })();
 // Installerbar app. Chrome, Edge og Android gir eget installvindu. På iPhone og iPad viser vi hvordan det gjøres i Safari.
+// «Last ned appen» ([data-inst]) ligger på landingssiden og i hovedmenyen, og vises bare når appen kan installeres og ikke alt er åpnet som app.
 {let inst=null;const erApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,
  ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
- vis=()=>{$('ko-app').hidden=erApp()||!(inst||ios)};
+ vis=()=>{const ut=erApp()||!(inst||ios);$('ko-app').hidden=ut;document.querySelectorAll('[data-inst],[data-inst-rad]').forEach(e=>e.hidden=ut)},
+ hent=async ellers=>{if(!inst)return ellers();const e=inst;inst=null;try{await e.prompt();await e.userChoice}catch{}vis()};
  addEventListener('beforeinstallprompt',e=>{inst=e;vis()});addEventListener('appinstalled',()=>{inst=null;vis()});
- $('ko-inst').onclick=async()=>{if(inst){const e=inst;inst=null;try{await e.prompt();await e.userChoice}catch{}vis();return}
-  const p=$('ko-ios'),a=p.hidden;p.hidden=!a;$('ko-inst').setAttribute('aria-expanded',a)};vis();
+ $('ko-inst').onclick=()=>hent(()=>{const p=$('ko-ios'),a=p.hidden;p.hidden=!a;$('ko-inst').setAttribute('aria-expanded',a)});
+ document.addEventListener('click',e=>{if(e.target.closest('button[data-inst]'))hent(()=>$('inst-ios').showModal())});vis();
  if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 }

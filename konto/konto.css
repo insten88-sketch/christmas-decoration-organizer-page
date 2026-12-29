@@ -133,3 +133,11 @@ img.nisse-fig{border-radius:50%;box-shadow:0 0 0 1px #0f19171f;-webkit-user-drag
 /* Min konto ligger nå øverst i menyen */
 #hm #b-konto{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:12px 16px 4px;min-height:64px;padding:8px 14px 8px 8px;border-radius:16px;border:2px solid var(--red);background:var(--soft);color:var(--ink);font:inherit;font-weight:700;font-size:17px;text-align:left;text-shadow:none}
 #hm #b-konto[hidden]{display:none}#hm #b-konto svg,#hm #b-konto img.nisse-fig{width:46px;height:46px}#hm #b-konto-navn{flex:1}
+/* «Last ned appen»: raden i hovedmenyen og veiledningen for iPhone og iPad */
+.m-inst img{flex:none;width:40px;height:40px;border-radius:10px}
+#inst-ios{width:min(420px,calc(100% - 32px));margin:auto;border-radius:24px;padding:24px 22px 20px;box-shadow:0 30px 80px #0006;text-align:center}
+#inst-ios img{border-radius:14px}
+#inst-ios h2{font:400 26px/1.2 var(--ser);margin:8px 0 0}
+#inst-ios p{margin:10px 0 6px;font-size:17px;line-height:1.45}
+#inst-ios ol{margin:0 0 18px;padding-left:1.4em;text-align:left;font-size:17px;line-height:1.5}
+#inst-ios form{margin:0}#inst-ios .go{width:100%}
