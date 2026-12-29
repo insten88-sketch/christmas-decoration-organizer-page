@@ -149,7 +149,7 @@ $('jbm-stor').onclick=()=>{jbm(false);go('jukeboks')};
 // når man velger en sang, eller når man går til en annen side. Skjermlesere får den samme forklaringen fra spilleren (#jk-om).
 let jkHilst=false,jkBort=null;
 function jkHils(){if(jkHilst)return;jkHilst=true;setTimeout(()=>{if(mode!=='jukeboks'||!$('tm').hidden)return;const h=$('tm-hei'),b=$('tommy');
- h.textContent='';const t=document.createElement('b');t.textContent='Velkommen til jukeboksen! 🎶';h.append(t,' Velg en julesang, så henter jeg plata. Teksten kommer på skjermen, så alle kan synge med.');h.hidden=false;b.classList.remove('forste');
+ h.textContent='';const t=document.createElement('b');t.textContent='Velkommen til jukeboksen!';h.append(t,' Velg en julesang, så henter jeg plata. Teksten kommer på skjermen, så alle kan synge med.');h.hidden=false;b.classList.remove('forste');
  if(!calm()){b.classList.remove('vink');void b.offsetWidth;b.classList.add('vink')}
  jkBort=()=>{jkBort=null;clearTimeout(h.tid);h.hidden=true;$('jk-strips').removeEventListener('click',jkBort)};h.tid=setTimeout(jkBort,9000);$('jk-strips').addEventListener('click',jkBort)},450)}
 jbSang(jbN,false);
