@@ -3,6 +3,21 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 7 – 2026-12-29 (jukeboksen: spilleren øverst og 3D-jukeboks under)
+Versjon: øverst på jukebokssiden ligger nå en vanlig musikkspiller. Den viser sangen som er valgt, og har framdrift du kan dra i, forrige, spill/pause og neste, lydstyrke og sanglista. Under spilleren står jukeboksen som en liten 3D-modell med tak, sider og bakside. Den har glassdomen med platevekslerne, tittelstrimler og høyttalergitter, og Tommy står på taket. Dra sidelengs for å snu den. Tastaturet, mynten, kreditten og køen er fjernet.
+Kjørt med `npm run brukertest`: alle 16 oppgavene ble fullført, med 75 ✓ og 0 ✗. `npm test` ga 217 ok.
+
+**Rettet i denne runden**
+- 🔧 **M** Felles (mobil, meldt av prosjekteier): jukeboksen var for stor på mobilen og lite intuitiv. Kabinettet med strimler, tastatur, mynt og kø gjorde siden rundt 2 550 px høy på 390 px. Nå står spilleren øverst, og 3D-jukeboksen er rundt 400 px høy. Hele siden er rundt 2 230 px, og det meste av høyden er nå sanglista og allsangteksten.
+- ✅ Søster (320 px): tastaturet som gikk over to rader, er fjernet.
+
+**Nytt i denne runden**
+- ✅ Tante: spilleren står øverst, og jukeboksen står under. Trykker hun på sangen som spiller, blir det pause. Trykker hun på spill, fortsetter den samme sangen.
+- ✅ Felles: framdriftslinja kan dras eller styres med piltastene. Er nettet tregt og lengden på sangen ikke lastet ennå, hopper den dit så snart lengden er kjent.
+- ✅ Felles: alle knapper og glidebrytere i spilleren er minst 44 px høye, og siden ruller ikke sidelengs på 320–1366 px.
+- ✅ Rolig side og redusert bevegelse: 3D-jukeboksen svaier ikke, og Tommy danser ikke. Den kan fortsatt snus med fingeren.
+- ✅ Skjermlesere: 3D-modellen er pynt og leses ikke opp. Alle knappene i spilleren har navn, og framdriftslinja leses som for eksempel «1:08 av 2:17».
+
 ## Runde 6 – 2026-12-28 (jukeboksen, nedtelleren og kikk-ruta)
 Versjon: jukeboksen er nå en egen side med seks julesanger. Mekanikken henter platene, og siden har kø, kreditt, tastatur (A/B + tall) og allsangtekst med alle versene. Du finner den under Moro og kultur i menyen, eller via musikknappen og «Åpne jukeboksen». Nedtelleren viser bare «igjen til jul» eller «igjen til advent». I vinduet kan man velge advent eller jul og endre tidspunktet. Kikk-ruta i innloggingen har «Ok», og «Opprett konto» står rett under.
 Kjørt med `npm run brukertest`: alle 16 oppgavene ble fullført, med 74 ✓ og 0 ✗. `npm test` ga 212 ok.
@@ -18,7 +33,7 @@ Kjørt med `npm run brukertest`: alle 16 oppgavene ble fullført, med 74 ✓ og 
 - ✅ Felles: alle knappene i jukeboksen er minst 44 × 44 px, og siden ruller ikke sidelengs på 320–1280 px.
 - ✅ Rolig side og redusert bevegelse: mekanikken står stille, og platene byttes uten animasjon.
 - ✅ Pappa: musikken kan fortsatt skrus av og på fra topplinja, og minispilleren styrer den samme spilleren som jukeboksen.
-- ⏳ **L** Søster (320 px): tastaturet i jukeboksen går over to rader. Det virker, men ser mindre ut som en ekte jukeboks.
+- ✅ **L** Søster (320 px): tastaturet i jukeboksen gikk over to rader. Tastaturet er fjernet i runde 7.
 - 💬 Felles: skal sangene ha sang (vokal)? Det krever egne opptak (for eksempel familien eller et kor) eller lisens for innspillinger. Se svaret om opphavsrett i PR-en.
 
 ## Runde 5 – 2026-12-28 (menyen etter alternativ A fra Gemini)

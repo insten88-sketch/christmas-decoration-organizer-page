@@ -74,9 +74,11 @@ const JK_NR=i=>(i<3?'A':'B')+(i%3+1),jkX=i=>11.5+15.4*i,jbTid=s=>isFinite(s)&&s>
 // Platevekslaren: plata står i hylla (hylle), løftes (opp), føres til midten (midt) og snus ned på platetallerkenen (tall)
 // A-plassene vender mot høyre og B-plassene mot venstre, så begge sidene av hylla ser like ut i perspektivet.
 const jkR=i=>i<3?52:-52,JKP={hylle:i=>`translate(0cqw, 0cqw) rotateX(0deg) rotateY(${jkR(i)}deg) scale(1)`,opp:i=>`translate(0cqw, -8.8cqw) rotateX(0deg) rotateY(${jkR(i)}deg) scale(1)`,midt:i=>`translate(${(50-jkX(i)).toFixed(1)}cqw, -8.8cqw) rotateX(0deg) rotateY(${jkR(i)}deg) scale(1)`,tall:i=>`translate(${(50-jkX(i)).toFixed(1)}cqw, 20.5cqw) rotateX(74deg) rotateY(0deg) scale(1.25)`};
-let jbN=Math.min(JB.length-1,Math.max(0,+LS.get('sang')||0)),jkKr=LS.get('jk-kr'),jkKø=[],jkB='',jkMeld='',jkMt=0,jkTyst=false,jkOpp=false,jkPå=-1,jkArmPå=false,jkGang=null,jkIgjen=false,jkVent=false,jkGen=0,jkBetalt=false,jkVx=50,jkVk=-2,jkLk=-2;
-jkKr=jkKr===null||isNaN(jkKr)?3:+jkKr;
-$('jk-strips').innerHTML=JB.map((s,i)=>`<li><button type="button" class="jk-strip" data-jk="${i}" aria-pressed="false" style="--f:${s.f}"><b class="jk-nr">${JK_NR(i)}</b><span class="jk-st"><b translate="no">${s.t}</b><small translate="no">${s.m}</small></span></button></li>`).join('');
+let jbN=Math.min(JB.length-1,Math.max(0,+LS.get('sang')||0)),jkTyst=false,jkOpp=false,jkPå=-1,jkArmPå=false,jkGang=null,jkIgjen=false,jkVent=false,jkGen=0,jkSøk=false,jkHopp=-1,jkSpilt=false,jkVx=50,jkVk=-2,jkLk=-2;
+$('jk-strips').innerHTML=JB.map((s,i)=>`<li><button type="button" class="jk-strip" data-jk="${i}" aria-pressed="false" style="--f:${s.f}"><b class="jk-nr">${JK_NR(i)}</b><span class="jk-st"><b translate="no">${s.t}</b><small translate="no">${s.m}</small></span><i class="jk-eq" aria-hidden="true"><i></i><i></i><i></i></i></button></li>`).join('');
+$('jk-mini').innerHTML=JB.map((s,i)=>`<b data-i="${i}" style="--f:${s.f}">${JK_NR(i)}</b>`).join('');
+// Taket på 3D-jukeboksen: tolv lister langs halvsirkelen. Lyset kommer oppe fra venstre, så listene mot høyre er mørkere.
+$('jk-modell').insertAdjacentHTML('beforeend',Array.from({length:12},(_,k)=>{const a=Math.PI-(k+.5)*Math.PI/12,f=90-a*180/Math.PI,r=f*Math.PI/180,l=Math.max(0,(-.4*Math.sin(r)+.9*Math.cos(r))/.985);return`<i class="jk-tak" style="left:calc(var(--w)*${(.5+.5*Math.cos(a)-.0692).toFixed(4)});top:calc(var(--w)*${(.5-.5*Math.sin(a)).toFixed(4)} - var(--d)/2);transform:rotateZ(${f.toFixed(2)}deg) rotateX(90deg);--sk:${(.5-.45*l).toFixed(2)}"></i>`}).join(''));
 $('jk-scene').insertAdjacentHTML('beforeend',JB.map((s,i)=>`<b class="jk-hk" style="left:${(jkX(i)-3).toFixed(1)}cqw">${JK_NR(i)}</b><div class="jk-pl" data-i="${i}" style="left:${(jkX(i)-11).toFixed(1)}cqw;--f:${s.f};transform:${JKP.hylle(i)}"><i class="jk-ri"><b></b></i></div>`).join(''));
 $('jk-lys').innerHTML=Array.from({length:15},(_,i)=>{const u=(i+1)/8-1;return`<i style="--x:${((i+1)/16*100).toFixed(2)}%;--y:${Math.round(-44+84*Math.sqrt(1-u*u))}px;--d:${(-(i*.73)%2.2).toFixed(2)}s"></i>`}).join('');
 const jkMs=d=>calm()||mode!=='jukeboks'||document.hidden?0:d;
@@ -94,42 +96,41 @@ function jbVis(){const s=JB[jbN],p=!aud.paused;$('b-mus').classList.toggle('av-l
 const jkTx=(el,t)=>{if(el.dataset.b!==t){el.dataset.b=t;el.textContent=t}};
 function jkVis(){const s=JB[jbN],p=!aud.paused,v=$('jk'),pp=$('jk-pp'),på=p||jkVent;v.classList.toggle('spel',p);v.style.setProperty('--puls',(s.p*60/s.bpm).toFixed(3)+'s');
  pp.setAttribute('aria-label',på?'Pause':'Spill');pp.innerHTML=på?JB_PAUSE:JB_SPILL;
- jkTx($('jk-kode'),jkB?jkB+'_':JK_NR(jbN));jkTx($('jk-tittel'),s.t);jkTx($('jk-status'),jkMeld||(jkVent?'Henter plata …':p?'Spiller nå':'Velg en sang'));
+ jkTx($('jk-kode'),JK_NR(jbN));$('jk-kode').style.setProperty('--f',s.f);jkTx($('jk-tittel'),s.t);jkTx($('jk-status'),jkVent?'Henter plata …':p?'Spiller nå':jkSpilt?'På pause':'Klar til å spille');
  for(const b of $('jk-strips').querySelectorAll('[data-jk]'))b.setAttribute('aria-pressed',+b.dataset.jk===jbN&&på);
- for(const b of $('jk-tast').querySelectorAll('[data-tast=A],[data-tast=B]'))b.setAttribute('aria-pressed',b.dataset.tast===jkB)}
-function jbSang(i,start){jbN=(i+JB.length)%JB.length;LS.set('sang',jbN);aud.src=`audio/${JB[jbN].k}.mp3`;jkTekst();jbVis();if(start){LS.set('mus','1');spill(true)}jkSynk()}
+ for(const b of $('jk-mini').children)b.classList.toggle('na',+b.dataset.i===jbN)}
+function jbSang(i,start){jbN=(i+JB.length)%JB.length;jkHopp=-1;LS.set('sang',jbN);aud.src=`audio/${JB[jbN].k}.mp3`;jkTekst();jbVis();if(start){LS.set('mus','1');spill(true)}jkSynk()}
 aud.onplay=aud.onpause=()=>{if(!jkTyst){jbVis();jkSynk()}};
-aud.addEventListener('playing',()=>{if(!jkTyst)jkOpp=true});
+aud.addEventListener('playing',()=>{if(!jkTyst)jkOpp=jkSpilt=true});
 async function spill(meg){vent=false;try{await aud.play()}catch(e){if(meg&&e?.name!=='AbortError')toast('Musikken lot seg ikke starte. Prøv igjen.')}}
 // iPhone vil at lyden startes i selve trykket. Første gang spilles det et lydløst øyeblikk der, så kan plata komme på plass først.
 function jkLås(){if(jkOpp)return;jkOpp=jkTyst=true;aud.muted=true;const t=aud.currentTime;return aud.play().then(()=>aud.pause(),()=>{}).finally(()=>{try{aud.currentTime=t}catch{}aud.muted=false;jkTyst=false})}
-// betalt: valgt og betalt i jukeboksen. Bakgrunnsmusikk (neste sang av seg selv, minispilleren) viker straks for et betalt valg, slik som på ekte jukebokser.
-async function jkStart(i,betalt){const g=++jkGen;jkBetalt=!!betalt;vent=false;jkVent=true;jkMeld='';jbSang(i,false);const l=jkLås();await jkSynk();await l;if(g!==jkGen)return;jkVent=false;LS.set('mus','1');await spill(true);jbVis();jkSynk()}
-function jkNeste(){aud.pause();const k=jkKø.length>0,n=k?jkKø.shift():jbN+1;jkKøVis();return jkStart(n,k)}
+async function jkStart(i){const g=++jkGen;vent=false;jkVent=true;jbSang(i,false);const l=jkLås();await jkSynk();await l;if(g!==jkGen)return;jkVent=false;LS.set('mus','1');await spill(true);jbVis();jkSynk()}
+function jkNeste(){aud.pause();return jkStart(jbN+1)}
+function jkForr(){if(aud.currentTime>3)aud.currentTime=0;else jkStart(jbN-1)}
 async function jkPP(){if(!aud.paused||jkVent){++jkGen;jkVent=false;LS.set('mus','0');vent=false;aud.pause();jbVis();jkSynk();return}
  const g=++jkGen;LS.set('mus','1');vent=false;const l=jkLås();jkVent=true;jbVis();await jkSynk();await l;if(g!==jkGen)return;jkVent=false;await spill(true);jbVis();jkSynk()}
 aud.onended=()=>jkNeste();
-// Kreditt, kø og tastatur: A eller B, så 1, 2 eller 3, slik som på ekte jukebokser. Er kreditten brukt opp, spanderer Tommy en mynt.
-function jkKrVis(){$('jk-kr').textContent=jkKr;jkTx($('jk-krt'),jkKr===1?'sang på kreditt':'sanger på kreditt')}
-function jkMynt(tommy){jkKr+=3;LS.set('jk-kr',jkKr);jkKrVis();const c=$('jk-ny');c.classList.remove('fall');void c.offsetWidth;c.classList.add('fall');if(tommy)toast('Tommy la på en mynt for deg. Tre nye sanger! 🪙')}
-function jkKøVis(){$('jk-ko').innerHTML=jkKø.map((i,n)=>`<li><b class="jk-nr" style="--f:${JB[i].f}">${JK_NR(i)}</b><span translate="no">${JB[i].t}</span><button type="button" data-ut="${n}" aria-label="Ta ut av køen">×</button></li>`).join('');$('jk-tom').hidden=jkKø.length>0}
-function jkSi(t){jkMeld=t;clearTimeout(jkMt);if(t)jkMt=setTimeout(()=>{jkMeld='';jkVis()},4000);jkVis()}
-function jkVelg(i){jkB='';if(jkKr<1)jkMynt(true);jkKr--;LS.set('jk-kr',jkKr);jkKrVis();if(jkVent||!aud.paused&&jkBetalt){jkKø.push(i);jkKøVis();jkSi(`${JK_NR(i)} står i køen som nummer ${jkKø.length}.`)}else jkStart(i,true)}
-$('jk-strips').onclick=e=>{const b=e.target.closest('[data-jk]');if(b)jkVelg(+b.dataset.jk)};
-$('jk-tast').onclick=e=>{const t=e.target.closest('[data-tast]')?.dataset.tast;if(!t)return;if(t>'9'){jkB=jkB===t?'':t;jkSi(jkB?'Trykk 1, 2 eller 3.':'')}else if(!jkB)jkSi('Trykk A eller B først.');else jkVelg((jkB==='B'?3:0)+(+t-1))};
-$('jk-ko').onclick=e=>{const b=e.target.closest('[data-ut]');if(!b)return;jkKø.splice(+b.dataset.ut,1);jkKr++;LS.set('jk-kr',jkKr);jkKrVis();jkKøVis()};
-$('jk-mynt').onclick=()=>{jkMynt(false);jkSi('Klink! Tre nye sanger på kreditt.')};
-$('jk-avvis').onclick=()=>jkNeste();
+// Trykk på en sang for å spille den. Trykk på sangen som spiller, så tar den pause (og trykk igjen for å fortsette).
+$('jk-strips').onclick=e=>{const b=e.target.closest('[data-jk]');if(!b)return;const i=+b.dataset.jk;if(i===jbN)jkPP();else jkStart(i)};
 $('jk-pp').onclick=$('jbm-pp').onclick=jkPP;
-$('jbm-forr').onclick=()=>{if(aud.currentTime>3)aud.currentTime=0;else jkStart(jbN-1,false)};$('jbm-neste').onclick=()=>jkNeste();
-const jkVol=v=>{$('jk-vol').value=$('jbm-vol').value=v;$('jk-knott').style.setProperty('--v',v)};jkVol(Math.round(aud.volume*100));
+$('jk-forr').onclick=$('jbm-forr').onclick=jkForr;$('jk-neste').onclick=$('jbm-neste').onclick=()=>jkNeste();
+const jkVol=v=>{$('jk-vol').value=$('jbm-vol').value=v};jkVol(Math.round(aud.volume*100));
 $('jk-vol').oninput=$('jbm-vol').oninput=e=>{const v=e.target.value;aud.volume=v/100;LS.set('vol',v);jkVol(v)};
 // Allsang: verset og linja regnes ut fra tida i sangen (tempoet er fast til siste takt). Linja lyser litt før, så alle rekker å lese den.
 function jkTekst(){const s=JB[jbN];$('jk-sh').textContent=s.t;$('jk-kred').textContent=`Melodi: ${s.m}. Tekst: ${s.x}.`+(s.n?` Her er ${s.v.length} av ${s.n} vers.`:'');$('jk-alle').innerHTML=s.v.map((v,k)=>`<p><b>${k+1}.</b> ${v.split('|').join('<br>')}</p>`).join('');jkVk=jkLk=-2;jkLinje(-1,-1)}
 function jkLinje(vk,lk){if(vk===jkVk&&lk===jkLk)return;const s=JB[jbN],v=Math.max(0,vk);if(jkVk===-2||v!==Math.max(0,jkVk))$('jk-linjer').innerHTML=s.v[v].split('|').map(l=>`<li>${l}</li>`).join('');
  jkVk=vk;jkLk=lk;jkTx($('jk-vers'),vk<0?'Forspill':`Vers ${v+1} av ${s.v.length}`);[...$('jk-linjer').children].forEach((li,j)=>{li.classList.toggle('na',vk>=0&&j===lk);li.classList.toggle('sunget',vk>=0&&j<lk)})}
 aud.ontimeupdate=aud.onloadedmetadata=()=>{const s=JB[jbN],b=aud.currentTime*s.bpm/60-(2*s.slag-s.opp)+.25;let vk=-1,lk=-1;if(b>=0){vk=Math.min(s.v.length-1,Math.floor(b/s.L));lk=0;s.l.forEach((y,j)=>{if(b-vk*s.L>=y)lk=j})}jkLinje(vk,lk);
- $('jk-tid').textContent=jbTid(aud.currentTime)+(isFinite(aud.duration)&&aud.duration>0?' / '+jbTid(aud.duration):'');$('jk-fram').style.width=(aud.duration?aud.currentTime/aud.duration*100:0).toFixed(1)+'%'};
+ const d=aud.duration,ok=isFinite(d)&&d>0,t=jbTid(aud.currentTime);$('jk-tid').textContent=t;$('jk-lengd').textContent=ok?jbTid(d):'–:––';if(!jkSøk)POS.value=ok?Math.round(aud.currentTime/d*1000):0;POS.setAttribute('aria-valuetext',t+(ok?' av '+jbTid(d):''))};
+// Framdriftslinja: dra eller bruk piltastene for å hoppe i sangen
+// Er lengden på sangen ikke lastet ennå (tregt nett), hopper den dit så snart lengden er kjent.
+const POS=$('jk-pos');POS.oninput=()=>{jkSøk=true;const d=aud.duration;if(isFinite(d)&&d>0)aud.currentTime=POS.value/1000*d;else jkHopp=POS.value/1000};
+aud.addEventListener('loadedmetadata',()=>{if(jkHopp>=0&&isFinite(aud.duration))aud.currentTime=jkHopp*aud.duration;jkHopp=-1});POS.onchange=POS.onpointerup=POS.onblur=()=>{jkSøk=false};
+// 3D-jukeboksen kan snus med fingeren eller musa (opptil 40 grader hver vei). Loddrette sveip ruller sida som vanlig.
+{const st=$('jk-3d'),m=$('jk-modell');let x0=null,r0=0,ry=-18;const sett=r=>{ry=Math.max(-40,Math.min(40,r));m.style.setProperty('--ry',ry.toFixed(1)+'deg')};
+ st.onpointerdown=e=>{if(e.button>0)return;x0=e.clientX;r0=ry;st.setPointerCapture?.(e.pointerId);st.classList.add('dra')};st.onpointermove=e=>{if(x0!==null)sett(r0+(e.clientX-x0)*.4)};
+ st.onpointerup=st.onpointercancel=()=>{x0=null;st.classList.remove('dra')};sett(ry)}
 // Allsang i fullskjerm, til TV-en eller storskjermen. Der fullskjerm ikke går (iPhone, innebygd visning), dekker teksten hele vinduet.
 function jkFs(){const p=$('jk-syng');jkTx($('jk-fs').querySelector('span'),document.fullscreenElement===p||p.classList.contains('jk-stor')?'Lukk fullskjerm':'Syng med i fullskjerm')}
 $('jk-fs').onclick=()=>{const p=$('jk-syng');if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}if(p.classList.contains('jk-stor')){p.classList.remove('jk-stor');jkFs();return}const f=()=>{p.classList.add('jk-stor');jkFs()};if(p.requestFullscreen)p.requestFullscreen().then(jkFs,f);else f()};
@@ -144,7 +145,7 @@ BM.onclick=()=>jbm(JBM.hidden);addEventListener('resize',()=>{if(!JBM.hidden)jbm
 document.addEventListener('click',e=>{const v=e.composedPath();if(!JBM.hidden&&!v.includes(JBM)&&!v.includes(BM))jbm(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!JBM.hidden){jbm(false);BM.focus()}});
 $('jbm-stor').onclick=()=>{jbm(false);go('jukeboks')};
-jkKrVis();jkKøVis();jbSang(jbN,false);
+jbSang(jbN,false);
 // Nettlesere stoppar lyd før første trykk, så musikken startar då (òg på lydikonet), med mindre han er skrudd av
 document.addEventListener('click',e=>{if(vent&&!e.target.closest('#camon,#jk,#jbm-pp,#jbm-stor,[data-go=jukeboks]'))spill()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause=!aud.paused;aud.pause()}else{if(pause)spill();if(sno&&!raf)raf=requestAnimationFrame(falle)}});
@@ -717,7 +718,7 @@ pakk:['Pakk ned, og ikke jukse!','<ol><li>Trykk <b>Start en ny eske</b>.</li><li
 finn:['Hvor ble det av …?','<p>Skriv hva du leter etter, for eksempel <b>stjerne</b>. Jeg sladrer om hvilken eske det ligger i, og hvor eska står.</p><p>Fant du det? Trykk <b>Funnet</b>. Og nei, det var ikke jeg som gjemte det.</p>'],
 samling:['Skattkammeret!','<p>Trykk på en ting for å endre navn, rom, antall eller tilstand. Ødelagt? Jeg var ikke der. Ærlig!</p><p><b>Ta bilde</b> åpner Nisselinsa. Den ser nesten like mye som meg.</p>'],
 handle:['Handlelista (ikke ønskelista!)','<p>Her havner det som er ødelagt, borte eller trenger reparasjon, pluss det dere skriver selv.</p><p>Prøv å fikse før dere kjøper nytt. Trykk <b>Fikset</b> eller <b>Funnet</b>, eller <b>Del lista</b>.</p>'],
-jukeboks:['Rock and roll, nissestil!','<p>Trykk på en sang, eller tast <b>A</b> eller <b>B</b> og så et tall, slik som på ekte jukebokser. Velger du flere, havner de i køen.</p><p><b>Avvis</b> hopper til neste sang. Teksten står på skjermen, så alle kan synge med. Jeg synger høyest. Og falskest.</p>'],
+jukeboks:['Rock and roll, nissestil!','<p>Trykk på en sang i spilleren øverst, så henter jukeboksen plata. Trykker du på sangen som spiller, blir det pause.</p><p>Dra sidelengs for å snu jukeboksen. Teksten står på skjermen, så alle kan synge med. Jeg synger høyest. Og falskest.</p>'],
 koder:['Hemmelige nissekoder','<p>Skriv koden på eska med tusj, eller skriv ut merkelapper med QR-kode.</p><p>Skann koden neste jul, så ser du hva som er i eska uten å åpne den. Nissemagi!</p>']};
 const HJELP=[
 ['hva','Hva betyr Christ-Mess?','Navnet er en spøk. Jula blir lett et rot, og rot heter «mess» på engelsk. Spørsmålstegnet er ironien: her blir det nettopp ikke rot. Christ-Mess? er et sted å holde orden på julepynten: hva som ligger i hvilken eske, og hvor eska står. Neste jul søker du, så sier jeg hvor du finner det.'],

@@ -150,10 +150,11 @@ await køyr(Pr('onkel'),async({nett,tap,skriv,mål,sjå})=>{const q=await gjest(
 
 await køyr(Pr('tante'),async({app,tap,mål,sjå})=>{const p=await app();await tap(p,'#b-mus','Musikk');await tap(p,'#jbm-stor','Opne jukeboksen');
  const n=await p.locator('#jk-strips [data-jk]').count();await mål(p,'jukeboks');sjå(n===6,'jukeboksen har '+n+' songar');
+ const øvst=await p.evaluate(()=>{const s=document.querySelector('.jk-spiller').getBoundingClientRect();return s.top<innerHeight*.5&&document.getElementById('jk-3d').getBoundingClientRect().top>=s.bottom-1});sjå(øvst,'spelaren står øvst, og jukeboksen står under han');
  await tap(p,'#jk-strips [data-jk="2"]','Deilig er jorden');const sp=await p.waitForFunction(()=>/deilig-er-jorden/.test(document.getElementById('aud').src)&&!document.getElementById('aud').paused,null,{timeout:9000}).then(()=>true,()=>false);sjå(sp,'«Deilig er jorden» spelar etter at plata er henta');
  const t=await p.evaluate(()=>document.querySelectorAll('#jk-linjer li').length===5&&/Vers|Forsp/.test(document.getElementById('jk-vers').textContent));await mål(p,'allsang');sjå(t,'teksten står på skjermen, så ho kan synge med');
  await tap(p,'#jk-fs','Syng med i fullskjerm');const fs=await p.evaluate(()=>!!document.fullscreenElement||document.getElementById('jk-syng').classList.contains('jk-stor'));sjå(fs,'allsangen kan visast i fullskjerm på TV-en');await tap(p,'#jk-fs','Lukk fullskjerm');
- return n===6&&sp&&t&&fs},'Vel ein julesong i jukeboksen og syng med');
+ return n===6&&øvst&&sp&&t&&fs},'Vel ein julesong i jukeboksen og syng med');
 
 await køyr(Pr('soster'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Søster');const m=await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);const l=await linja(q);
  sjå(m&&l.inne,'på 320 px får alt plass: menyen til venstre og verktøya til høgre');
