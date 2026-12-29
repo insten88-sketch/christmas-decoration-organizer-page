@@ -139,7 +139,7 @@ function visAvatarvalg(container,valgt){
 const forslagVis=()=>{const tom=!$('o-kallenavn').value.trim();$('o-forslag').hidden=!tom;$('o-forslag').innerHTML=`Står feltet tomt, heter du <b translate="no">${esc(forslag)}</b>.`};
 function visOppsett(){
   const reg=!bruker.is_anonymous;
-  $('k-kort').hidden=true;$('oppsett').hidden=false;$('inn').hidden=false;document.body.classList.add('ute');
+  $('k-kort').hidden=true;$('oppsett').hidden=false;$('inn').hidden=false;$('inn').classList.remove('lp-pa');document.body.classList.add('ute');
   forslag=reg?trekk():gjestNavn();$('o-kallenavn').value=valgtNavn;$('o-kallenavn').placeholder=forslag;$('o-trekk').hidden=!reg;$('o-senere').hidden=false;forslagVis();
   if(INV()&&!$('o-kode').value)$('o-kode').value=INV();$('o-kodeboks').open=!!$('o-kode').value;$('o-feil').textContent='';
 }
@@ -332,11 +332,43 @@ function kikk(){
 $('k-kikk').onclick=kikk;
 $('kk-lukk').onclick=()=>$('kikkd').close();
 $('kk-ut').onclick=()=>{lagret(sessionStorage,'jp-kikk',null);location.replace('/')};
+// ---- Landingssiden (fase 12, B v2): vises for den som ikke er logget inn, foran innloggingskortet.
+// Knappene går rett til kortet (registrer, logg inn, gjest) eller til kikkemodus. Teksten har egen nynorsk i data-nn.
+const lp=$('lp'),q0=new URLSearchParams(location.search),lpPa=()=>$('inn').classList.contains('lp-pa'),
+ lpHopp=()=>!lp||!!lagret(sessionStorage,'jp-lp')||!!INV()||/^#eske-[\w-]+$/.test(location.hash)||['error','error_code','code'].some(k=>q0.has(k));
+function lpSprak(){if(!lp)return;const nn=(window.JP?.inn.sprak||'nn')==='nn',natt=root.dataset.t==='natt';
+  lp.querySelectorAll('[data-nn]').forEach(e=>{e.dataset.nb??=e.textContent;e.textContent=nn?e.dataset.nn:e.dataset.nb});
+  $('lp-lang').textContent=nn?'BM':'NN';$('lp-lang').setAttribute('aria-label',nn?'Byt til bokmål':'Bytt til nynorsk');lp.querySelector('nav').setAttribute('aria-label',nn?'Hovudmeny':'Hovedmeny');
+  $('lp-theme').setAttribute('aria-label',(nn?'Byt til ':'Bytt til ')+(natt?'dagmodus':'nattmodus'))}
+function lpVis(){lagret(sessionStorage,'jp-lp',null);$('inn').classList.add('lp-pa');lpSprak();scrollTo(0,0);$('lp-hoved').focus({preventScroll:true})}
+function lpTil(s){lagret(sessionStorage,'jp-lp','1');$('inn').classList.remove('lp-pa');capLast();vis(s==='gjest'?'start':s);history.pushState({jpKort:1},'');scrollTo(0,0);
+  if(s==='gjest')gjest();else($('k-med').querySelector('button')||$('k-e')).focus()}
+let lpSteg=0;
+function lpDemo(i,start){const d=$('lp-demo'),reg=$('lp-next').nextElementSibling;if(start){lpSteg=0;d.showModal()}else lpSteg+=i;
+  d.querySelectorAll('.lp-slide').forEach((x,k)=>x.hidden=k!==lpSteg);$('lp-prev').disabled=lpSteg===0;$('lp-next').hidden=lpSteg===2;reg.hidden=lpSteg!==2;
+  if(start)$('lp-demo-h').focus();else if(lpSteg===2)reg.focus();else if(lpSteg===0)$('lp-next').focus()}
+if(lp){
+  const hot=lp.querySelector('.lp-hot'),boks=$('lp-inside'),eske=apen=>{boks.hidden=!apen;hot.setAttribute('aria-expanded',String(apen))};
+  hot.onclick=()=>eske(boks.hidden);
+  lp.addEventListener('click',e=>{
+    if(!boks.hidden&&!e.target.closest('.lp-reveal'))eske(false);
+    const a=e.target.closest('a[href^="#lp-"]');if(a){e.preventDefault();const m=$(a.getAttribute('href').slice(1));if(!m)return;if(!m.hasAttribute('tabindex'))m.tabIndex=-1;m.scrollIntoView({behavior:roligSide()?'auto':'smooth'});m.focus({preventScroll:true});return}
+    const v=e.target.closest('[data-lp]')?.dataset.lp;if(!v)return;if(v==='demo')return lpDemo(0,true);
+    if($('lp-demo').open)$('lp-demo').close();if(v==='kikk')return kikk();lpTil(v)});
+  lp.addEventListener('keydown',e=>{if(e.key==='Escape'&&!boks.hidden){eske(false);hot.focus()}});
+  lp.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>{const etter=b.dataset.state==='1';lp.querySelector('.lp-after').hidden=!etter;lp.querySelector('.lp-before').hidden=etter;lp.querySelectorAll('[data-state]').forEach(k=>k.setAttribute('aria-pressed',String(k===b)))});
+  $('lp-prev').onclick=()=>lpDemo(-1);$('lp-next').onclick=()=>lpDemo(1);$('lp-demo').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+  $('lp-theme').onclick=()=>{const t=root.dataset.t==='natt'?'dag':'natt';root.dataset.t=t;lagret(localStorage,'lys',t);lpSprak()};
+  $('lp-lang').onclick=()=>window.JP?.sett('sprak',JP.inn.sprak==='nn'?'nb':'nn');
+  addEventListener('jp-tilpass',()=>{lpSprak();spSync()});
+  $('k-lp').hidden=false;$('k-lp').onclick=lpVis;
+  addEventListener('popstate',()=>{if(!bruker&&!lpPa()&&!$('inn').hidden&&!$('k-kort').hidden)lpVis()});
+}
 (async()=>{
-  vis('start');if(!sb){$('k-valg').hidden=true;$('k-gjest').hidden=true;$('k-t').textContent='Innloggingen er ikke koblet til ennå.';return}
+  vis('start');if(lpHopp())$('inn').classList.remove('lp-pa');lpSprak();if(!sb){$('inn').classList.remove('lp-pa');$('k-valg').hidden=true;$('k-gjest').hidden=true;$('k-t').textContent='Innloggingen er ikke koblet til ennå.';return}
   const{data}=await sb.auth.getSession();if(data.session)return apne(data.session.user);
   if(lagret(sessionStorage,'jp-kikk'))return kikk();
-  capLast();
+  if(!lpPa())capLast();
   try{const r=await fetch(C.url+'/auth/v1/settings',{headers:{apikey:C.key}});if(!r.ok)throw 0;const x=(await r.json()).external||{};kilder=['google'].filter(k=>x[k]);epost=x.email!==false;if(steg==='ny'||steg==='inn')vis(steg)}catch{epost=true;$('k-feil').textContent='Fikk ikke kontakt. Sjekk nettforbindelsen.'}
   $('k-med').innerHTML=kilder.map(k=>`<button type="button" data-med="${k}">${LOGO[k]}Fortsett med Google</button>`).join('');
   if(INV())$('k-t').textContent='Du er invitert til et nissehus! Fortsett som gjest eller logg inn, så fyller jeg ut koden for deg.';

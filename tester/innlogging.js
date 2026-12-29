@@ -103,4 +103,27 @@ const mn=await pb.evaluate(()=>{const m=document.getElementById('hm'),r=m.getBou
 await pb.mouse.click(385,400);await pb.waitForTimeout(300);const lukka=!await pb.evaluate(()=>document.getElementById('hm').open);
 ok('topplinje: stor øverst, mindre når man ruller (ordmerket fades ut), meny til venstre og tre verktøy til høyre (320–1920 px)'+(feil.length?' – feil: '+feil.join(', '):''),!feil.length);
 ok('menyen: skuff fra venstre med Min konto, sideinnstillinger, hjelpemidler, hjelp og personvern, og den lukkes ved trykk utenfor',mn&&lukka);await pb.c.close()}
+// --- landingssiden (fase 12, B v2): først for den som ikke er logget inn, knappene går til kortet, gjest eller kikk
+{const lp=await side({lp:true,colorScheme:'light',sprak:'nn'});const vis=s=>lp.isVisible(s);
+ok('landingssiden: vises først, kortet er skjult, nynorsk som standard',await vis('#lp h1')&&!await vis('#k-kort')&&/Finn att\./.test(await lp.innerText('#lp h1')));
+ok('landingssiden: robot-sjekken lastes ikke før man velger å logge inn',!await lp.$('#cap-js'));await lp.screenshot({path:o+'l-lp.png'});
+await lp.click('#lp-lang');const nb=/Finn igjen\./.test(await lp.innerText('#lp h1'))&&await lp.innerText('#lp-lang')==='NN'&&await lp.evaluate(()=>document.documentElement.lang)==='nb';await lp.click('#lp-lang');
+ok('landingssiden: NN/BM bytter språk på hele siden',nb&&/Finn att\./.test(await lp.innerText('#lp h1')));
+await lp.click('#lp-theme');ok('landingssiden: natt og dag, og valget huskes',await lp.evaluate(()=>document.documentElement.dataset.t==='natt'&&localStorage.getItem('lys')==='natt'));await lp.click('#lp-theme');
+await lp.click('.lp-hot');const apen=await vis('#lp-inside');await lp.keyboard.press('Escape');ok('landingssiden: «Kva er i eska?» åpnes og lukkes med Esc',apen&&!await vis('#lp-inside'));
+await lp.click('[data-state="1"]');ok('landingssiden: «Etter» viser eske 3 på loftet',await vis('.lp-after')&&!await vis('.lp-before'));
+await lp.click('[data-lp=demo]');const d1=await lp.evaluate(()=>document.getElementById('lp-demo').open);await lp.click('#lp-next');await lp.click('#lp-next');const sist=await vis('#lp-demo [data-lp=ny]')&&!await vis('#lp-next');
+await lp.click('#lp-demo [data-lp=ny]');await lp.waitForTimeout(300);
+ok('landingssiden: demoen har tre steg og ender i «Registrer deg» på kortet',d1&&sist&&!await lp.evaluate(()=>document.getElementById('lp-demo').open)&&await vis('#k-kort')&&/nissekonto/i.test(await lp.innerText('#k-h'))&&await vis('#k-med'));
+await lp.goBack();await lp.waitForTimeout(300);const tilbake=await vis('#lp h1')&&!await vis('#k-kort');
+await lp.click('#lp .lp-login');const inn=await vis('#k-kort')&&/Logg inn/.test(await lp.innerText('#k-h'));await lp.click('#k-lp');await lp.waitForTimeout(200);
+ok('landingssiden: «Logg inn» øverst går til kortet, og både tilbakeknappen og «Til framsida» går tilbake',tilbake&&inn&&await vis('#lp h1'));
+await lp.click('#lp .lp-login');await lp.reload();await lp.waitForTimeout(500);ok('landingssiden: etter at man har valgt, viser en ny lasting kortet direkte',await vis('#k-kort')&&!await vis('#lp h1'));await lp.c.close();
+const g=await side({lp:true});await g.click('.lp-hero [data-lp=gjest]');await g.waitForSelector('#oppsett:visible');ok('landingssiden: «Fortsett som gjest» går rett til oppsettet',!await g.isVisible('#lp h1'));await g.c.close();
+const k=await side({lp:true});await k.click('.lp-hero [data-lp=kikk]');ok('landingssiden: «Nysgjerrigper» åpner appen med eksempelpynt',await inne(k)&&!await k.isVisible('#lp h1'));await k.c.close();
+const iv=await side({lp:true},'?kode=ABC123');ok('landingssiden: invitasjonslenke går rett til kortet',await iv.isVisible('#k-kort')&&!await iv.isVisible('#lp h1'));await iv.c.close();
+const fl=[];for(const[w,t]of[[320,1],[320,1.75],[390,1.5],[768,1.75],[1280,1.75],[1920,1]]){const m=await side({lp:true,viewport:{width:w,height:800},sprak:'nn'});await m.evaluate(t=>JP.sett('tekst',t),t);await m.waitForTimeout(400);
+ const r=await m.evaluate(()=>({rull:document.documentElement.scrollWidth-innerWidth,ut:[...document.querySelectorAll('#lp *')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&(b.right>innerWidth+1||b.left<-1)}).length}));
+ if(r.rull>0||r.ut)fl.push(w+'px/'+t*100+'%');if(w===320&&t>1)await m.screenshot({path:o+'l-lp-320-175.png',fullPage:true});if(w===390)await m.screenshot({path:o+'l-lp-390.png'});await m.c.close()}
+ok('landingssiden: ingen vannrett rulling og ingenting utenfor kanten, 320–1920 px og opptil 175 % tekst'+(fl.length?' – feil: '+fl.join(', '):''),!fl.length)}
 await close()})().catch(e=>{console.log('STOPP',e.message.slice(0,600));process.exit(1)})
