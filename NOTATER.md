@@ -59,9 +59,24 @@ Det som er på vei, vises ikke lenger, verken i hovedmenyen eller på landingssi
 - **På landingssiden:** seksjonen «Mer av jula kommer» (`#lp-mer`) og lenken «På vei» i toppen er skjult.
 - **Når en modul blir klar:** fjern `hidden` på modulen. Oppdater testen i `tester/utseende.js` som sjekker at ingenting som er på vei, vises.
 
-## I køen: Juleverksted som egen modul (notert 2026-12-29)
+## Juleverksted som egen modul (startet 2026-12-29)
 
-Prosjekteier har laget en ferdig nettside i ChatGPT som kan brukes som modul under «Juleverksted». Lenkene til nettsiden og samtalen har prosjekteier. De ligger ikke her, fordi repoet er offentlig. Arbeidet er ikke startet ennå.
+Prosjekteier har laget en ferdig nettside i ChatGPT om snølykter. Lenkene til nettsiden og samtalen har prosjekteier. De ligger ikke her, fordi repoet er offentlig. Tekst, mål og bilder er hentet fra den nettsiden. Bildene er KI-illustrasjoner som prosjekteier har laget.
+
+**Fase 1 (laget 2026-12-29):** egen side, `#verksted`, under «Juleverksted» › «Snølykter» i hovedmenyen. Den har:
+- de tre lyktene Julenatt, Lyktehuset i Sandviken og Betlehemsportalen, med mål og beskrivelse
+- steg for steg med avkryssing, og fremdriften lagres på enheten
+- prøveklokke på fem minutter
+- tegninger fra byggeboken som kan vises store
+- advarsel om at lyktene ikke er prøvebygd, om 12 V og om små kuler
+
+Koden ligger i `js/verksted.js` og `css/verksted.css`, og bildene i `img/verksted/`. På nett legges `verksted.js` først i `app.js`, fordi app.js lastes etter innlogging.
+
+**Neste faser:**
+- Fase 2: handlelista, koblet til appens egen handleliste. Butikklenkene og prisene må sjekkes først.
+- Fase 3: maler og byggebok (PDF) til nedlasting, og fremdrift lagret på kontoen og delt med familien.
+- Fase 4: 3D-visningen og snøbanen.
+- Nynorsk skrevet for hånd. Stegtekstene er lange og tekniske, og ordlista oversetter dem bare delvis. Teksten i byggeboksidene er bilder og står alltid på bokmål.
 
 ## Senere: demovideo på landingssiden (notert 2026-12-27)
 

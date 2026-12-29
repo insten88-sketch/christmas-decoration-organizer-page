@@ -194,7 +194,7 @@ addEventListener('scroll',()=>root.classList.toggle('rullet',scrollY>40),{passiv
 // Ikona kjem frå merkevarepakken (fase 3, strekvariant for 24 px). Den raude detaljen har class="a".
 const IK={hjem:'<path d="M2 11L12 3L22 11H20V21H4V11Z"/><path class="a" d="M9 21V14H15V21"/>',pakk:'<path d="M4 13H20V21H4ZM4 13L2 10H6L8 13M20 13L22 10H18L16 13M12 7V12M10 10L12 12L14 10"/><circle class="a" cx="12" cy="4.5" r="2.5"/>',linse:'<path d="M4 9L7 3L11 9M3 9H21V21H3Z"/><circle class="a" cx="12" cy="15" r="3.3"/>',finn:'<path d="M9 11H3V21H17V15M7 16H12"/><circle cx="14.5" cy="8" r="5.5"/><path class="a" d="M18.5 12L22 15.5"/>',samling:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3V21M3 12H21"/><circle class="a" cx="7.5" cy="7.5" r="1.7"/><circle cx="16.5" cy="7.5" r="1.7"/><circle cx="7.5" cy="16.5" r="1.7"/><circle cx="16.5" cy="16.5" r="1.7"/>',handle:'<path d="M6 4H2V21H9M11 4H14M5 10L7 12L10 8M5 16H8"/><rect x="6" y="2" width="5" height="4" rx="1"/><path d="M15.5 8V6.5A1.5 1.5 0 0 1 18.5 6.5V8M14.5 9H19.5V11H14.5Z"/><circle cx="17" cy="16.5" r="5.6"/><path class="a" d="M11.5 17L15.5 15L18 18L22.5 16"/>'};
 const UIK=n=>`<svg class="uik" viewBox="0 0 24 24" aria-hidden="true">${{knust:'<path d="M9.8 5.5V3.9A2.2 2.2 0 0 1 14.2 3.9V5.5"/><rect x="8" y="5.4" width="8" height="3.5" rx="0.8"/><circle cx="12" cy="15.3" r="7.25"/><path class="a" d="M5.2 17.8L10 14.7L12 17.2L15.4 12.7L19.05 14"/>',reparer:'<path d="M19.8 11.6A6 6 0 0 1 13.6 13.8L7.2 20.5A2.7 2.7 0 0 1 3.4 16.7L10.2 10.2A6.1 6.1 0 0 1 16.5 2.3L13.5 5.5L18.4 10.3L21.7 7A6 6 0 0 1 19.8 11.6Z"/><path class="a" d="M5.4 18.5L6.2 17.7"/>',gjenbruk:'<path d="M2.8 10A9.3 9.3 0 0 1 19.8 6.2L21 7M21 2.5V7H17.5M21.2 14A9.3 9.3 0 0 1 4.2 17.8L3 17M3 21.5V17H6.5"/><path class="a" d="M12 15.7L8.8 12.5C6.5 10 9.8 7.3 12 10.2C14.2 7.3 17.5 10 15.2 12.5Z"/>'}[n]}</svg>`;
-const NAV=[['hjem','Hjem'],['pakk','Pakk ned'],['linse','Linse'],['finn','Finn fram'],['samling','Samling'],['handle','Handleliste']],VW=['hjem','pakk','finn','samling','handle','koder','jukeboks'];
+const NAV=[['hjem','Hjem'],['pakk','Pakk ned'],['linse','Linse'],['finn','Finn fram'],['samling','Samling'],['handle','Handleliste']],VW=['hjem','pakk','finn','samling','handle','koder','jukeboks','verksted'];
 $('nav').innerHTML=NAV.map(([k,n])=>`<button ${k==='linse'?'data-lens="ny"':`data-go="${k}"`} class="n-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IK[k]}</svg><span>${n}</span></button>`).join('');
 let work=false,how='',wz=1;
 function go(v,o={}){
@@ -306,6 +306,7 @@ function draw(){
   const f=document.activeElement?.dataset,key=f&&Object.entries(f)[0],out=of('out'),inn=of('in'),lost=of('lost'),V=mode;
   document.body.dataset.v=V;for(const s of document.querySelectorAll('.view'))s.hidden=s.dataset.v!==V;
   if(V==='jukeboks')jkHils();else jkBort?.();
+  window.jvVis?.(V==='verksted');
   for(const b of $('nav').children)b.dataset.go===V?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   home();dests();
   const a=active();if(work&&!a)work=false;
@@ -761,6 +762,7 @@ finn:['Hvor ble det av …?','<p>Skriv hva du leter etter, for eksempel <b>stjer
 samling:['Skattkammeret!','<p>Trykk på en ting for å endre navn, rom, antall eller tilstand. Ødelagt? Jeg var ikke der. Ærlig!</p><p><b>Ta bilde</b> åpner Nisselinsa. Den ser nesten like mye som meg.</p>'],
 handle:['Handlelista (ikke ønskelista!)','<p>Her havner det som er ødelagt, borte eller trenger reparasjon, pluss det dere skriver selv.</p><p>Prøv å fikse før dere kjøper nytt. Trykk <b>Fikset</b> eller <b>Funnet</b>, eller <b>Del lista</b>.</p>'],
 jukeboks:['Rock and roll, nissestil!','<p>Trykk på en sang i spilleren øverst, så henter jukeboksen plata. Trykker du på sangen som spiller, blir det pause.</p><p>Dra sidelengs for å snu jukeboksen, og knip for å zoome inn på platespilleren. Knappene på jukeboksen virker også. Teksten står på skjermen, så alle kan synge med. Jeg synger høyest. Og falskest.</p>'],
+verksted:['Snekkernissen på jobb!','<p>Velg en av de tre snølyktene. Trykk på et steg for å åpne det, og kryss av når du er ferdig. Jeg husker hvor langt du har kommet.</p><p><b>Tips:</b> Trykk på tegningen fra byggeboken, så blir den større.</p>'],
 koder:['Hemmelige nissekoder','<p>Skriv koden på eska med tusj, eller skriv ut merkelapper med QR-kode.</p><p>Skann koden neste jul, så ser du hva som er i eska uten å åpne den. Nissemagi!</p>']};
 const HJELP=[
 ['hva','Hva betyr Christ-Mess?','Navnet er en spøk. Jula blir lett et rot, og rot heter «mess» på engelsk. Spørsmålstegnet er ironien: her blir det nettopp ikke rot. Christ-Mess? er et sted å holde orden på julepynten: hva som ligger i hvilken eske, og hvor eska står. Neste jul søker du, så sier jeg hvor du finner det.'],
@@ -769,6 +771,7 @@ const HJELP=[
 ['bilde','Hvordan legger jeg inn pynt med bilde?','Åpne <b>Samlingen</b> og trykk <b>Ta bilde</b>. Nisselinsa foreslår hva det er, og ingenting lagres før du godkjenner det.'],
 ['se','Teksten er for liten, eller skjermen beveger seg for mye.','Trykk på hjelpemiddel-knappen øverst. Der kan du gjøre teksten større, få sterkere kontrast, slå av snø og bevegelse, få siden lest opp og velge nynorsk eller bokmål.'],
 ['jukeboks','Hvor finner jeg jukeboksen og julesangene?','Åpne menyen øverst til venstre, og velg <b>Jukeboksen</b> under <b>Moro og kultur</b>. Du kan også trykke på musikknappen og så <b>Åpne jukeboksen</b>. Der står teksten til alle versene.'],
+['verksted','Hvor finner jeg juleverkstedet?','Åpne menyen øverst til venstre, og velg <b>Snølykter</b> under <b>Juleverksted</b>. Der står alle stegene for tre snølykter, med bilder og mål.'],
 ['lagres','Hvor lagres pynten?','Pynten lagres i Claude, sammen med denne siden.']];
 const tmB=$('tommy'),tmP=$('tm'),tale=window.speechSynthesis;
 function tmVis(vis){tmP.hidden=!vis;tmB.setAttribute('aria-expanded',vis);if(!vis){tale?.cancel();return}
@@ -802,7 +805,7 @@ $('ml-f').onsubmit=async e=>{e.preventDefault();const t=$('ml-t').value.trim();
  catch{$('ml-feil').textContent='Fikk ikke sendt meldingen. Sjekk nettet og prøv igjen.'}finally{b.disabled=false}};
 
 // ---- Søk i hele appen (topplinja)
-const SIDER=[['hjem','Hjem','Forsiden'],['pakk','Pakk ned','Legg pynten i esker'],['finn','Finn fram','Finn pynten igjen'],['samling','Samlingen','All pynten deres'],['handle','Handlelista','Det som er ødelagt, borte eller skal kjøpes'],['koder','Koder og QR','Merkelapper og tusjkoder til eskene']];
+const SIDER=[['hjem','Hjem','Forsiden'],['pakk','Pakk ned','Legg pynten i esker'],['finn','Finn fram','Finn pynten igjen'],['samling','Samlingen','All pynten deres'],['handle','Handlelista','Det som er ødelagt, borte eller skal kjøpes'],['koder','Koder og QR','Merkelapper og tusjkoder til eskene'],['verksted','Juleverkstedet','Snølykter steg for steg']];
 const sok=$('sok'),sq=$('s-q');
 function sokVis(vis){sok.hidden=!vis;$('b-sok').setAttribute('aria-expanded',vis);if(vis){sq.focus();sokTegn()}}
 $('b-sok').onclick=()=>sokVis(sok.hidden);sq.oninput=()=>sokTegn();

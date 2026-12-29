@@ -160,6 +160,14 @@ await køyr(Pr('tante'),async({app,tap,mål,sjå})=>{const p=await app();await t
  await tap(p,'#jk-fs','Syng med i fullskjerm');const fs=await p.evaluate(()=>!!document.fullscreenElement||document.getElementById('jk-syng').classList.contains('jk-stor'));sjå(fs,'allsangen kan visast i fullskjerm på TV-en');await tap(p,'#jk-fs','Lukk fullskjerm');
  return n===9&&øvst&&hei&&sp&&t&&fs},'Vel ein julesong i jukeboksen og syng med');
 
+await køyr(Pr('bestefar'),async({app,tap,mål,sjå})=>{const p=await app();await tap(p,'#b-hm','Meny');await tap(p,'#hm-verksted summary','Juleverksted');await tap(p,'[data-go=verksted]','Snølykter');
+ const v=await p.evaluate(()=>document.body.dataset.v==='verksted'&&document.querySelectorAll('#jv-velg button').length===3);await mål(p,'juleverksted');sjå(v,'han finn juleverkstedet med tre snølykter');
+ const å=await p.evaluate(()=>{const r=document.querySelector('.jv-varsel').getBoundingClientRect();return r.top<innerHeight&&/12 V/.test(document.querySelector('.jv-varsel').textContent)});sjå(å,'åtvaringa om straum og små kuler står før stega');
+ const brei=await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);sjå(brei,'ingenting går utanfor skjermen med største skrift');
+ await tap(p,'[data-jv="1"]','Lyktehuset i Sandviken');await tap(p,'[data-jvi="0"]','Ferdig med steg 1');
+ const f=await p.evaluate(()=>/^1 av 12/.test(document.getElementById('jv-teller').textContent));sjå(f,'han krysser av første steg, og appen viser 1 av 12');
+ return v&&å&&brei&&f},'Finn juleverkstedet og kryss av første steg');
+
 await køyr(Pr('soster'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Søster');const m=await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);const l=await linja(q);
  sjå(m&&l.inne,'på 320 px får alt plass: menyen til venstre og verktøya til høgre');
  await tap(q,'#b-mus','Musikk');const inne=await q.evaluate(()=>{const r=document.getElementById('jbm').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth});await mål(q,'minispelar');sjå(inne,'minispelaren held seg innanfor skjermen');

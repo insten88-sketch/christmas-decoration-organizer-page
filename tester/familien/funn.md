@@ -3,6 +3,20 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 12 – 2026-12-29 (Juleverkstedet, fase 1)
+Versjon: hovedmenyen har fått modulen «Juleverksted» med «Snølykter». Siden har tre snølykter fra prosjekteierens eget juleverksted, med mål, steg for steg og avkryssing, en prøveklokke på fem minutter og tegninger fra byggeboken. Øverst står en advarsel om at lyktene ikke er prøvebygd, om 12 V og om små kuler.
+Kjørt med `npm run brukertest`: alle 17 oppgavene ble fullført, med 82 ✓ og 0 ✗. `npm test` ga 262 ok.
+
+**Nytt i denne runden**
+- ✅ Bestefar (største skrift): finner juleverkstedet i menyen, ser advarselen før stegene og krysser av første steg. Ingenting går utenfor skjermen.
+- ✅ Felles: fremdriften og valgt lykt huskes når appen åpnes igjen, også på nett.
+- ✅ Felles: på mobil står lyktene under hverandre med lite bilde, så de lange navnene får plass.
+
+**Gjenstår**
+- ⏳ **M** Felles: stegtekstene er lange og tekniske, og ordlista oversetter dem bare delvis til nynorsk. Det blir blanding, for eksempel «målene» og «kontrollinjen». Nynorsk bør skrives for hånd.
+- ⏳ **L** Felles: teksten i byggeboksidene er bilder og står alltid på bokmål.
+- ⏳ **L** Felles: fremdriften lagres bare på enheten. Den deles ikke med familien ennå (fase 3).
+
 ## Runde 11 – 2026-12-29 (julekransen som linse, zoom på jukeboksen, «Vis på TV», «Meld fra» og nedteller med bare dager)
 Versjon: på mobil er julekransen selve Nisselinsa igjen, så stor som skjermen tillater og midt på, med julekula nederst i kransen. Jukeboks-skiltet har ikke lenger ramme, så spilleren starter høyere opp. 3D-jukeboksen kan zoomes fra hele jukeboksen og helt inn til platespilleren og knappene, og knappene A1–C3 kan trykkes på. Uten ekte fullskjerm dekker sangteksten nå hele siden. «Vis på TV» sender lyden og forklarer skjermspeiling. På jukeboks-siden forteller Tommy bare om julesanger og sangskikker. Ikonene i karusellen er større, og nedtelleren viser bare dager. Hovedmenyen har fått «Meld fra».
 Kjørt med `npm run brukertest`: alle 16 oppgavene ble fullført, med 78 ✓ og 0 ✗. `npm test` ga 248 ok.
