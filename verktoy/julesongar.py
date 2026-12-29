@@ -1,7 +1,9 @@
-# Jukeboksen: tre tradisjonelle julesanger som instrumentale versjoner (uten sang), arrangert for piano, strykere, fløyte, horn, harpe, kontrabass og pauker.
-# Glade jul (Franz Xaver Gruber, 1818), Jeg er så glad hver julekveld (Peder Knudsen, 1859), Deilig er jorden (schlesisk folketone, 1842).
-# Oppbygging: innledning (tonika og dominant) -> vers 1 på piano med myke strykere -> vers 2 med fløyte, strykere og harpe
-#   -> siste vers med horn, fullt orkester og pauker -> ritardando og sluttakkord.
+# Jukeboksen: seks tradisjonelle julesanger som instrumentale versjoner (uten sang), arrangert for piano, strykere, fløyte, horn, harpe, kontrabass og pauker.
+# Glade jul (Franz Xaver Gruber, 1818), Jeg er så glad hver julekveld (Peder Knudsen, 1859), Deilig er jorden (schlesisk folketone, 1842),
+# Det kimer nå til julefest (C. Balle, 1850), Her kommer dine arme små (J.A.P. Schulz, 1786) og Deilig er den himmel blå (J.G. Meidell, 1853).
+# Én runde per vers som vises i jukeboksen, så familien kan synge alle versene med teksten på skjermen.
+# Oppbygging: innledning (tonika og dominant) -> vers 1 på piano med myke strykere -> vers med fløyte, strykere og harpe, vekselvis med piano
+#   -> siste vers med horn, fullt orkester og pauker -> ritardando og sluttakkord. «Det kimer» får rørklokker på ener i innledning og siste vers.
 # Bruk: python julesongar.py  (lager <navn>.mid), deretter for hver fil:
 #   fluidsynth -ni -g .5 -R 1 -C 1 -r 44100 -F x.wav /usr/share/sounds/sf2/FluidR3_GM.sf2 x.mid
 #   ffmpeg -i x.wav -af "afade=t=out:st=<lengde-2>:d=2,loudnorm=I=-18:TP=-2" -b:a 96k ../audio/<navn>.mp3
@@ -33,7 +35,7 @@ def stemming(navn,forrige,lav=53):
 def dominant(ch):
     return next((c for c,_ in ch if c.endswith('7') and not c.endswith('maj7') and not c.endswith('m7')),ch[0][0])
 
-def lag(navn,mel,ch,takt,bpm,runder=2,opptakt=0):
+def lag(navn,mel,ch,takt,bpm,runder=2,opptakt=0,klokker=False):
     ev=[];slag=3 if takt in(3,6) else 4;pad=[57,60,64]
     def note(c,n,t,d,v,leg=.96):ev.append((t,2,'on',c,n,v));ev.append((t+d*leg,0,'off',c,n,0))
     def cc(c,t,nr,v):ev.append((t,1,'cc',c,nr,v))
@@ -52,6 +54,7 @@ def lag(navn,mel,ch,takt,bpm,runder=2,opptakt=0):
             while k<d-.01:note(6,seq[i%len(seq)],jit(t+k),.9,hv({0:56,2:58,3:46}[del_]));k+=.5;i+=1
         if del_ in(2,3):note(3,b,t,d,hv(62 if del_==2 else 78,3),.99)       # kontrabass
         if del_==3 and abs(((t-start)%slag))<.01:note(7,bassrot(c,40),t,.9,hv(70))   # pauker på taktslag 1
+        if klokker and del_ in(0,3) and abs(((t-start)%slag))<.01:note(8,r+72 if r+72<=79 else r+60,t,slag,hv(62,4))   # rørklokker som kimer på ener
     def tone_under(n,c):
         r,iv=akkord(c);kand=[n-k for k in range(3,10) if (n-k-r)%12 in[(i%12) for i in iv]]
         return kand[0] if kand else None
@@ -73,7 +76,7 @@ def lag(navn,mel,ch,takt,bpm,runder=2,opptakt=0):
     cc(1,0,11,60);cc(1,slag,11,100)                                         # innledning: tonika, så dominant
     komp(0,tonika,slag,0);komp(slag,dominant(ch),slag-opp,0)
     t=2*slag-opp;start=t+opp
-    deler=[1,2,3] if runder==3 else [1,3]
+    deler=[1,3] if runder<3 else [1]+[2 if i%2==0 else 1 for i in range(runder-2)]+[3]
     for r in range(runder):
         del_=deler[min(r,len(deler)-1)];akk=[];s=t
         cc(1,t,11,[0,90,110,127][del_]);cc(2,t,11,[0,0,105,120][del_])
@@ -93,7 +96,7 @@ def lag(navn,mel,ch,takt,bpm,runder=2,opptakt=0):
     t+=slutt
     m=mido.MidiFile(ticks_per_beat=TPB);tr=mido.MidiTrack();m.tracks.append(tr)
     # kanal: program, volum, panorering, romklang, chorus
-    for c,(pr,vol,pan,rev,cho) in {0:(0,100,58,60,0),1:(48,80,76,92,30),2:(49,86,52,92,20),3:(43,88,64,60,0),4:(73,84,42,86,0),5:(60,92,72,80,0),6:(46,88,30,86,0),7:(47,92,64,72,0)}.items():
+    for c,(pr,vol,pan,rev,cho) in {0:(0,100,58,60,0),1:(48,80,76,92,30),2:(49,86,52,92,20),3:(43,88,64,60,0),4:(73,84,42,86,0),5:(60,92,72,80,0),6:(46,88,30,86,0),7:(47,92,64,72,0),8:(14,78,84,100,0)}.items():
         tr.append(mido.Message('program_change',channel=c,program=pr))
         for nr,v in((7,vol),(10,pan),(91,rev),(93,cho),(11,127)):tr.append(mido.Message('control_change',channel=c,control=nr,value=v))
     last=0;sek=0;bt=0;bp=bpm
@@ -110,9 +113,16 @@ def lag(navn,mel,ch,takt,bpm,runder=2,opptakt=0):
 # (melodi, akkorder, takt, tempo i fjerdedeler per minutt, opptakt, runder)
 SANGER={
  'glade-jul':('F4:.75 G4:.25 F4:.5 D4:1.5 F4:.75 G4:.25 F4:.5 D4:1.5 C5:1 C5:.5 A4:1 A4:.5 Bb4:1 Bb4:.5 F4:1.5 G4:1 G4:.5 Bb4:.75 A4:.25 G4:.5 F4:.75 G4:.25 F4:.5 D4:1.5 G4:1 G4:.5 Bb4:.75 A4:.25 G4:.5 F4:.75 G4:.25 F4:.5 D4:1.5 C5:.75 C5:.25 C5:.5 Eb5:.5 C5:.5 A4:.5 Bb4:1.5 D5:1.5 Bb4:.75 F4:.25 D4:.5 F4:.75 Eb4:.25 C4:.5 Bb3:3',
-  [('Bb',3),('Bb',3),('F7',3),('Bb',3),('Eb',3),('Bb',3),('Eb',3),('Bb',3),('F7',3),('Bb',3),('Bb',1.5),('F7',1.5),('Bb',3)],6,72,0,3),
+  [('Bb',3),('Bb',3),('F7',3),('Bb',3),('Eb',3),('Bb',3),('Eb',3),('Bb',3),('F7',3),('Bb',3),('Bb',1.5),('F7',1.5),('Bb',3)],6,72,0,4),
  'jeg-er-sa-glad':('D4:.5 G4:1 G4:.5 B4:.75 A4:.25 G4:.5 F#4:1 G4:.5 A4:1 D4:.5 A4:1 B4:.5 C5:.75 B4:.25 A4:.5 B4:2 r:.5 D4:.5 G4:1 G4:.5 B4:.75 A4:.25 G4:.5 F#4:1 E4:.5 C5:1 A4:.5 G4:1 G4:.5 F#4:.75 E4:.25 F#4:.5 G4:2.5',
-  [('D7',.5),('G',3),('D7',3),('D7',3),('G',2.5),('D7',.5),('G',3),('D7',1),('Am',2),('G',1.5),('D7',1.5),('G',2.5)],6,80,1,3),
+  [('D7',.5),('G',3),('D7',3),('D7',3),('G',2.5),('D7',.5),('G',3),('D7',1),('Am',2),('G',1.5),('D7',1.5),('G',2.5)],6,80,1,9),
  'deilig-er-jorden':('D4:2 D4:1 D4:1 E4:1 C#4:1 D4:2 F#4:1 F#4:1 F#4:1 F#4:1 G4:1 E4:1 F#4:2 A4:2 D5:1 B4:1 A4:2 G4:1 F#4:1 G4:2 F#4:2 E4:4 A4:2 B4:1 A4:1 A4:1 F#4:1 G4:2 G4:2 A4:1 G4:1 G4:1 E4:1 F#4:1 F#4:1 F#4:1 F#4:1 A4:1 G4:1 F#4:2 E4:2 D4:4',
-  [('D',2),('Bm',2),('Em',1),('A7',1),('D',2),('D',2),('Bm',2),('Em',1),('A7',1),('D',2),('D',2),('G',2),('D',2),('A7',1),('D',1),('Em',1),('A7',1),('D',2),('A',4),('F#m',2),('Bm',2),('B7',2),('Em',2),('A7',4),('A7',2),('D',2),('Bm',2),('D',1),('Em',1),('D',2),('A7',2),('D',4)],4,92,0,2)}
-for navn,(mel,ch,takt,bpm,opptakt,runder) in SANGER.items():lag(navn,q(mel),ch,takt,bpm,runder,opptakt)
+  [('D',2),('Bm',2),('Em',1),('A7',1),('D',2),('D',2),('Bm',2),('Em',1),('A7',1),('D',2),('D',2),('G',2),('D',2),('A7',1),('D',1),('Em',1),('A7',1),('D',2),('A',4),('F#m',2),('Bm',2),('B7',2),('Em',2),('A7',4),('A7',2),('D',2),('Bm',2),('D',1),('Em',1),('D',2),('A7',2),('D',4)],4,92,0,3),
+ # De tre nye er lest av fra «Julens Melodier» (Wilhelm Hansen, digitalisert av Det Kgl. Bibliotek), s. 9, 11 og 12. Akkordene er våre egne.
+ 'det-kimer':('F#4:1 F#4:2 F#4:1 D4:2 F#4:1 A4:1.5 B4:.5 A4:1 F#4:2 F#4:1 G4:2 E4:1 F#4:2 D4:.5 E4:.5 F#4:1.5 G4:.5 F#4:1 E4:2 E4:1 E4:1 F#4:1 G4:1 F#4:2 F#4:1 E4:1 F#4:1 G4:1 F#4:2 A4:1 D5:2 F#4:1 E4:1.5 F#4:.5 G4:1 D4:2 C#4:.5 E4:.5 D4:2',
+  [('D',1),('D',3),('D',3),('A',3),('D',3),('G',2),('A7',1),('D',3),('D',3),('A',3),('A',1),('D',1),('A7',1),('D',3),('A',1),('D',1),('A7',1),('D',3),('G',2),('D',1),('A',1.5),('A7',1.5),('D',2),('A7',1),('D',2)],3,104,1,5,True),
+ 'her-kommer':('G4:.5 A4:.5 B4:1 B4:1 C5:1 C5:1 B4:1.5 A4:.5 G4:1 G4:1 D5:1 D5:1 E5:1 E5:1 D5:1.5 C5:.5 B4:1 B4:.5 A4:.5 G4:1 G4:1 C5:1 C5:1 A4:1 A4:1 D5:1 B4:1 C5:1 A4:1 B4:1 G4:1 E4:2 F#4:2 G4:3',
+  [('D7',1),('G',2),('C',2),('G',1.5),('D7',.5),('G',2),('G',2),('C',2),('D',2),('G',1),('B7',1),('Em',2),('Am',2),('D',2),('D7',1),('G',1),('C',1),('D7',1),('G',1),('Em',1),('C',2),('D7',2),('G',3)],4,84,1,5),
+ 'himmel-blaa':('D4:1 E4:1 F#4:1 G4:1 A4:1 D5:1 A4:2 B4:1.5 A4:.5 G4:1 F#4:1 A4:1 A4:1 E4:2 E4:1.5 F#4:.5 G4:1 E4:1 F#4:1.5 G4:.5 A4:1 F#4:1 E4:1.5 F#4:.5 G4:1 E4:1 F#4:1.5 G4:.5 A4:1 F#4:1 A4:1 D5:1 A4:1 F#4:1 G4:1 E4:1 F#4:2 A4:1 D5:1 A4:1 F#4:1 G4:2 E4:2 D4:3 r:1',
+  [('D',3),('G',1),('D',4),('G',1.5),('D',.5),('A7',1),('D',1),('D',2),('A',2),('A',2),('A7',2),('D',4),('A',2),('A7',2),('D',4),('D',4),('Em',1),('A7',1),('D',2),('D',4),('G',2),('A7',2),('D',4)],4,88,0,4)}
+for navn,(mel,ch,takt,bpm,opptakt,runder,*kl) in SANGER.items():lag(navn,q(mel),ch,takt,bpm,runder,opptakt,bool(kl and kl[0]))

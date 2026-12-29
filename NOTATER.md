@@ -1,10 +1,10 @@
 # Notater og planer
 
-## Senere: fullskala jukeboks (notert 2026-12-27)
+## Jukeboksen: videre planer (notert 2026-12-27, oppdatert 2026-12-29)
 
-I dag ligger jukeboksen som en liten pop-up bak musikkikonet i topplinjen. Den har tre tradisjonelle julesanger, spill/pause, forrige/neste, tidslinje og lydstyrke.
+Jukeboksen har nå en egen side. Øverst ligger en musikkspiller med seks julesanger. Under den står en liten 3D-jukeboks som henter platene, og nederst kommer allsangteksten, som kan vises i fullskjerm. Minispilleren bak musikkikonet i topplinjen styrer den samme musikken.
 
-Planen er en fullskala jukeboks på en egen side:
+Det som gjenstår:
 
 - Flere sanger og spillelister, gjerne valgt per hjem.
 - **Casting:** familien skal kunne sende jukeboksen til TV-en (for eksempel Chromecast/Google Cast eller AirPlay) og bruke den som stemnings- og bakgrunnsskjerm i julen, med rolig animasjon (snø, peis, Tommy) og sangtittel.
