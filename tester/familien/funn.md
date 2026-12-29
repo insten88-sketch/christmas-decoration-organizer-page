@@ -3,6 +3,18 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 8 – 2026-12-29 (jukeboksen: neonskilt, Tommy ønsker velkommen og Tommy på taket)
+Versjon: «Jukeboksen» står nå som et gammelt neonskilt midt øverst i spilleren. Infoteksten under overskriften er fjernet. I stedet ønsker Tommy velkommen i snakkeboblen sin første gang siden åpnes, og boblen forsvinner når man velger en sang. Tommy på taket ligger ikke lenger inni 3D-modellen, så taket skjærer ikke gjennom ham. Han danser i takt og har noter rundt seg når det spilles.
+Kjørt med `npm run brukertest`: alle 16 oppgavene ble fullført, med 76 ✓ og 0 ✗. `npm test` ga 218 ok.
+
+**Rettet i denne runden**
+- 🔧 **M** Felles (mobil, meldt av prosjekteier): Tommy på taket hakket og glitchet. Han var et flatt bilde inni 3D-modellen, og taket skar gjennom ham når jukeboksen svaiet. Nå står han over modellen. Bare transform og opacity animeres, også i regnbuen, lysene og likeveggen. Målt på mobil med fire ganger tregere prosessor: omtegninger av skjermen gikk ned fra 472 til 34 på fire sekunder, og layoutberegninger fra 257 til 15.
+- 🔧 **L** Felles: infoteksten under overskriften er fjernet. Det er Tommy som forklarer nå. Skjermlesere får den samme forklaringen fra spilleren.
+
+**Nytt i denne runden**
+- ✅ Tante: Tommy ønsker henne velkommen til jukeboksen i snakkeboblen.
+- ✅ Felles: «Jukeboksen» er et neonskilt midt i spilleren, med rosa neonrør i teksten og et blått rør rundt. Det flimrer litt innimellom, men står stille med rolig side eller redusert bevegelse.
+
 ## Runde 7 – 2026-12-29 (jukeboksen: spilleren øverst og 3D-jukeboks under)
 Versjon: øverst på jukebokssiden ligger nå en vanlig musikkspiller. Den viser sangen som er valgt, og har framdrift du kan dra i, forrige, spill/pause og neste, lydstyrke og sanglista. Under spilleren står jukeboksen som en liten 3D-modell med tak, sider og bakside. Den har glassdomen med platevekslerne, tittelstrimler og høyttalergitter, og Tommy står på taket. Dra sidelengs for å snu den. Tastaturet, mynten, kreditten og køen er fjernet.
 Kjørt med `npm run brukertest`: alle 16 oppgavene ble fullført, med 75 ✓ og 0 ✗. `npm test` ga 217 ok.
