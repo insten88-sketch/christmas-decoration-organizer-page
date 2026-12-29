@@ -67,12 +67,12 @@ await køyr(Pr('bestefar'),async({app,tap,mål,sjå})=>{const p=await app();awai
  return !!rad});
 
 await køyr(Pr('onkel'),async({nett,tap,skriv,mål,sjå})=>{const p=await nett('',undefined,{lp:true});await mål(p,'landingsside');
- sjå(await p.$eval('.lp-hero [data-lp=gjest]',e=>{const r=e.getBoundingClientRect();return r.height>0&&r.bottom<=innerHeight}),'ser «Hald fram som gjest» på framsida utan å rulle');
+ sjå(await p.$$eval('.lp-hero .lp-actions button',b=>b.length===2&&b.every(e=>{const r=e.getBoundingClientRect();return r.height>0&&r.bottom<=innerHeight})),'ser dei to vala, «Logg inn» og «Nysgjerrigper», på framsida utan å rulle');
  sjå(!!await p.$('#lp a[href="/personvern.html"]'),'framsida har lenkje til personvern');
- await tap(p,'.lp-hero [data-lp=ny]','Registrer deg');await mål(p,'innlogging');
+ await tap(p,'.lp-hero [data-lp=start]','Logg inn');await mål(p,'innlogging');
  await tap(p,'#k-tommy','Tommy på kortet');const tips=await p.innerText('#k-tips');sjå(/bare med dem som er med i huset|berre med dei som er med i huset/i.test(tips),'Tommy forklarer kven som ser pynten, før innlogging');
  await tap(p,'#k-lp','Til framsida');sjå(await p.isVisible('#lp h1'),'kjem tilbake til framsida frå kortet');
- await tap(p,'.lp-hero [data-lp=gjest]','Hald fram som gjest');await p.waitForSelector('#oppsett:not([hidden])');await skriv(p,'#o-kallenavn','Onkel');await tap(p,'#o-kodeboks summary','Har du en kode fra familien?');await skriv(p,'#o-kode',kode||'KODE1');await tap(p,'#o-start','Kom i gang');const inne=await N.inne(p);await p.waitForTimeout(500);
+ await tap(p,'.lp-hero [data-lp=start]','Logg inn');await tap(p,'#k-gjest','Hald fram som gjest');await p.waitForSelector('#oppsett:not([hidden])');await skriv(p,'#o-kallenavn','Onkel');await tap(p,'#o-kodeboks summary','Har du en kode fra familien?');await skriv(p,'#o-kode',kode||'KODE1');await tap(p,'#o-start','Kom i gang');const inne=await N.inne(p);await p.waitForTimeout(500);
  sjå(inne,'kom inn i Tomtebo med koden, utan e-post');await mål(p,'heim');
  await tap(p,'#tommy','Tommy');await tap(p,'#tm-mer','?-hjelp');await p.click('#hj-faq [data-k=lagres] summary');const svar=await p.innerText('#hj-faq [data-k=lagres]');await mål(p,'personvern');
  sjå(/kallenavn|kallenamn/i.test(svar)&&/slett/i.test(svar),'finn kva som blir lagra om han, og korleis han slettar kontoen');
@@ -152,13 +152,13 @@ await køyr(Pr('onkel'),async({nett,tap,skriv,mål,sjå})=>{const q=await gjest(
  return reg&&/gjest/i.test(åtv)},'Gjør gjestekontoen til ein nissekonto');
 
 await køyr(Pr('tante'),async({app,tap,mål,sjå})=>{const p=await app();await tap(p,'#b-mus','Musikk');await tap(p,'#jbm-stor','Opne jukeboksen');
- const n=await p.locator('#jk-strips [data-jk]').count();await mål(p,'jukeboks');sjå(n===6,'jukeboksen har '+n+' songar');
+ const n=await p.locator('#jk-strips [data-jk]').count();await mål(p,'jukeboks');sjå(n===9,'jukeboksen har '+n+' songar');
  const øvst=await p.evaluate(()=>{const s=document.querySelector('.jk-spiller').getBoundingClientRect();return s.top<innerHeight*.5&&document.getElementById('jk-3d').getBoundingClientRect().top>=s.bottom-1});sjå(øvst,'spelaren står øvst, og jukeboksen står under han');
  const hei=await p.waitForFunction(()=>{const h=document.getElementById('tm-hei');return !h.hidden&&/Velkom+en til jukeboksen/.test(h.textContent)},null,{timeout:4000}).then(()=>true,()=>false);sjå(hei,'Tommy ønskjer ho velkomen til jukeboksen i snakkebobla si');
  await tap(p,'#jk-strips [data-jk="2"]','Deilig er jorden');const sp=await p.waitForFunction(()=>/deilig-er-jorden/.test(document.getElementById('aud').src)&&!document.getElementById('aud').paused,null,{timeout:9000}).then(()=>true,()=>false);sjå(sp,'«Deilig er jorden» spelar etter at plata er henta');
  const t=await p.evaluate(()=>document.querySelectorAll('#jk-linjer li').length===5&&/Vers|Forsp/.test(document.getElementById('jk-vers').textContent));await mål(p,'allsang');sjå(t,'teksten står på skjermen, så ho kan synge med');
  await tap(p,'#jk-fs','Syng med i fullskjerm');const fs=await p.evaluate(()=>!!document.fullscreenElement||document.getElementById('jk-syng').classList.contains('jk-stor'));sjå(fs,'allsangen kan visast i fullskjerm på TV-en');await tap(p,'#jk-fs','Lukk fullskjerm');
- return n===6&&øvst&&hei&&sp&&t&&fs},'Vel ein julesong i jukeboksen og syng med');
+ return n===9&&øvst&&hei&&sp&&t&&fs},'Vel ein julesong i jukeboksen og syng med');
 
 await køyr(Pr('soster'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Søster');const m=await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);const l=await linja(q);
  sjå(m&&l.inne,'på 320 px får alt plass: menyen til venstre og verktøya til høgre');

@@ -1,4 +1,4 @@
-# Jukeboksen: seks tradisjonelle julesanger som instrumentale versjoner (uten sang), arrangert for piano, strykere, fløyte, horn, harpe, kontrabass og pauker.
+# Jukeboksen: ni tradisjonelle julesanger som instrumentale versjoner (uten sang), arrangert for piano, strykere, fløyte, horn, harpe, kontrabass og pauker.
 # Glade jul (Franz Xaver Gruber, 1818), Jeg er så glad hver julekveld (Peder Knudsen, 1859), Deilig er jorden (schlesisk folketone, 1842),
 # Det kimer nå til julefest (C. Balle, 1850), Her kommer dine arme små (J.A.P. Schulz, 1786) og Deilig er den himmel blå (J.G. Meidell, 1853).
 # Én runde per vers som vises i jukeboksen, så familien kan synge alle versene med teksten på skjermen.
@@ -124,5 +124,13 @@ SANGER={
  'her-kommer':('G4:.5 A4:.5 B4:1 B4:1 C5:1 C5:1 B4:1.5 A4:.5 G4:1 G4:1 D5:1 D5:1 E5:1 E5:1 D5:1.5 C5:.5 B4:1 B4:.5 A4:.5 G4:1 G4:1 C5:1 C5:1 A4:1 A4:1 D5:1 B4:1 C5:1 A4:1 B4:1 G4:1 E4:2 F#4:2 G4:3',
   [('D7',1),('G',2),('C',2),('G',1.5),('D7',.5),('G',2),('G',2),('C',2),('D',2),('G',1),('B7',1),('Em',2),('Am',2),('D',2),('D7',1),('G',1),('C',1),('D7',1),('G',1),('Em',1),('C',2),('D7',2),('G',3)],4,84,1,5),
  'himmel-blaa':('D4:1 E4:1 F#4:1 G4:1 A4:1 D5:1 A4:2 B4:1.5 A4:.5 G4:1 F#4:1 A4:1 A4:1 E4:2 E4:1.5 F#4:.5 G4:1 E4:1 F#4:1.5 G4:.5 A4:1 F#4:1 E4:1.5 F#4:.5 G4:1 E4:1 F#4:1.5 G4:.5 A4:1 F#4:1 A4:1 D5:1 A4:1 F#4:1 G4:1 E4:1 F#4:2 A4:1 D5:1 A4:1 F#4:1 G4:2 E4:2 D4:3 r:1',
-  [('D',3),('G',1),('D',4),('G',1.5),('D',.5),('A7',1),('D',1),('D',2),('A',2),('A',2),('A7',2),('D',4),('A',2),('A7',2),('D',4),('D',4),('Em',1),('A7',1),('D',2),('D',4),('G',2),('A7',2),('D',4)],4,88,0,4)}
+  [('D',3),('G',1),('D',4),('G',1.5),('D',.5),('A7',1),('D',1),('D',2),('A',2),('A',2),('A7',2),('D',4),('A',2),('A7',2),('D',4),('D',4),('Em',1),('A7',1),('D',2),('D',4),('G',2),('A7',2),('D',4)],4,88,0,4),
+ # Nye i 2026: «Kimer, I klokker» (Lobe den Herren, Stralsund 1665/Halle 1741, notert etter Mutopia-utgaven), «Det hev ei rosa sprunge»
+ # (Speyer 1599, sats av M. Praetorius 1609) og «Eg synger julekvad» (In dulci jubilo, lest av fra «Julens Melodier» s. 22). Akkordene er våre egne.
+ 'kimer-klokker':('G4:1 G4:1 D5:1 B4:1.5 A4:.5 G4:1 F#4:1 E4:1 D4:1 E4:1 F#4:1 G4:1 A4:3 G4:3 G4:1 G4:1 D5:1 B4:1.5 A4:.5 G4:1 F#4:1 E4:1 D4:1 E4:1 F#4:1 G4:1 A4:3 G4:3 D5:1 D5:1 D5:1 E5:3 B4:1 C5:1 D5:1 D5:1.5 C5:.5 B4:1 A4:3 D4:1 E4:1 F#4:1 G4:1 A4:1 B4:1 A4:3 G4:3',
+  [('G',3),('Em',3),('D',3),('Am',1),('D',1),('G',1),('D7',3),('G',3),('G',3),('Em',3),('D',3),('Am',1),('D',1),('G',1),('D7',3),('G',3),('G',3),('C',3),('G',1),('Am',1),('D',1),('G',1.5),('D7',.5),('Em',1),('D',3),('G',1),('C',1),('D',1),('Em',1),('D',1),('G',1),('Am',1),('D7',2),('G',3)],3,112,0,3,True),
+ 'rosa-sprunge':('C5:2 C5:1 C5:1 D5:1 C5:1 C5:2 A4:2 Bb4:2 A4:1 G4:2 F4:2 E4:1 F4:2 C5:2 C5:1 C5:1 D5:1 C5:1 C5:2 A4:2 Bb4:2 A4:1 G4:2 F4:2 E4:1 F4:2 r:1 A4:1 G4:1 E4:1 F4:1 D4:1 C4:2 r:1 C5:1 C5:1 C5:1 D5:1 C5:1 C5:2 A4:2 Bb4:2 A4:1 G4:2 F4:2 E4:1 F4:2',
+  [('F',2),('F',2),('Bb',1),('F',1),('C',2),('Dm',2),('Bb',2),('F',1),('C',1),('Gm',1),('Csus4',2),('C',1),('F',4),('F',2),('Bb',1),('F',1),('C',2),('Dm',2),('Bb',2),('F',1),('C',1),('Gm',1),('Csus4',2),('C',1),('F',4),('C',2),('F',1),('Bb',1),('C',3),('F',1),('C',1),('F',1),('Bb',1),('F',1),('C',2),('Dm',2),('Gm',2),('F',1),('Gm',1),('C',1),('Csus4',2),('C7',1),('F',2)],4,76,2,3),
+ 'julekvad':('G4:1 G4:2 G4:1 B4:2 C5:1 D5:2 E5:1 D5:2 G4:1 G4:2 G4:1 B4:2 C5:1 D5:2 E5:1 D5:2 D5:1 D5:2 E5:1 D5:2 C5:1 B4:3 G4:2 G4:1 A4:2 A4:1 B4:2 A4:1 G4:2 A4:1 B4:2 B4:1 D5:2 E5:1 D5:2 C5:1 B4:3 G4:2 G4:1 A4:2 A4:1 B4:2 A4:1 G4:2 A4:1 B4:3 E4:2 E4:1 F#4:2 F#4:1 G4:3 D5:3 B4:2 B4:1 A4:2 A4:1 G4:5',
+  [('G',1),('G',3),('G',2),('C',1),('G',2),('C',1),('G',3),('G',3),('G',2),('Am',1),('G',2),('C',1),('G',2),('D7',1),('G',2),('C',1),('G',2),('Am',1),('Em',3),('C',3),('D',3),('G',2),('D',1),('Em',2),('D',1),('G',3),('G',2),('C',1),('G',2),('Am',1),('Em',3),('C',3),('D',3),('G',2),('D',1),('C',2),('D7',1),('G',3),('C',3),('D',3),('Em',3),('Bm',3),('G',3),('D7',3),('G',5)],3,120,1,4)}
 for navn,(mel,ch,takt,bpm,opptakt,runder,*kl) in SANGER.items():lag(navn,q(mel),ch,takt,bpm,runder,opptakt,bool(kl and kl[0]))

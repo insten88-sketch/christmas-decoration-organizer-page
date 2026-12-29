@@ -3,6 +3,21 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 10 – 2026-12-29 (to valg på landingssiden, «Last ned appen» og ni julesanger)
+Versjon: toppen av landingssiden har nå to valg, «Logg inn» (eller ny bruker) og «Nysgjerrigper» (bare kikker). «Logg inn» åpner kortet, og der kan man også registrere seg eller fortsette som gjest. Det som er på vei, er skjult, både på landingssiden og i hovedmenyen. «Last ned appen» står i topplinja, nederst og i bunnteksten på landingssiden, og nederst i hovedmenyen på nett. Jukeboksen har fått tre nye frie julesanger og ni plater, og teksten om rettigheter er fjernet.
+Kjørt med `npm run brukertest`: alle 16 oppgavene ble fullført, med 78 ✓ og 0 ✗. `npm test` ga 247 ok.
+
+**Nytt i denne runden**
+- ✅ Onkel: ser de to valgene, «Logg inn» og «Nysgjerrigper», på framsida uten å rulle. Han kommer seg videre som gjest via «Logg inn» og «Hald fram som gjest».
+- ✅ Tante: jukeboksen har ni sanger. De nye er «Kimer, I klokker», «Det hev ei rose sprunge» og «Eg synger julekvad», og de to nynorske står på nynorsk også når appen er på bokmål.
+- ✅ Felles: «Last ned appen» vises bare når nettleseren kan installere appen, og forsvinner når den er installert. På iPhone og iPad åpner knappen en kort veiledning for «Legg til på Hjem-skjerm».
+- ✅ Felles: ingenting som er på vei, vises i menyen eller på landingssiden. Planene ligger fortsatt i NOTATER.md.
+
+**Gjenstår**
+- ⏳ **L** Felles: i Firefox på PC og i Safari på Mac gir nettleseren ikke noe installvindu. Der vises ikke «Last ned appen».
+- ⏳ **L** Felles: «Last ned appen» finnes bare i nettversjonen. Claude-versjonen kan ikke installeres som app.
+- ✅ Felles: punktet fra runde 9 om ChatGPT-ikonene under «Mer av jula kommer» gjelder ikke nå, fordi seksjonen er skjult.
+
 ## Runde 9 – 2026-12-29 (landingssiden B, versjon 2)
 Versjon: nettversjonen har fått en landingsside foran innloggingskortet. Den bygger på ChatGPTs variant B, versjon 2 fra fase 12. «Registrer deg» og «Logg inn» åpner kortet, «Fortsett som gjest» går rett til oppsettet, og «Nysgjerrigper» åpner appen med eksempelpynt. Invitasjonslenker og QR-lapper går fortsatt rett til kortet. Claude-versjonen har ingen innlogging og er uendret.
 Kjørt med `npm run brukertest`: alle 16 oppgavene ble fullført, med 78 ✓ og 0 ✗. `npm test` ga 231 ok.

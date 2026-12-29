@@ -279,8 +279,8 @@ body:has(#lp-demo[open]){overflow:hidden}
 @media(max-width:365px){#lp .lp-tools button:not(.lp-login){padding-inline:0}}
 @media(prefers-reduced-motion:reduce){#lp *,#lp *:before,#lp *:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 #lp .lp-actions .lp-btn{min-height:68px;padding-block:.58em}
-#lp .lp-actions .lp-outline span{display:grid;text-align:left;gap:2px}
-#lp .lp-actions .lp-outline small{font:400 .87rem/1.15 Figtree,sans-serif;display:block;margin:0;color:inherit}
+#lp .lp-actions .lp-btn span{display:grid;text-align:left;gap:2px}
+#lp .lp-actions .lp-btn small{font:400 .87rem/1.15 Figtree,sans-serif;display:block;margin:0;color:inherit}
 #lp .lp-note{margin-top:9px}
 #lp .lp-note button{margin:0}
 #lp #lp-inside button{display:inline-flex;gap:.4em;align-items:center;color:var(--gold);margin-top:10px;padding-block:4px}
@@ -288,11 +288,11 @@ body:has(#lp-demo[open]){overflow:hidden}
 @media(max-width:650px){#lp .lp-actions .lp-btn{min-height:62px}
 #lp .lp-intro .lp-actions{margin-top:18px}
 #lp .lp-note button{margin:auto}
-#lp .lp-actions .lp-outline small{font-size:.83rem}}
+#lp .lp-actions .lp-btn small{font-size:.83rem}}
 @media(max-width:365px){#lp .lp-intro .lp-actions{margin-top:13px}
-#lp .lp-actions .lp-outline small{font-size:.78rem}
+#lp .lp-actions .lp-btn small{font-size:.78rem}
 #lp .lp-note{margin-top:5px}}
-.stor #lp .lp-actions .lp-outline small{font-size:.78rem}
+.stor #lp .lp-actions .lp-btn small{font-size:.78rem}
 .stor #lp .lp-actions .lp-btn{min-height:62px}
 .stor #lp #lp-inside{bottom:42%;padding:8px}
 .stor #lp #lp-inside button{margin-top:0}
@@ -301,3 +301,6 @@ body:has(#lp-demo[open]){overflow:hidden}
 #lp .lp-note button,#lp footer button,#lp #lp-inside button{text-decoration:underline;text-underline-offset:.23em;text-decoration-thickness:1px}
 @media(max-width:480px){.stor #lp .lp-wrap{width:calc(100% - 16px)}.stor #lp .lp-intro .lp-copy{width:100%}.stor #lp .lp-btn{padding:.5em .6em;gap:.35em}.stor #lp .lp-actions .lp-btn{font-size:.85rem}.stor #lp .lp-actions .lp-btn svg{display:none}.stor #lp h1{font-size:2rem}.stor #lp .lp-brand{font-size:1rem;gap:4px}.stor #lp .lp-brand img{width:28px;height:28px}.stor #lp .lp-tools{gap:6px}.stor #lp .lp-compare,.stor #lp .lp-later .lp-wrap,.stor #lp .lp-how ol{grid-template-columns:minmax(0,1fr)}.stor #lp .lp-later .lp-wrap>*,.stor #lp .lp-compare>*{min-width:0}.stor #lp .lp-groups li,.stor #lp .lp-groups li>span,.stor #lp summary,.stor #lp summary>span{min-width:0;overflow-wrap:anywhere}}
 .rolig #lp *,.rolig #lp *:before,.rolig #lp *:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+#lp .lp-tools button.lp-dl{gap:.45em;min-height:44px;padding:.55em 1.05em;border-radius:30px;background:color-mix(in srgb,currentColor 9%,transparent);font-size:1rem;display:inline-flex;align-items:center;white-space:nowrap}
+#lp .lp-dl-rad{margin-top:12px}
+@media(max-width:610px){#lp .lp-tools button.lp-dl{min-width:44px;padding:.5em;justify-content:center}#lp .lp-dl-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}

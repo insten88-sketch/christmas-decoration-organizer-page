@@ -2,7 +2,7 @@
 
 ## Jukeboksen: videre planer (notert 2026-12-27, oppdatert 2026-12-29)
 
-Jukeboksen har nå en egen side. Øverst ligger en musikkspiller med seks julesanger. Under den står en liten 3D-jukeboks som henter platene, og nederst kommer allsangteksten, som kan vises i fullskjerm. Minispilleren bak musikkikonet i topplinjen styrer den samme musikken.
+Jukeboksen har nå en egen side. Øverst ligger en musikkspiller med ni julesanger. Under den står en liten 3D-jukeboks som henter platene, og nederst kommer allsangteksten, som kan vises i fullskjerm. Minispilleren bak musikkikonet i topplinjen styrer den samme musikken.
 
 Det som gjenstår:
 
@@ -22,6 +22,18 @@ Fra jukeboks-siden skal familien kunne bestille en fysisk jukeboks som henger p�
   - Avklar pris, frakt, mva. og retur.
   - Avgjør om det blir en vanlig lenke eller en affiliatelenke. En affiliatelenke må merkes som reklame etter markedsføringsloven.
   - Lag gjerne egne plater med Tommy Tomte-motiv, slik at produktet passer til merkevaren.
+
+## Moduler som er på vei: skjult, men fortsatt i planen (notert 2026-12-29)
+
+Det som er på vei, vises ikke lenger, verken i hovedmenyen eller på landingssiden. Planene står som før.
+
+- **I hovedmenyen:** «Planlegg» (juleplan, julepakker, julebesøk), «Mat og bakst» (julemat, julebakst), «Familie og minner» (juletradisjoner, juleminner, familiesider) og linjen om filmkvelder og kulespill har fått `hidden` i `index.html`.
+- **På landingssiden:** seksjonen «Mer av jula kommer» (`#lp-mer`) og lenken «På vei» i toppen er skjult.
+- **Når en modul blir klar:** fjern `hidden` på modulen. Oppdater testen i `tester/utseende.js` som sjekker at ingenting som er på vei, vises.
+
+## I køen: Juleverksted som egen modul (notert 2026-12-29)
+
+Prosjekteier har laget en ferdig nettside i ChatGPT som kan brukes som modul under «Juleverksted». Lenkene til nettsiden og samtalen har prosjekteier. De ligger ikke her, fordi repoet er offentlig. Arbeidet er ikke startet ennå.
 
 ## Senere: demovideo på landingssiden (notert 2026-12-27)
 

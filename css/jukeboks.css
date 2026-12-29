@@ -117,7 +117,7 @@ body[data-v=jukeboks]{background:#4b2c17}[data-t=natt] body[data-v=jukeboks]{bac
 .jk-arm::after{content:"";position:absolute;left:-.9cqw;bottom:-1cqw;width:4cqw;height:3cqw;border-radius:.6cqw;background:linear-gradient(#f4f7f8,#8c9599);box-shadow:0 .6cqw .8cqw #000a}
 
 /* Tittelstrimlene på jukeboksen viser hvilken sang som er valgt */
-.jk-mini{width:100%;margin-top:3.5cqw;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:1.4cqw 3cqw;padding:2cqw 2.4cqw;border-radius:2cqw;background:linear-gradient(#2a1307,#1a0b04);box-shadow:inset 0 0 0 .7cqw #c8cdd0}
+.jk-mini{width:100%;margin-top:3.5cqw;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:1.4cqw 3cqw;padding:2cqw 2.4cqw;border-radius:2cqw;background:linear-gradient(#2a1307,#1a0b04);box-shadow:inset 0 0 0 .7cqw #c8cdd0}
 .jk-mini b{display:block;height:6cqw;border-top:1cqw solid var(--f);border-bottom:1cqw solid var(--f);border-radius:.6cqw;background:#fbf3de;color:#2a1a10;font:700 3.2cqw/4cqw ui-monospace,"Courier New",monospace;text-align:center}
 .jk-mini b.na{background:#fff8e6;box-shadow:0 0 2.4cqw #ffd25a}
 
@@ -180,14 +180,13 @@ body[data-v=jukeboks]{background:#4b2c17}[data-t=natt] body[data-v=jukeboks]{bac
 #jk-fs{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:24px;border:2px solid var(--line);background:none;color:inherit;font-weight:600}
 #jk-fs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .jk-alle{margin-top:10px}.jk-alle summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}.jk-alle p{margin:0 0 12px;line-height:1.5}
-.jk-fri{margin:14px 0 0;font-size:14px}
 .jk-syng:fullscreen,.jk-syng.jk-stor{position:fixed;inset:0;z-index:200;max-height:none;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;justify-content:center;padding:5vh 7vw;overflow:auto;background:radial-gradient(ellipse at 50% 30%,#3a1f12,#0d0603);color:#fdf3df}
 .jk-syng:fullscreen .jk-linjer,.jk-stor .jk-linjer{font-size:clamp(26px,4.6vw,64px)}
 .jk-syng:fullscreen h2,.jk-stor h2{font-size:clamp(24px,3vw,40px)}
 .jk-syng:fullscreen .jk-kred,.jk-stor .jk-kred{color:#e6d6bd}
 .jk-syng:fullscreen .jk-vers,.jk-stor .jk-vers{color:#ffb347}
 .jk-syng:fullscreen .jk-linjer li.na,.jk-stor .jk-linjer li.na{background:#ffffff1a;color:#ffe2a0}
-.jk-syng:fullscreen :is(.jk-alle,.jk-fri),.jk-stor :is(.jk-alle,.jk-fri){display:none}
+.jk-syng:fullscreen .jk-alle,.jk-stor .jk-alle{display:none}
 .jk-syng:fullscreen #jk-fs,.jk-stor #jk-fs{align-self:flex-start;border-color:#fdf3df77}
 
 /* Rolig modus: alt står stille, og plata byttes uten animasjon */
