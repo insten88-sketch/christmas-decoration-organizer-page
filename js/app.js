@@ -145,6 +145,13 @@ BM.onclick=()=>jbm(JBM.hidden);addEventListener('resize',()=>{if(!JBM.hidden)jbm
 document.addEventListener('click',e=>{const v=e.composedPath();if(!JBM.hidden&&!v.includes(JBM)&&!v.includes(BM))jbm(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!JBM.hidden){jbm(false);BM.focus()}});
 $('jbm-stor').onclick=()=>{jbm(false);go('jukeboks')};
+// Tommy ønsker velkommen til jukeboksen i snakkeboblen sin, én gang hver gang appen åpnes. Boblen forsvinner etter litt,
+// når man velger en sang, eller når man går til en annen side. Skjermlesere får den samme forklaringen fra spilleren (#jk-om).
+let jkHilst=false,jkBort=null;
+function jkHils(){if(jkHilst)return;jkHilst=true;setTimeout(()=>{if(mode!=='jukeboks'||!$('tm').hidden)return;const h=$('tm-hei'),b=$('tommy');
+ h.textContent='';const t=document.createElement('b');t.textContent='Velkommen til jukeboksen! 🎶';h.append(t,' Velg en julesang, så henter jeg plata. Teksten kommer på skjermen, så alle kan synge med.');h.hidden=false;b.classList.remove('forste');
+ if(!calm()){b.classList.remove('vink');void b.offsetWidth;b.classList.add('vink')}
+ jkBort=()=>{jkBort=null;clearTimeout(h.tid);h.hidden=true;$('jk-strips').removeEventListener('click',jkBort)};h.tid=setTimeout(jkBort,9000);$('jk-strips').addEventListener('click',jkBort)},450)}
 jbSang(jbN,false);
 // Nettlesere stoppar lyd før første trykk, så musikken startar då (òg på lydikonet), med mindre han er skrudd av
 document.addEventListener('click',e=>{if(vent&&!e.target.closest('#camon,#jk,#jbm-pp,#jbm-stor,[data-go=jukeboks]'))spill()},true);
@@ -266,6 +273,7 @@ const EMPTY=(t,k)=>`<div class="tom"><p>${t}</p>${k||''}</div>`;
 function draw(){
   const f=document.activeElement?.dataset,key=f&&Object.entries(f)[0],out=of('out'),inn=of('in'),lost=of('lost'),V=mode;
   document.body.dataset.v=V;for(const s of document.querySelectorAll('.view'))s.hidden=s.dataset.v!==V;
+  if(V==='jukeboks')jkHils();else jkBort?.();
   for(const b of $('nav').children)b.dataset.go===V?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   home();dests();
   const a=active();if(work&&!a)work=false;

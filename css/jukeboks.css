@@ -11,10 +11,10 @@ body[data-v=jukeboks]{background:#4b2c17}[data-t=natt] body[data-v=jukeboks]{bac
 .jk-lave::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 11px,#ffffff08 11px 12px,transparent 12px 29px,#0000000f 29px 30px),radial-gradient(ellipse 55% 38% at 50% 40%,#ffb34726,transparent 70%)}
 .jk-lys{position:absolute;top:0;left:0;right:0;height:90px}
 .jk-lys::before{content:"";position:absolute;left:0;right:0;top:-48px;height:84px;border-bottom:2px solid #140b05;border-radius:0 0 50% 50%/0 0 100% 100%}
-.jk-lys i{position:absolute;left:var(--x);top:var(--y);width:10px;height:15px;margin-left:-5px;border-radius:50% 50% 46% 46%;background:var(--c);box-shadow:0 0 14px 3px var(--c);animation:jk-blink 2.2s ease-in-out var(--d) infinite alternate}
+.jk-lys i{position:absolute;left:var(--x);top:var(--y);width:10px;height:15px;margin-left:-5px;border-radius:50% 50% 46% 46%;background:var(--c);box-shadow:0 0 14px 3px var(--c);will-change:opacity;animation:jk-blink 2.2s ease-in-out var(--d) infinite alternate}
 .jk-lys i::before{content:"";position:absolute;top:-5px;left:2px;width:6px;height:6px;border-radius:2px;background:#222}
 .jk-lys i:nth-child(4n+1){--c:#ff5a4f}.jk-lys i:nth-child(4n+2){--c:#ffd25a}.jk-lys i:nth-child(4n+3){--c:#62d68f}.jk-lys i:nth-child(4n+4){--c:#5ab8ff}
-@keyframes jk-blink{from{filter:brightness(.55)}to{filter:brightness(1.15)}}
+@keyframes jk-blink{from{opacity:.45}to{opacity:1}}
 .jk-vindu{position:absolute;top:330px;left:2%;width:130px;height:170px;border:9px solid #4a2b16;border-radius:8px 8px 4px 4px;background:var(--himmel);box-shadow:inset 0 0 0 3px #22130a,0 10px 24px #0007;overflow:hidden}
 [data-t=natt] .jk-vindu{border-color:#2c190c}
 .jk-vindu::before{content:"";position:absolute;left:calc(50% - 4px);top:0;bottom:0;width:8px;background:#4a2b16;z-index:1}
@@ -29,10 +29,16 @@ body[data-v=jukeboks]{background:#4b2c17}[data-t=natt] body[data-v=jukeboks]{bac
 @media(max-width:1239px){.jk-vindu{display:none}}@media(max-width:899px){.jk-hoy{display:none}}
 
 /* Skiltet og ingressen må kunne leses på treveggen */
-#jk .sh h1{display:inline-block;margin:0;padding:8px 22px 6px;border-radius:12px;border:2px solid #c99a2e;background:#1d0f07d9;color:#ffe2a0;font-family:var(--tusj);font-weight:400;letter-spacing:1px;text-shadow:0 0 14px #ffb34780}
-#jk .jk-hint{color:#fdf3df;background:#1d0f07c7;padding:10px 14px;border-radius:12px;max-width:620px;margin:12px 0 0}
+/* Skiltet: «Jukeboksen» som et gammelt neonskilt midt øverst i spilleren. Rosa neonrør i teksten og et blått rør rundt,
+   som flimrer litt innimellom, slik gamle skilt gjør. Bare opacity animeres, så det koster nesten ingenting. */
+.jk-skilt{display:flex;justify-content:center;margin:0 0 12px}
+.jk-skilt h1{position:relative;margin:0;padding:12px 26px 10px;border-radius:14px;background:radial-gradient(circle at 9px 9px,#6b6f72 0 2px,transparent 3px),radial-gradient(circle at calc(100% - 9px) 9px,#6b6f72 0 2px,transparent 3px),radial-gradient(circle at 9px calc(100% - 9px),#6b6f72 0 2px,transparent 3px),radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#6b6f72 0 2px,transparent 3px),radial-gradient(ellipse at 50% 45%,#2b0c19,#10050a 72%);box-shadow:inset 0 0 0 2px #3b1d27,0 6px 16px #0007;font:400 clamp(28px,8.4vw,40px)/1 var(--tusj);letter-spacing:2px;color:#fff0f6}
+.jk-skilt h1::before{content:"";position:absolute;inset:6px;border:2px solid #b8f6ff;border-radius:9px;box-shadow:0 0 3px #b8f6ff,0 0 9px #27c8ff,inset 0 0 7px #27c8ff88;animation:jk-ror 9s linear infinite;will-change:opacity}
+.jk-neon{display:inline-block;text-shadow:0 0 2px #fff,0 0 6px #ff79b6,0 0 12px #ff3d8f,0 0 24px #ff2a84,0 0 40px #d0106a;animation:jk-flimmer 7s linear infinite;will-change:opacity}
+@keyframes jk-flimmer{0%,61%,63.5%,66%,100%{opacity:1}62%,65%{opacity:.35}64%{opacity:.85}}
+@keyframes jk-ror{0%,34%,36%,100%{opacity:.9}35%{opacity:.25}}
 
-.jk-rom{display:grid;grid-template-columns:minmax(0,480px);justify-content:center;gap:22px;align-items:start;margin-top:18px}
+.jk-rom{display:grid;grid-template-columns:minmax(0,480px);justify-content:center;gap:22px;align-items:start;margin-top:12px}
 @media(min-width:900px){.jk-rom{grid-template-columns:minmax(0,460px) minmax(300px,460px);grid-template-areas:"spiller syng" "boks syng";column-gap:40px}.jk-spiller{grid-area:spiller}.jk-3d{grid-area:boks}.jk-syng{grid-area:syng;position:sticky;top:calc(var(--barh,76px) + 14px);max-height:calc(100vh - var(--barh,76px) - 28px);overflow:auto}}
 
 /* 3D-jukeboksen: front, bakside, to sider og et tak av tolv lister, satt sammen i rommet med CSS 3D. Bredden følger skjermen. */
@@ -54,21 +60,30 @@ body[data-v=jukeboks]{background:#4b2c17}[data-t=natt] body[data-v=jukeboks]{bac
 .jk-side.h{--sk:.5;transform:translateX(calc(var(--w)/2)) rotateY(90deg);background:linear-gradient(270deg,#3b1a0b,#8b4522 45%,#7a3c1c 86%,#c8cdd0 86% 94%,#5d3216 94%)}
 .jk-tak{position:absolute;display:block;width:calc(var(--w)*.1384);height:var(--d);background:linear-gradient(#2a1206,#8b4522 12% 86%,#c8cdd0 86% 94%,#5d3216 94%);box-shadow:inset 0 0 0 999px rgb(0 0 0/var(--sk))}
 .jk-golvskygge{position:absolute;display:block;left:-25%;right:-25%;top:calc(var(--h) - var(--d));height:calc(var(--d)*2);transform:rotateX(90deg);background:radial-gradient(closest-side,#000a,#0000)}
-/* Tommy står på taket og danser når det spilles */
-.jk-topp{position:absolute;left:50%;top:0;width:calc(var(--w)*.32);transform:translate(-50%,-88%)}
-.jk-tommy{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 8px #0009);transform-origin:50% 100%;-webkit-user-drag:none;pointer-events:none}
-#jk.spel .jk-tommy{animation:jk-dans var(--puls) ease-in-out infinite alternate}
-@keyframes jk-dans{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-7px) rotate(4deg)}}
+/* Tommy står på taket. Han ligger over 3D-modellen (ikke inni den), så taket aldri skjærer gjennom ham. Når det spilles,
+   danser han i takt, og noter stiger opp. Alt flyttes med transform og opacity, som skjermkortet tar seg av alene. */
+.jk-topp{position:absolute;left:50%;top:calc(var(--w)*.445);z-index:3;width:calc(var(--w)*.34);transform:translate(-50%,-100%);pointer-events:none}
+.jk-topp::before{content:"";position:absolute;left:-35%;right:-35%;top:-12%;bottom:-8%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,#ffd25a59,#ffd25a00);opacity:.5;will-change:opacity}
+.jk-topp::after{content:"";position:absolute;left:16%;right:22%;bottom:-3%;height:9%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,#000c,#0000)}
+.jk-tommy{display:block;width:100%;height:auto;transform-origin:45% 100%;will-change:transform;-webkit-user-drag:none}
+#jk.spel .jk-tommy{animation:jk-dans var(--puls) cubic-bezier(.45,0,.55,1) infinite alternate}
+#jk.spel .jk-topp::before{animation:jk-glod calc(var(--puls)*2) ease-in-out infinite alternate}
+@keyframes jk-dans{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-6%) rotate(5deg)}}
+@keyframes jk-glod{from{opacity:.35}to{opacity:.9}}
+.jk-note{position:absolute;bottom:55%;opacity:0;font:700 calc(var(--w)*.085)/1 Georgia,serif;color:#ffe07a;text-shadow:0 0 6px #ff9d2e;will-change:transform,opacity}
+.jk-note:nth-of-type(1){left:-8%;--dx:-60%}.jk-note:nth-of-type(2){right:-12%;--dx:70%;animation-delay:-.8s!important}.jk-note:nth-of-type(3){left:30%;--dx:-25%;animation-delay:-1.6s!important}
+#jk.spel .jk-note{animation:jk-note 2.4s ease-out infinite}
+@keyframes jk-note{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-160%) scale(1.1)}}
 .jk-dra{margin:calc(var(--w)*.1) 0 0;text-align:center;font-size:13px;color:#fdf3df;text-shadow:0 1px 2px #000}
 
 /* Lysbuen med bobler rundt glassdomen. Mål i cqw er bredden på framsida. */
-.jk-hette{position:relative;isolation:isolate;width:100%;padding:2.6cqw 4cqw;border-radius:50% 50% 3cqw 3cqw/40% 40% 3cqw 3cqw;box-shadow:0 0 calc(5cqw*var(--glod)) .5cqw #ffb34766}
-.jk-hette::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:conic-gradient(from 200deg,#ff4d4d,#ffb347,#ffe66b,#5fd38d,#4fb3ff,#b06bff,#ff4d4d);animation:jk-farge 10s linear infinite}
+.jk-hette{position:relative;isolation:isolate;overflow:hidden;width:100%;padding:2.6cqw 4cqw;border-radius:50% 50% 3cqw 3cqw/40% 40% 3cqw 3cqw;box-shadow:0 0 calc(5cqw*var(--glod)) .5cqw #ffb34766}
+.jk-hette::before{content:"";position:absolute;inset:-50%;z-index:-1;background:conic-gradient(from 200deg,#ff4d4d,#ffb347,#ffe66b,#5fd38d,#4fb3ff,#b06bff,#ff4d4d);animation:jk-farge 12s linear infinite;will-change:transform}
 .jk-hette::after{content:"";position:absolute;inset:1cqw;z-index:-1;border-radius:inherit;border:.5cqw solid #fff8;filter:blur(1px)}
-@keyframes jk-farge{to{filter:hue-rotate(360deg)}}
+@keyframes jk-farge{to{transform:rotate(360deg)}}
 .jk-boble{position:absolute;bottom:3cqw;width:3cqw;height:50%;z-index:2;border-radius:2cqw;overflow:hidden;background:linear-gradient(90deg,#ffffff40,#ff9d3c77 45%,#ffd25a66);box-shadow:inset 0 0 0 .4cqw #e9eef0cc,0 0 calc(3cqw*var(--glod)) #ffb34788}
 .jk-boble.v{left:.6cqw}.jk-boble.h{right:.6cqw}
-.jk-boble b{position:absolute;left:.8cqw;bottom:-2cqw;width:1.4cqw;height:1.4cqw;border-radius:50%;background:#fffd;box-shadow:0 0 1cqw #fff;animation:jk-boble 2.8s linear infinite;animation-play-state:paused}
+.jk-boble b{position:absolute;left:.8cqw;bottom:-2cqw;width:1.4cqw;height:1.4cqw;border-radius:50%;background:#fffd;box-shadow:0 0 1cqw #fff;animation:jk-boble 2.8s linear infinite;animation-play-state:paused;will-change:transform}
 .jk-boble b:nth-child(2){animation-delay:-.7s;left:1.1cqw}.jk-boble b:nth-child(3){animation-delay:-1.4s;left:.6cqw;width:1cqw;height:1cqw}.jk-boble b:nth-child(4){animation-delay:-2.1s}
 #jk.spel .jk-boble b{animation-play-state:running}
 @keyframes jk-boble{to{transform:translateY(-36cqw)}}
@@ -92,7 +107,7 @@ body[data-v=jukeboks]{background:#4b2c17}[data-t=natt] body[data-v=jukeboks]{bac
 .jk-ri{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#151515 0 .45cqw,#2d2d2d .5cqw .72cqw);box-shadow:0 0 0 .25cqw #050505,0 .8cqw 1.6cqw #000c}
 .jk-ri b{position:absolute;inset:32%;border-radius:50%;background:radial-gradient(circle,#111 0 7%,transparent 8%),linear-gradient(var(--f),color-mix(in srgb,var(--f),#000 28%))}
 .jk-ri b::after{content:"";position:absolute;left:22%;right:22%;top:26%;height:8%;border-radius:2px;background:#fffa}
-#jk.spel .jk-pl.på .jk-ri{animation:jk-snu 1.333s linear infinite}
+#jk.spel .jk-pl.på .jk-ri{will-change:transform;animation:jk-snu 1.333s linear infinite}
 @keyframes jk-snu{to{transform:rotate(360deg)}}
 .jk-tall{position:absolute;left:31cqw;top:60cqw;width:38cqw;height:11cqw;z-index:1;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#5d676b,#2c3235 62%,#151a1c);box-shadow:0 1.4cqw 0 #0b0e0f,0 2cqw 2cqw #000c}
 .jk-tall::after{content:"";position:absolute;left:calc(50% - .6cqw);top:calc(45% - 2.2cqw);width:1.2cqw;height:2.6cqw;border-radius:.6cqw;background:linear-gradient(90deg,#8c9599,#f4f7f8,#8c9599)}
@@ -137,17 +152,17 @@ body[data-v=jukeboks]{background:#4b2c17}[data-t=natt] body[data-v=jukeboks]{bac
 .jk-st small{font-size:13px;line-height:1.3;color:var(--mut)}
 /* Små søyler viser hvilken sang som spiller */
 .jk-eq{display:flex;align-items:flex-end;gap:2px;width:18px;height:18px;visibility:hidden}
-.jk-eq i{flex:1;height:35%;border-radius:1px;background:var(--red)}
+.jk-eq i{flex:1;height:100%;border-radius:1px;background:var(--red);transform:scaleY(.35);transform-origin:50% 100%}
 .jk-strip[aria-pressed=true] .jk-eq{visibility:visible}
 #jk.spel .jk-strip[aria-pressed=true] .jk-eq i{animation:jk-eq var(--puls) ease-in-out infinite alternate}
 #jk.spel .jk-eq i:nth-child(2){animation-delay:calc(var(--puls)*-.5)}
 #jk.spel .jk-eq i:nth-child(3){animation-delay:calc(var(--puls)*-1)}
-@keyframes jk-eq{from{height:25%}to{height:100%}}
+@keyframes jk-eq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
 
 /* Høyttalergitteret lyser i takt med musikken */
 .jk-grill{position:relative;width:100%;flex:1;min-height:10cqw;margin-top:3.5cqw;border-radius:2.5cqw 2.5cqw 4cqw 4cqw;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#5a1a10,#1a0805);box-shadow:inset 0 0 0 3px #c8cdd0,inset 0 8px 20px #000a}
 .jk-grill::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#d9dee0 0 .7cqw,transparent .7cqw 2.8cqw);box-shadow:inset 0 0 0 3px #c8cdd0}
-.jk-grill i{position:absolute;top:2cqw;bottom:2cqw;width:12%;border-radius:999px;background:linear-gradient(#ff5a4f,#ffb347 50%,#ffd25a);opacity:.3;filter:blur(3px)}
+.jk-grill i{position:absolute;will-change:opacity;top:2cqw;bottom:2cqw;width:12%;border-radius:999px;background:linear-gradient(#ff5a4f,#ffb347 50%,#ffd25a);opacity:.3;filter:blur(3px)}
 .jk-grill i:nth-child(1){left:6%}.jk-grill i:nth-child(2){left:25%}.jk-grill i:nth-child(3){left:44%}.jk-grill i:nth-child(4){left:63%}.jk-grill i:nth-child(5){left:82%}
 #jk.spel .jk-grill i{animation:jk-puls var(--puls) ease-in-out infinite alternate}#jk.spel .jk-grill i:nth-child(2n){animation-delay:calc(var(--puls)*-1)}
 @keyframes jk-puls{from{opacity:.25}to{opacity:.9}}
