@@ -3,6 +3,21 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 13 – 2026-12-30 (Nisselinsa B, ikonpakke, esketyper og serier)
+Versjon: Nisselinsa har stort, firkantet kamerabilde med girlander øverst og julekula under bildet. Ikonpakken har 11 rom, 10 lagringsplasser og 6 esketyper. Eska kan få type og mål, og pynten kan merkes med serier.
+Kjørt med `npm run brukertest`: alle 18 oppgavene ble fullført, med 84 ✓ og 0 ✗. `npm test` ga 277 ok.
+
+**Nytt i denne runden**
+- ✅ Mamma: legger til serien «Hardanger bestikk» og viser bare den serien i Samlingen.
+- ✅ Felles: kamerabildet i Nisselinsa er nesten fire ganger så stort på mobil (366 × 476 px mot 203 × 203 px), og julekula dekker ikke bildet.
+- ✅ Felles: julekula kunne ikke trykkes på i den første versjonen av forslag B, fordi knapperaden lå over den. Testen fant feilen, og den er rettet.
+- ✅ Felles: tomme rom vises ikke lenger som grå kuler i «Pakk ned», så de 11 rommene tar ikke unødig plass.
+
+**Gjenstår**
+- ⏳ **M** Felles: bildeforbedring når bilder lagres (fase 2).
+- ⏳ **M** Felles: flere ting ut av ett bilde som en liste med serie og materiale (fase 3).
+- ⏳ **L** Felles: «Liten», «Middels» og «Stor» er generelle størrelser, ikke mål fra bestemte butikker.
+
 ## Runde 12 – 2026-12-29 (Juleverkstedet, fase 1)
 Versjon: hovedmenyen har fått modulen «Juleverksted» med «Snølykter». Siden har tre snølykter fra prosjekteierens eget juleverksted, med mål, steg for steg og avkryssing, en prøveklokke på fem minutter og tegninger fra byggeboken. Øverst står en advarsel om at lyktene ikke er prøvebygd, om 12 V og om små kuler.
 Kjørt med `npm run brukertest`: alle 17 oppgavene ble fullført, med 82 ✓ og 0 ✗. `npm test` ga 262 ok.

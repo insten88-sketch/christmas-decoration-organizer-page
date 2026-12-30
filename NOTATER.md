@@ -78,6 +78,27 @@ Koden ligger i `js/verksted.js` og `css/verksted.css`, og bildene i `img/verkste
 - Fase 4: 3D-visningen og snøbanen.
 - Nynorsk skrevet for hånd. Stegtekstene er lange og tekniske, og ordlista oversetter dem bare delvis. Teksten i byggeboksidene er bilder og står alltid på bokmål.
 
+## Rom, lagringsplasser, esker og serier (startet 2026-12-30)
+
+Prosjekteier ba om en ikonpakke for rom og lagringsplasser, et utvalg av esketyper med mål som kan endres, bildeforbedring av lagrede bilder, flere ting ut av ett bilde, og merking av serier og samlinger. Arbeidet er delt i tre faser.
+
+**Fase 1 (laget 2026-12-30):**
+- Ikonpakke i `js/ikoner.js`, med samme strek som menyikonene:
+  - 11 rom. Spisestue, barnerom, kontor og veranda er nye rom.
+  - 10 lagringsplasser. Plassen gjenkjennes på ordene dere skriver, for eksempel «loftet» eller «under senga».
+  - 6 esketyper: plastboks, pappeske, rulleboks under senga, kurv, egen emballasje og annen.
+- Romikonet står på kula i «Pakk ned». Rom uten noe framme vises ikke lenger.
+- Plassikonet står over hver plass på hylla i «Finn fram» og i valgene for plass.
+- Eska kan få type og mål i cm. Hver type har tre vanlige størrelser som utgangspunkt, og appen regner ut omtrent hvor mange liter eska tar. Størrelsene er generelle eksempler, ikke mål fra bestemte butikker.
+- Pynten kan merkes med serier og samlinger, for eksempel Hardanger bestikk, selskapsglass, dekorasjon og samleserie. Samlingen kan vise bare én serie, og søket finner serienavnet.
+- Nisselinsa: kamerabildet er stort og firkantet, girlanderen pynter bare øverst, og julekula står under bildet (forslag B).
+
+**Fase 2: bildeforbedring.** Når et bilde lagres, rettes lys, hvitbalanse, kontrast og skarphet, og utsnittet tilpasses tingen. Dette skjer på telefonen. Originalen beholdes, og dere kan bytte mellom før og etter. Selve gjenstanden endres ikke, så skader og hull blir ikke «reparert» bort.
+
+**Fase 3: flere ting i ett bilde.** Linsa finner allerede opptil 12 ting i ett bilde og lager et utsnitt av hver. Utsnittene blir en liste der dere kan rette hver ting før lagring, og linsa foreslår serie og materiale. Linsa hopper i dag over alt som ikke er julepynt. Skal bestikk og selskapsglass med, må den få lov til å se etter det også. Merke og serie kan den bare gjette på, så slike forslag merkes «usikker».
+
+**Kostnadsmodul: fjerne bakgrunnen.** Krever en egen bildemodell på flere MB, eller en betalt tjeneste. Settes ikke i gang før prosjekteieren har godkjent kostnaden.
+
 ## Senere: demovideo på landingssiden (notert 2026-12-27)
 
 Landingssiden, altså det første man ser før innlogging, skal få en demovideo man kan klikke på og spille av. Den viser kort hva appen gjør.
