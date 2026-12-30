@@ -93,7 +93,20 @@ Prosjekteier ba om en ikonpakke for rom og lagringsplasser, et utvalg av esketyp
 - Pynten kan merkes med serier og samlinger, for eksempel Hardanger bestikk, selskapsglass, dekorasjon og samleserie. Samlingen kan vise bare én serie, og søket finner serienavnet.
 - Nisselinsa: kamerabildet er stort og firkantet, girlanderen pynter bare øverst, og julekula står under bildet (forslag B).
 
-**Fase 2: bildeforbedring.** Når et bilde lagres, rettes lys, hvitbalanse, kontrast og skarphet, og utsnittet tilpasses tingen. Dette skjer på telefonen. Originalen beholdes, og dere kan bytte mellom før og etter. Selve gjenstanden endres ikke, så skader og hull blir ikke «reparert» bort.
+**Fase 2 (laget 2026-12-30):**
+- Bildeforbedring i `js/bildefiks.js`. Den kjører på telefonen, uten nett og uten kostnad.
+- Når et bilde lagres, justeres hele bildet:
+  - lyset: mørke bilder blir lysere, men lyse bilder blir aldri mørkere
+  - hvitbalansen: bare grå og hvite flater teller med, så rød pynt holder fargen
+  - kontrasten
+  - litt skarphet, men svake forskjeller hoppes over, så støy ikke forsterkes
+- Et bilde som allerede er bra, lar appen være.
+- Selve gjenstanden endres ikke, så skader, riper og hull blir stående.
+- Originalen lagres ved siden av. «Vis originalen» bytter mellom før og etter, og skjemaet sier hva som er justert.
+- Eldre bilder får knappen «Forbedre bildet».
+- Hvert bilde tar omtrent dobbelt så mye plass. «Ta bort bildet» sletter begge versjonene.
+- Utsnittet: Nisselinsa beskjærer allerede til tingen. Bilder fra galleriet beskjæres ikke automatisk.
+- Rettet samtidig: med stor tekst lå toppen av skjemaet for pynten og andre store vinduer utenfor skjermen.
 
 **Fase 3: flere ting i ett bilde.** Linsa finner allerede opptil 12 ting i ett bilde og lager et utsnitt av hver. Utsnittene blir en liste der dere kan rette hver ting før lagring, og linsa foreslår serie og materiale. Linsa hopper i dag over alt som ikke er julepynt. Skal bestikk og selskapsglass med, må den få lov til å se etter det også. Merke og serie kan den bare gjette på, så slike forslag merkes «usikker».
 

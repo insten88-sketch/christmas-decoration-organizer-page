@@ -36,7 +36,7 @@ const IN={Spisestue:'i spisestua',Barnerom:'på barnerommet',Kontor:'på kontore
 const chain={};
 function write(c,id,o){
   const old=D[c].get(id),k=c+'/'+id;o?D[c].set(id,{...o,id}):D[c].delete(id);
-  if(old?.photo&&old.photo!==o?.photo)gone.push(old.photo);
+  const keep=new Set([o?.photo,o?.alt].filter(Boolean));for(const p of[old?.photo,old?.alt])if(p&&!keep.has(p))gone.push(p); // originalen (alt) beholdes så lenge tingen har den
   if(db){const{id:_,...body}=o||{};chain[k]=(chain[k]||Promise.resolve()).then(()=>o?db.doc(k).set(body):db.doc(k).delete()).catch(()=>{old?D[c].set(id,old):D[c].delete(id);draw();toast('Endringen ble ikke lagret. Prøv igjen.')})}
   return[c,id,old];
 }
@@ -395,9 +395,20 @@ const adds=()=>{const have=new Set(items().map(i=>String(i.name).toLowerCase()))
 const framme=(name,rm,note='')=>{act([['items',uid(),{name,room:rm,kat:guess(name,rm),qty:1,box:'',note,out:true,lost:false}]],name+' er lagt til');adds()};
 $('fa').onsubmit=e=>{e.preventDefault();const n=$('a-name').value.trim();if(!n||!ready)return;$('a-name').value='';framme(n,$('a-room').value,$('a-note').value.trim());$('a-note').value='';$('a-name').focus()};
 $('addnew').onclick=()=>{if(ready)dlg('add')};$('wipe').onclick=()=>dlg('wipe');
-function pic(o){const u=src(o);$('i-img').hidden=$('i-nop').hidden=!u;if(u)$('i-img').src=u;else $('i-img').removeAttribute('src');$('i-pht').textContent=u?'Nytt bilde':'Legg til bilde'}
+function pic(o){const u=src(o);$('i-img').hidden=$('i-nop').hidden=!u;if(u)$('i-img').src=u;else $('i-img').removeAttribute('src');$('i-pht').textContent=u?'Nytt bilde':'Legg til bilde';
+  const b=$('i-bf'),t=$('i-bft');b.hidden=!u||pend.has(o.id);b.disabled=false;b.textContent=o.alt?(o.bf?'Vis originalen':'Vis forbedret'):'Forbedre bildet';b.setAttribute('aria-pressed',!!(o.alt&&o.bf));
+  t.hidden=!u||!o.alt;t.textContent=!o.alt?'':o.bf?`${hvaTekst(o.bfh)} Originalen er tatt vare på.`:'Dette er originalen. Det forbedrede bildet er tatt vare på.'}
+const hvaTekst=h=>{const l=(Array.isArray(h)&&h.length?h:['lyset','skarpheten']).slice(0,4),t=l.length>1?l.slice(0,-1).join(', ')+' og '+l.at(-1):l[0];return t[0].toUpperCase()+t.slice(1)+' er justert.'};
+// Bytt mellom forbedret bilde og original, eller forbedre et bilde som ble lagret før bildeforbedringen kom
+async function fiksGammelt(id){const o=D.items.get(id),u=o&&src(o);if(!u)return;$('i-bf').disabled=true;$('i-bf').textContent='Forbedrer …';
+  try{const c=await load(await(await fetch(u)).blob()),fx=bildeFiks(c);if(!fx.endret){pic(o);return toast('Bildet ser bra ut som det er.')}
+    const a=await assetsP;if(!a){pic(o);return toast('Bilder kan bare lagres av dem som har redigeringstilgang.')}
+    const r=await opp(a,await blobOf(fx.c,.82)),i=D.items.get(id);if(!i||i.photo!==o.photo){a.delete(r.id).catch(()=>{});return}
+    local.set(r.id,fx.c.toDataURL('image/jpeg',.7));local.set(i.photo,local.get(i.photo)||u);act([['items',id,{...i,photo:r.id,alt:i.photo,bf:true,bfh:fx.hva}]],'Bildet er forbedret');
+  }catch{toast('Bildet kunne ikke forbedres nå. Prøv igjen senere.')}if(edit?.id===id&&edit.kind==='item')pic(D.items.get(id))}
+$('i-bf').onclick=()=>{const o=D.items.get(edit?.id);if(!o)return;if(!o.alt)return fiksGammelt(o.id);act([['items',o.id,{...o,photo:o.alt,alt:o.photo,bf:!o.bf}]],o.bf?'Originalbildet vises':'Det forbedrede bildet vises');pic(D.items.get(o.id))};
 const close=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{edit=null;document.body.append($('toast'))});
-$('i-nop').onclick=()=>{const o=D.items.get(edit?.id);if(!o)return;act([['items',o.id,{...o,photo:''}]],'Bildet er tatt bort');pic(D.items.get(o.id))};
+$('i-nop').onclick=()=>{const o=D.items.get(edit?.id);if(!o)return;const n={...o,photo:''};delete n.alt;delete n.bf;delete n.bfh;act([['items',o.id,n]],'Bildet er tatt bort');pic(D.items.get(o.id))};
 $('i-file').onchange=async e=>{const f=e.target.files[0],id=edit?.id;e.target.value='';if(!f||!id)return;try{await savePhoto(id,cut(await load(f),null))}catch{toast('Bildet kunne ikke leses. Bruk JPG eller PNG.')}};
 document.addEventListener('error',e=>{if(e.target.matches?.('.th,.card img'))e.target.style.visibility='hidden'},true);
 // ---- Nisselinsa: bilde -> Claude foreslår -> du godkjenner -> album
@@ -412,14 +423,18 @@ function cut(c,b){ // utsnitt med litt luft rundt, gjort kvadratisk der bildet t
   const x0=b[0]/1000*c.width,y0=b[1]/1000*c.height,w=b[2]/1000*c.width-x0,h=b[3]/1000*c.height-y0,s=Math.max(w,h)*1.24,W=Math.min(s,c.width),H=Math.min(s,c.height);
   return canvas(c,Math.max(0,Math.min(c.width-W,x0+w/2-W/2)),Math.max(0,Math.min(c.height-H,y0+h/2-H/2)),W,H,720);
 }
+// Bildet forbedres før det lagres (bildefiks.js). Originalen lagres også, så dere kan bytte tilbake.
+const opp=async(a,b)=>{try{return await a.upload(b)}catch(e){if(e?.code!=='store_unavailable')throw e;await new Promise(f=>setTimeout(f,1500));return a.upload(b)}};
 async function savePhoto(id,c){
   const name=D.items.get(id)?.name||'pynten',no=t=>{pend.delete(id);draw();toast(t)};
-  pend.set(id,c.toDataURL('image/jpeg',.7));draw();if(edit?.id===id&&edit.kind==='item')pic(D.items.get(id));
+  await new Promise(f=>setTimeout(f));const fx=bildeFiks(c),v=fx.c;
+  pend.set(id,v.toDataURL('image/jpeg',.7));draw();if(edit?.id===id&&edit.kind==='item')pic(D.items.get(id));
   const a=await assetsP;if(!a)return no(`${name} er lagret, men uten bilde. Bilder kan bare lagres av dem som har redigeringstilgang.`);
   try{
-    const b=await blobOf(c,.82);let r;try{r=await a.upload(b)}catch(e){if(e?.code!=='store_unavailable')throw e;await new Promise(f=>setTimeout(f,1500));r=await a.upload(b)}
-    const i=D.items.get(id);if(!i){pend.delete(id);a.delete(r.id).catch(()=>{});return}
-    local.set(r.id,pend.get(id));pend.delete(id);write('items',id,{...i,photo:r.id});draw();
+    const r=await opp(a,await blobOf(v,.82));let r0=null;if(fx.endret)try{r0=await opp(a,await blobOf(c,.82))}catch{}
+    const i=D.items.get(id);if(!i){pend.delete(id);a.delete(r.id).catch(()=>{});if(r0)a.delete(r0.id).catch(()=>{});return}
+    local.set(r.id,pend.get(id));if(r0)local.set(r0.id,c.toDataURL('image/jpeg',.7));pend.delete(id);
+    const o={...i,photo:r.id};delete o.alt;delete o.bf;delete o.bfh;if(r0)Object.assign(o,{alt:r0.id,bf:true,bfh:fx.hva});write('items',id,o);draw();if(edit?.id===id&&edit.kind==='item')pic(D.items.get(id));
   }catch(e){no(e?.code==='quota_or_state'?`Bildelageret er fullt. ${name} er lagret uten bilde.`:`Bildet av ${name} ble ikke lagret. Åpne pynten og prøv igjen.`)}
 }
 const PROMPT=(n=1)=>`Du hjelper en familie med å registrere julepynten sin. ${n>1?`Du får ${n} bilder fra en kort video der kameraet sveiper over pynten. Samme gjenstand synes ofte i flere bilder: ta den med bare én gang. Se på bildene og finn`:'Se på bildet og finn'} hver ting som er, eller kan brukes som, julepynt: juletre, nisser, stjerner, kuler, kranser, lys, staker, lyslenker, bordpynt, duker, figurer, krybber og lignende.
@@ -795,6 +810,7 @@ const HJELP=[
 ['jukeboks','Hvor finner jeg jukeboksen og julesangene?','Åpne menyen øverst til venstre, og velg <b>Jukeboksen</b> under <b>Moro og kultur</b>. Du kan også trykke på musikknappen og så <b>Åpne jukeboksen</b>. Der står teksten til alle versene.'],
 ['verksted','Hvor finner jeg juleverkstedet?','Åpne menyen øverst til venstre, og velg <b>Snølykter</b> under <b>Juleverksted</b>. Der står alle stegene for tre snølykter, med bilder og mål.'],
 ['serie','Hvordan merker jeg en serie eller samling?','Åpne tingen i <b>Samlingen</b>, og skriv serien under <b>Serie eller samling</b>, for eksempel Hardanger bestikk eller selskapsglass. Øverst i Samlingen kan du så vise bare den serien.'],
+['bildefiks','Hvorfor ser bildet annerledes ut enn det jeg tok?','Når et bilde lagres, retter appen lyset, fargene og skarpheten litt. Selve pynten endres ikke, så skader og riper synes fortsatt. Originalen tas vare på: åpne tingen og trykk <b>Vis originalen</b>.'],
 ['esketype','Kan jeg skrive hva slags eske det er?','Ja. Når du merker eller endrer en eske, velger du plastboks, pappeske, rulleboks under senga, kurv eller egen emballasje. Velg en størrelse, eller skriv målene selv. Appen regner ut hvor mange liter eska tar.'],
 ['lagres','Hvor lagres pynten?','Pynten lagres i Claude, sammen med denne siden.']];
 const tmB=$('tommy'),tmP=$('tm'),tale=window.speechSynthesis;

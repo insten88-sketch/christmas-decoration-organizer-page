@@ -21,7 +21,7 @@ async function køyr(pr,fn,tittel){const r={skrift:pr.terskler.skrift,ordGrense:
   app:async(x={})=>{const p=await mk(ctxAv(pr),{data:x.data||data,dato:x.dato||'2026-12-26T18:00:00',sprak:std(pr).sprak});await p.evaluate(s=>{JP.sett('tekst',s.tekst)},std(pr));await p.waitForTimeout(400);loggFeil(p);return p},
   nett:async(url='',c,x={})=>{const p=await N.side({...ctxAv(pr),sprak:std(pr).sprak,lp:x.lp},url,c);loggFeil(p);if(std(pr).tekst>1)await p.evaluate(s=>JP.sett('tekst',s),std(pr).tekst);return p},
   sjå:(v,m)=>{r.merknad.push((v?'✓ ':'✗ ')+m);return v}};
- try{r.ok=await fn(H)}catch(e){r.ok=false;r.merknad.push('✗ stoppa: '+e.message.split('\n')[0].slice(0,160))}
+ try{r.ok=await fn(H)}catch(e){r.ok=false;r.merknad.push('✗ stoppa: '+e.message.split('\n')[0].slice(0,160)+(process.env.FEILSPOR?'\n'+e.message.slice(0,1500):''))}
  r.tid=Math.round((Date.now()-t0)/100)/10;R.push(r);console.log((r.ok?'ok  ':'FEIL')+' '+pr.navn.padEnd(15)+' '+r.steg.length+' steg · '+r.merknad.filter(x=>x[0]==='✗').length+' problem')}
 const Pr=id=>P.find(x=>x.id===id);let kode='';
 
@@ -172,6 +172,14 @@ await køyr(Pr('mamma'),async({app,tap,mål,sjå})=>{const p=await app();await t
  await p.fill('#i-ser','Hardanger bestikk');await tap(p,'#i-ser-ok','Legg til');await mål(p,'serie');const s=await p.evaluate(()=>/Hardanger bestikk/.test(document.getElementById('i-ser-v').textContent));sjå(s,'ho legg til serien Hardanger bestikk');
  await tap(p,'#fi .go','Lagre');await tap(p,'#sf [data-sf="Hardanger bestikk"]','Hardanger bestikk');const f=await p.evaluate(()=>document.querySelectorAll('#album [data-edit]').length===1);sjå(f,'Samlinga viser berre den serien');
  return s&&f},'Merk ein serie og vis berre han');
+
+await køyr(Pr('bestemor'),async({app,tap,mål,sjå})=>{const p=await app();await tap(p,'#nav [data-go=samling]','Samling');await tap(p,'#album [data-edit]','Opne ein ting');
+ const png=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=360;const x=c.getContext('2d');x.fillStyle='rgb(64,58,44)';x.fillRect(0,0,360,360);x.fillStyle='rgb(140,128,100)';x.fillRect(20,20,200,120);x.fillStyle='rgb(110,20,24)';x.beginPath();x.arc(220,220,80,0,7);x.fill();return c.toDataURL('image/png').split(',')[1]});
+ await p.setInputFiles('#i-file',{name:'mork.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});await p.waitForFunction(()=>!document.getElementById('i-bft').hidden,null,{timeout:8000}).catch(()=>{});await mål(p,'bildefiks');
+ const t=await p.evaluate(()=>/justert/.test(document.getElementById('i-bft').textContent)&&/Originalen/.test(document.getElementById('i-bft').textContent));sjå(t,'ho ser kva appen har retta på, og at originalen er teken vare på');
+ await tap(p,'#i-bf','Vis originalen');const o=await p.evaluate(()=>document.getElementById('i-bf').getAttribute('aria-pressed')==='false'&&/originalen/i.test(document.getElementById('i-bft').textContent));sjå(o,'ho kan sjå originalbiletet med eitt trykk');
+ const st=await p.evaluate(()=>document.getElementById('i-bf').getBoundingClientRect().height>=44);sjå(st,'knappen er stor nok for skjelvande fingrar');
+ return t&&o&&st},'Last opp eit mørkt bilete og samanlikn med originalen');
 
 await køyr(Pr('soster'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Søster');const m=await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);const l=await linja(q);
  sjå(m&&l.inne,'på 320 px får alt plass: menyen til venstre og verktøya til høgre');
