@@ -3,6 +3,23 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 15 – 2026-12-30 (Flere ting fra ett bilde, fase 3)
+Versjon: Nisselinsa ser også etter det som hører til julebordet (bestikk, selskapsglass, servise, fat, duker og løpere) og finner opptil 20 ting i ett bilde. Flere funn fra ett bilde vises som en liste. «Finn flere» ser på det samme bildet igjen og legger bare til nye ting. Linsa foreslår materiale og serie, og en usikker serie står på kortet uten å være valgt.
+Kjørt med `npm run brukertest`: alle 20 oppgavene ble fullført, med 91 ✓ og 0 ✗. `npm test` ga 309 ok.
+
+**Nytt i denne runden**
+- ✅ Tante: tar bilde av julebordet. Kniv, gaffel og rødvinsglass kommer som en liste. Hardanger bestikk er valgt, og serien på glassene er merket usikker. «Finn flere» finner dessertskjeene, og tre ting lagres i serien Hardanger bestikk.
+- ✅ Felles: «Finn flere» sender med det som allerede er funnet, så det samme kommer ikke to ganger. Finner linsa ikke mer, sier appen fra og tar bort knappen.
+- ✅ Felles: brukes kvoten opp under «Finn flere», blir forslagene stående, og knappen kan prøves igjen.
+- ✅ Felles: linsa blir bedt om aldri å gjette merke ut fra formen alene. Serie regnes som sikker bare når merke, stempel eller mønster synes.
+
+**Endret oppførsel**
+- Felles: når ett bilde gir flere ting, vises de som en liste, ikke ett og ett. «Vis ett om gangen» er der fortsatt.
+
+**Gjenstår**
+- ⏳ **M** Felles: hvor godt linsa kjenner igjen bestikk og glass er ikke målt med ekte bilder ennå. Testene bruker faste svar.
+- ⏳ **L** Felles: hver «Finn flere» er en ny forespørsel til Claude og bruker av kvoten.
+
 ## Runde 14 – 2026-12-30 (Bildeforbedring, fase 2)
 Versjon: når et bilde lagres, retter appen lyset, fargene, kontrasten og skarpheten på telefonen. Originalen lagres ved siden av. «Vis originalen» bytter mellom før og etter, og eldre bilder får knappen «Forbedre bildet».
 Kjørt med `npm run brukertest`: alle 19 oppgavene ble fullført, med 87 ✓ og 0 ✗. `npm test` ga 292 ok.
@@ -15,7 +32,7 @@ Kjørt med `npm run brukertest`: alle 19 oppgavene ble fullført, med 87 ✓ og 
 - ✅ Felles: skader, riper og hull blir stående. Bare hele bildet justeres, ingenting males over.
 
 **Gjenstår**
-- ⏳ **M** Felles: flere ting ut av ett bilde som en liste med serie og materiale (fase 3).
+- ✅ **M** Felles: flere ting ut av ett bilde som en liste med serie og materiale (fase 3). Laget i runde 15.
 - ⏳ **L** Felles: hvert bilde tar omtrent dobbelt så mye plass, fordi originalen beholdes.
 - ⏳ **L** Felles: bilder som lastes opp fra galleriet, beskjæres ikke automatisk. Det gjør bare Nisselinsa.
 

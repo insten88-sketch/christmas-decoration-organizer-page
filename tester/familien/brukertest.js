@@ -181,6 +181,17 @@ await køyr(Pr('bestemor'),async({app,tap,mål,sjå})=>{const p=await app();awai
  const st=await p.evaluate(()=>document.getElementById('i-bf').getBoundingClientRect().height>=44);sjå(st,'knappen er stor nok for skjelvande fingrar');
  return t&&o&&st},'Last opp eit mørkt bilete og samanlikn med originalen');
 
+await køyr(Pr('tante'),async({app,tap,mål,sjå})=>{const p=await app();
+ const T=(navn,kat,o={})=>({navn,kategori:kat,rom:'Spisestue',antall:o.a||1,kjennetegn:o.k||'',materiale:o.m||null,serie:o.s||null,serie_sikker:!!o.ss,ramme:[100,100,400,400],sikker:true,samme:null});
+ await p.evaluate(a=>{window.ans=a},[T('Kniv','KJØKKEN',{a:12,m:'sølv',s:'Hardanger bestikk',ss:true}),T('Gaffel','KJØKKEN',{a:12,m:'sølv',s:'Hardanger bestikk',ss:true}),T('Rødvinsglas','KJØKKEN',{a:6,m:'glass',s:'Selskapsglass'})]);
+ await tap(p,'#nav [data-lens=ny]','Linse');await p.waitForTimeout(500);await tap(p,'#shot','Ta bilete av julebordet');await p.waitForFunction(()=>document.querySelectorAll('.cand').length===3,null,{timeout:6000}).catch(()=>{});
+ await tap(p,'#film .vis','3 forslag');await mål(p,'julebord');const l=await p.evaluate(()=>[...document.querySelectorAll('.cand')].filter(e=>e.offsetParent).length===3);sjå(l,'kniv, gaffel og glas frå eitt bilete kjem som ei liste');
+ const se=await p.evaluate(()=>document.querySelectorAll('.cand .cser.on').length===2&&/usikker/.test(document.querySelectorAll('.cand .cser')[2].textContent));sjå(se,'Hardanger bestikk er valt, og serien til glasa er merkt usikker');
+ await p.evaluate(a=>{window.ans=a},[T('Dessertskei','KJØKKEN',{a:12,m:'sølv',s:'Hardanger bestikk',ss:true})]);await tap(p,'#tocam','Tilbake til kameraet');await tap(p,'#film [data-flere]','Finn fleire');await p.waitForFunction(()=>document.querySelectorAll('.cand').length===4,null,{timeout:6000}).catch(()=>{});
+ const f=await p.evaluate(()=>document.querySelectorAll('.cand').length===4);sjå(f,'Finn fleire finn dessertskeiene som mangla');
+ await tap(p,'#lagre','Godkjenn');const lagra=await p.evaluate(()=>Object.values(S).filter(v=>Array.isArray(v?.serier)&&v.serier[0]==='Hardanger bestikk').length===3);sjå(lagra,'tre ting er lagra i serien Hardanger bestikk');
+ return l&&se&&f&&lagra},'Ta bilete av julebordet og få bestikk og glas som liste');
+
 await køyr(Pr('soster'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Søster');const m=await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);const l=await linja(q);
  sjå(m&&l.inne,'på 320 px får alt plass: menyen til venstre og verktøya til høgre');
  await tap(q,'#b-mus','Musikk');const inne=await q.evaluate(()=>{const r=document.getElementById('jbm').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth});await mål(q,'minispelar');sjå(inne,'minispelaren held seg innanfor skjermen');

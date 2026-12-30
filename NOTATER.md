@@ -108,7 +108,16 @@ Prosjekteier ba om en ikonpakke for rom og lagringsplasser, et utvalg av esketyp
 - Utsnittet: Nisselinsa beskjærer allerede til tingen. Bilder fra galleriet beskjæres ikke automatisk.
 - Rettet samtidig: med stor tekst lå toppen av skjemaet for pynten og andre store vinduer utenfor skjermen.
 
-**Fase 3: flere ting i ett bilde.** Linsa finner allerede opptil 12 ting i ett bilde og lager et utsnitt av hver. Utsnittene blir en liste der dere kan rette hver ting før lagring, og linsa foreslår serie og materiale. Linsa hopper i dag over alt som ikke er julepynt. Skal bestikk og selskapsglass med, må den få lov til å se etter det også. Merke og serie kan den bare gjette på, så slike forslag merkes «usikker».
+**Fase 3 (laget 2026-12-30):**
+- Linsa ser også etter det som hører til julebordet: bestikk, selskapsglass, servise, fat, duker og løpere.
+- Den finner opptil 20 ting i ett bilde (før 12). Ligger ulike ting sammen, som kniv, gaffel og skje, får hver type sitt eget punkt.
+- Flere funn fra ett bilde vises som en liste der hver ting kan rettes før godkjenning.
+- «Finn flere» ser på det samme bildet igjen med det som allerede er funnet, og legger bare til nye ting. Hver gang er en ny forespørsel til Claude.
+- Linsa foreslår materiale (står i kjennetegnet) og serie. Den får husets serier som data.
+  - Serien er valgt bare når merke, stempel eller mønster synes.
+  - Ellers står den som «usikker» og må trykkes på.
+  - Linsa er bedt om aldri å gjette merke ut fra formen alene.
+- Ikke målt ennå: hvor godt linsa kjenner igjen bestikk og glass på ekte bilder.
 
 **Kostnadsmodul: fjerne bakgrunnen.** Krever en egen bildemodell på flere MB, eller en betalt tjeneste. Settes ikke i gang før prosjekteieren har godkjent kostnaden.
 
