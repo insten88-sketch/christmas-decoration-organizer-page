@@ -207,7 +207,7 @@ body[data-v=jukeboks]{background:#4b2c17}[data-t=natt] body[data-v=jukeboks]{bac
 body:has(> .jk-stor){overflow:hidden}
 body:has(> .jk-stor) #tommy,body:has(> .jk-stor) #tm{display:none}
 /* Vis på TV: send lyden (Chromecast/AirPlay) eller speil skjermen for allsang */
-#jk-tvd{width:min(520px,calc(100% - 24px));margin:auto;border-radius:24px;padding:22px 22px 18px;max-height:calc(100svh - 24px);overflow:auto}
+#jk-tvd{width:min(520px,calc(100% - 24px));margin:auto;border-radius:24px;padding:22px 22px 18px;max-height:calc((100svh - 24px)/var(--tz,1));overflow:auto}
 #jk-tvd h2{margin:0 0 6px;font-family:var(--ser)}
 #jk-tvd h3{font-size:17px;margin:0 0 6px}
 #jk-tvd .tv-del{margin-top:14px;padding:14px;border-radius:16px;background:var(--soft)}

@@ -3,6 +3,22 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 14 – 2026-12-30 (Bildeforbedring, fase 2)
+Versjon: når et bilde lagres, retter appen lyset, fargene, kontrasten og skarpheten på telefonen. Originalen lagres ved siden av. «Vis originalen» bytter mellom før og etter, og eldre bilder får knappen «Forbedre bildet».
+Kjørt med `npm run brukertest`: alle 19 oppgavene ble fullført, med 87 ✓ og 0 ✗. `npm test` ga 292 ok.
+
+**Nytt i denne runden**
+- ✅ Bestemor: laster opp et mørkt bilde, ser hva appen har rettet på, og bytter til originalen med ett trykk. Knappen er 66 px høy med stor tekst.
+- ✅ Bestemor: med stor tekst (150 %) lå toppen av skjemaet for pynten utenfor skjermen og kunne ikke nås, heller ikke ved å rulle. Bildet og bildeknappene var borte. Testen fant feilen, og den er rettet. Samme retting gjelder Hjelp, Meny, Meld fra, Nedtelleren og TV-ruta i Jukeboksen.
+- ✅ Felles: et bilde som allerede er bra, endres ikke. Et lyst bilde med hvit bakgrunn blir aldri gjort mørkere.
+- ✅ Felles: rød pynt holder fargen når hvitbalansen rettes, fordi bare grå og hvite flater teller med.
+- ✅ Felles: skader, riper og hull blir stående. Bare hele bildet justeres, ingenting males over.
+
+**Gjenstår**
+- ⏳ **M** Felles: flere ting ut av ett bilde som en liste med serie og materiale (fase 3).
+- ⏳ **L** Felles: hvert bilde tar omtrent dobbelt så mye plass, fordi originalen beholdes.
+- ⏳ **L** Felles: bilder som lastes opp fra galleriet, beskjæres ikke automatisk. Det gjør bare Nisselinsa.
+
 ## Runde 13 – 2026-12-30 (Nisselinsa B, ikonpakke, esketyper og serier)
 Versjon: Nisselinsa har stort, firkantet kamerabilde med girlander øverst og julekula under bildet. Ikonpakken har 11 rom, 10 lagringsplasser og 6 esketyper. Eska kan få type og mål, og pynten kan merkes med serier.
 Kjørt med `npm run brukertest`: alle 18 oppgavene ble fullført, med 84 ✓ og 0 ✗. `npm test` ga 277 ok.
@@ -14,7 +30,7 @@ Kjørt med `npm run brukertest`: alle 18 oppgavene ble fullført, med 84 ✓ og 
 - ✅ Felles: tomme rom vises ikke lenger som grå kuler i «Pakk ned», så de 11 rommene tar ikke unødig plass.
 
 **Gjenstår**
-- ⏳ **M** Felles: bildeforbedring når bilder lagres (fase 2).
+- ✅ **M** Felles: bildeforbedring når bilder lagres (fase 2). Laget i runde 14.
 - ⏳ **M** Felles: flere ting ut av ett bilde som en liste med serie og materiale (fase 3).
 - ⏳ **L** Felles: «Liten», «Middels» og «Stor» er generelle størrelser, ikke mål fra bestemte butikker.
 
