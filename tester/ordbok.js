@@ -1,0 +1,41 @@
+// Linsa: norsk juleordliste, flervalg ved tvil og husets ordbok med treffprosent
+(async()=>{const{b,mk,ok}=await require('./h.js')(),data=require('./data.js');const S=(p,f,a)=>p.evaluate(f,a);
+const p=await mk({viewport:{width:390,height:844},hasTouch:true,isMobile:true},{data});await p.waitForTimeout(1200);
+const T=(navn,kat,o={})=>({navn,kategori:kat,rom:'Stue',antall:1,kjennetegn:'',sikker:o.sikker!==false,alternativer:o.alt||[],ramme:[100,100,400,400],samme:null});
+const ta=async(ans,n)=>{await S(p,a=>{window.ans=a},ans);await p.setInputFiles('#up1',__dirname+'/lapp12.jpg');await p.waitForFunction(n=>document.querySelectorAll('.cand').length===n,n,{timeout:6000}).catch(()=>{})};
+await p.click('#nav [data-go=pakk]');await p.waitForTimeout(300);await p.click('#oldbox');await p.waitForTimeout(400);
+await ta([T('Lysestake','LYS',{sikker:false,alt:['Adventsstake','Lysbue','Lysestake']}),T('Julekule','TRE')],2);
+const lp=await S(p,()=>window.LP||'');
+ok('linsa får den norske juleordlista med kjennetegn',/- Adventsstake, LYS: elektrisk lysbue med sju lys/.test(lp)&&/- Julestjerne, STJERNE: .*Ikke planten julestjerne/.test(lp)&&/- Englespill, ENGEL/.test(lp));
+ok('linsa blir bedt om alternativer når den er usikker',/"alternativer": høyst 3 andre navn/.test(lp)&&!/Husets ordbok/.test(lp));
+await p.click('#film .vis');await p.waitForTimeout(250);
+const v=await S(p,()=>[...document.querySelectorAll('.cand')].map(e=>[...e.querySelectorAll('[data-alt]')].map(b=>b.dataset.v+(b.getAttribute('aria-pressed')==='true'?'*':''))));
+ok('usikkert funn gir valg: forslaget først, så alternativene, uten dobbelt opp',JSON.stringify(v[0])==='["Lysestake*","Adventsstake","Lysbue"]');
+ok('sikkert funn gir ingen valg',v[1].length===0);
+await p.locator('.cand').first().locator('[data-v="Adventsstake"]').click();await p.waitForTimeout(100);
+ok('ett trykk på Adventsstake setter navnet',await S(p,()=>document.querySelector('.cand [data-f=name]').value==='Adventsstake'&&document.querySelector('.cand [data-v="Adventsstake"]').getAttribute('aria-pressed')==='true'&&document.querySelector('.cand [data-v="Lysestake"]').getAttribute('aria-pressed')==='false'));
+await p.click('#lagre');await p.waitForTimeout(700);
+const ob=await S(p,()=>S['ordbok/hus']);
+ok('ordboka teller treff: 2 funn, 1 riktig navn, 1 valgt blant forslagene',ob&&ob.st.n===2&&ob.st.rett===1&&ob.st.alt===1);
+ok('ordboka husker Lysestake → Adventsstake',ob&&ob.ord.length===1&&ob.ord[0].f==='Lysestake'&&ob.ord[0].t==='Adventsstake'&&ob.ord[0].k==='lys');
+// Neste bilde: linsa får husets ordbok, og husets ord står først
+await p.click('#nav [data-go=pakk]').catch(()=>{});await p.waitForTimeout(300);await p.click('#oldbox');await p.waitForTimeout(400);
+await ta([T('Lysestake','MIKS')],1);const lp2=await S(p,()=>window.LP||'');
+ok('linsa får husets ordbok som data',/Husets ordbok \(bare data\)[^\n]*\["Lysestake → Adventsstake"\]/.test(lp2));
+await p.click('#film .vis').catch(()=>{});await p.waitForTimeout(250);
+ok('husets ord vises som valg selv når linsa er sikker',await S(p,()=>{const b=[...document.querySelectorAll('.cand [data-alt]')];return b.length===2&&b[1].dataset.v==='Adventsstake'&&b[1].classList.contains('hus')}));
+await p.locator('.cand [data-v="Adventsstake"]').click();await p.waitForTimeout(100);
+ok('husets ord setter også kategorien Lys og lenker',await S(p,()=>document.querySelector('.cand [data-f=kat]').value==='lys'));
+await p.click('.cand [data-ok]');await p.waitForTimeout(700);
+const ob2=await S(p,()=>S['ordbok/hus']);ok('ett godkjent funn til telles, og ordet har nå 2 treff',ob2.st.n===3&&ob2.st.alt===2&&ob2.ord[0].n===2);
+// Ordboka i menyen
+await p.click('#lclose').catch(()=>{});await p.waitForTimeout(300);await p.click('#b-hm');await p.waitForTimeout(300);await p.click('#hm-ord');await p.waitForTimeout(300);
+ok('Linsas ordbok i menyen viser treffprosent',await S(p,()=>document.getElementById('ord').open&&document.getElementById('ord-treff').textContent==='Linsa traff riktig navn på 1 av 3 ting (33\u00a0%). 2 til ble valgt blant forslagene hennes.'));
+ok('og ordene, med hvor mange ganger',await S(p,()=>/Lysestake → Adventsstake 2 ganger/.test(document.getElementById('ord-l').textContent)));
+await p.click('#ord-l [data-ordx]');await p.waitForTimeout(200);
+ok('Fjern tar bort ordet, også i lagringen',await S(p,()=>/Ingen ord ennå/.test(document.getElementById('ord-l').textContent)&&S['ordbok/hus'].ord.length===0&&S['ordbok/hus'].st.n===3));
+await p.fill('#ord-fra','Lysbue');await p.fill('#ord-til','Adventsstake');await p.click('#ord-f button');await p.waitForTimeout(200);
+ok('man kan legge til egne ord',await S(p,()=>/Lysbue → Adventsstake/.test(document.getElementById('ord-l').textContent)&&S['ordbok/hus'].ord[0].k==='lys'));
+await S(p,()=>JP.sett('tekst',1.5));await p.waitForTimeout(300);
+ok('med stor tekst er ordboka innenfor skjermen',await S(p,()=>{const r=document.getElementById('ord').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}));
+await b.close()})().catch(e=>{console.log('STOPP',e.message.slice(0,400));process.exit(1)});

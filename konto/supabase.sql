@@ -32,7 +32,7 @@ create table public.medlem (
 -- Pynt, esker og handleliste hører til hjemmet, ikke personen
 create table public.pynt (
   hjem_id uuid not null references public.hjem (id) on delete cascade,
-  samling text not null check (samling in ('items', 'boxes', 'shop')),
+  samling text not null check (samling in ('items', 'boxes', 'shop', 'ordbok')),
   id text not null check (char_length(id) between 1 and 64),
   data jsonb not null check (octet_length(data::text) <= 8000),
   endret_av uuid default auth.uid() references auth.users (id) on delete set null,
@@ -207,3 +207,7 @@ begin
 end $$;
 revoke execute on function public.meld_fra_sjekk() from public, anon, authenticated;
 create trigger meld_fra_sjekk before insert on public.meldinger for each row execute function public.meld_fra_sjekk();
+
+-- 2026-12-30: Linsas ordbok (samling 'ordbok', ett dokument per hjem). For en database som finnes fra før:
+-- alter table public.pynt drop constraint pynt_samling_check;
+-- alter table public.pynt add constraint pynt_samling_check check (samling in ('items', 'boxes', 'shop', 'ordbok'));

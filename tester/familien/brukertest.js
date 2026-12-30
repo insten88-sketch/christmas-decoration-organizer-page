@@ -192,6 +192,15 @@ await køyr(Pr('tante'),async({app,tap,mål,sjå})=>{const p=await app();
  await tap(p,'#lagre','Godkjenn');const lagra=await p.evaluate(()=>Object.values(S).filter(v=>Array.isArray(v?.serier)&&v.serier[0]==='Hardanger bestikk').length===3);sjå(lagra,'tre ting er lagra i serien Hardanger bestikk');
  return l&&se&&f&&lagra},'Ta bilete av julebordet og få bestikk og glas som liste');
 
+await køyr(Pr('pappa'),async({app,tap,mål,sjå})=>{const p=await app();
+ await p.evaluate(()=>{window.ans=[{navn:'Lysestake',kategori:'LYS',rom:'Stue',antall:1,kjennetegn:'sju lys på rad',sikker:false,alternativer:['Adventsstake','Lysbue'],ramme:[100,100,400,400],samme:null}]});
+ await tap(p,'#nav [data-lens=ny]','Linse');await p.waitForTimeout(500);await tap(p,'#shot','Ta bilete av adventsstaken');await p.waitForSelector('.cand',{timeout:6000}).catch(()=>{});if(!await p.isVisible('.cand'))await tap(p,'#see','Sjå over');
+ await mål(p,'flervalg');const v=await p.evaluate(()=>document.querySelectorAll('.cand [data-alt]').length===3);sjå(v,'linsa er usikker og gir tre namn å velje mellom');
+ await tap(p,'.cand [data-v="Adventsstake"]','Adventsstake');await tap(p,'.cand [data-ok]','Godkjenn');const lagra=await p.evaluate(()=>Object.values(S).some(x=>x?.name==='Adventsstake'));sjå(lagra,'Adventsstake er lagra med eitt trykk, utan å skrive');
+ await tap(p,'#lclose','Lukk linsa');await tap(p,'#b-hm','Meny');await tap(p,'#hm-ord','Linsas ordbok');await mål(p,'ordbok');
+ const o=await p.evaluate(()=>/Lysestake → Adventsstake/.test(document.getElementById('ord-l').textContent)&&/1 av 1|0 av 1/.test(document.getElementById('ord-treff').textContent));sjå(o,'ordboka hugsar at huset seier Adventsstake, og viser kor ofte linsa treff');
+ return v&&lagra&&o},'Vel rett namn med eitt trykk og sjå at linsa hugsar det');
+
 await køyr(Pr('soster'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Søster');const m=await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);const l=await linja(q);
  sjå(m&&l.inne,'på 320 px får alt plass: menyen til venstre og verktøya til høgre');
  await tap(q,'#b-mus','Musikk');const inne=await q.evaluate(()=>{const r=document.getElementById('jbm').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth});await mål(q,'minispelar');sjå(inne,'minispelaren held seg innanfor skjermen');

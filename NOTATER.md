@@ -121,6 +121,27 @@ Prosjekteier ba om en ikonpakke for rom og lagringsplasser, et utvalg av esketyp
 
 **Kostnadsmodul: fjerne bakgrunnen.** Krever en egen bildemodell på flere MB, eller en betalt tjeneste. Settes ikke i gang før prosjekteieren har godkjent kostnaden.
 
+## Bedre gjenkjenning i Nisselinsa (laget 2026-12-30)
+
+Prosjekteier valgte tre gratis tiltak (A, B og C):
+- **A. Norsk juleordliste** i `js/juleord.js`: 30 ord med kjennetegn og kategori. Eksempler:
+  - adventsstake: lysbue med sju lys
+  - adventslysestake: fire levende lys
+  - julestjerne: ikke planten
+  - englespill, julekurv og julenek
+- **B. Flervalg ved tvil:** linsa gir opptil tre andre navn når den er usikker, og man velger med ett trykk.
+- **C. Husets ordbok og treffprosent:**
+  - Rettede navn lagres i samlingen `ordbok`, med ett dokument per hus (`ordbok/hus`, høyst 40 ord).
+  - Linsa får ordene som data neste gang.
+  - Menyen viser hvor ofte linsa traff riktig navn.
+  - Ord kan fjernes eller legges til for hånd.
+- Nettversjonen trenger en endring i databasen før ordboka lagres der: `samling` må tillate `ordbok`. SQL-en står nederst i `konto/supabase.sql`.
+
+Ikke laget ennå:
+- **D. «Se nærmere»:** små eller usikre ting sendes på nytt i full oppløsning. Koster en ekstra forespørsel.
+- **E. Varsel om mørkt eller uskarpt bilde.**
+- **F. Gjenkjenning på nett:** kostnadsmodul, med betaling per bilde.
+
 ## Senere: demovideo på landingssiden (notert 2026-12-27)
 
 Landingssiden, altså det første man ser før innlogging, skal få en demovideo man kan klikke på og spille av. Den viser kort hva appen gjør.
