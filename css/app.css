@@ -113,7 +113,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--panel);max-width:non
 #tm-mer{display:flex;align-items:center;gap:10px;border:0;background:none;padding:6px 0;text-align:left;font-weight:600;min-height:44px}
 .tm-q{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:18px}
 body::after{content:"";display:block;height:96px}
-#hjelp,#hm,#meld{width:min(520px,calc(100% - 24px));margin:auto;border-radius:24px;padding:22px 22px 18px;max-height:calc((100svh - 24px)/var(--tz,1));overflow:auto}
+#hjelp,#hm,#meld,#ord{width:min(520px,calc(100% - 24px));margin:auto;border-radius:24px;padding:22px 22px 18px;max-height:calc((100svh - 24px)/var(--tz,1));overflow:auto}
 #hjelp h2,#hm h2,#meld h2{margin:0 0 10px;font-family:var(--ser)}#hjelp h3,#hm h3{font-size:16px;margin:18px 0 8px}
 #hj-faq details{border-bottom:1px solid var(--line)}#hj-faq summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px;display:flex;align-items:center}#hj-faq p{margin:0 0 12px;line-height:1.5}#hjelp ol{padding-left:22px;line-height:1.5}
 .valg{display:flex;flex-wrap:wrap;gap:6px}.valg button{min-height:44px;padding:8px 14px;border-radius:12px}.valg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -384,6 +384,9 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 .ser-v:empty,.ser-f:empty,.sf:empty{display:none}.ser-v .ser{gap:6px;background:var(--red);border-color:var(--red);color:#fff}.ser-v .ser span{font-size:18px;line-height:1}.ser-f button{padding:6px 12px;font-size:14px}
 .sf{margin-top:8px}.sf-l{align-self:center;margin-right:2px;font-weight:600}
 .stag{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:12px;font-weight:600;color:var(--red)}
+/* Linsa: flervalg ved tvil, og ordboka */
+.calt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.calt span{width:100%;font-size:14px;color:var(--mut)}.calt button{min-height:48px;padding:0 12px;font-size:14px;border-radius:12px;border:2px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}.calt button[aria-pressed=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 20%,var(--soft));font-weight:700}.calt .hus::after{content:" · husets ord";font-weight:400;color:var(--mut)}
+#ord h2{margin:0 0 10px;font-family:var(--ser)}.ord-treff{font-weight:600;margin:10px 0}.ord-l{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:6px}.ord-l li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--soft);font-size:15px}.ord-l li span{flex:1}.ord-l li small{color:var(--mut)}.ord-l button{min-height:48px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:none;color:var(--ink);cursor:pointer}.ord-ny{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}.ord-ny .hm-l{grid-column:1/-1;margin:0}.ord-ny label{display:grid;gap:4px;font-size:14px}.ord-ny input{min-height:48px;font-size:16px}.ord-ny button{grid-column:1/-1;min-height:48px}#ord .acts{margin-top:14px}
 /* Linsa: seriebrikke på forslagskortet. Stiplet = foreslått, ikke valgt */
 .cser{margin-top:8px;min-height:44px;padding:0 14px;font-size:14px;border-radius:12px;border:2px dashed var(--line);background:var(--soft);color:var(--ink);cursor:pointer}.cser.on{border-style:solid;border-color:var(--gold);background:color-mix(in srgb,var(--gold) 20%,var(--soft));font-weight:700}
 /* Bildeforbedring: bytt mellom forbedret og original */

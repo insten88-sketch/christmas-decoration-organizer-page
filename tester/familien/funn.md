@@ -3,6 +3,21 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 16 – 2026-12-30 (Bedre gjenkjenning: juleordliste, flervalg og husets ordbok)
+Versjon: Nisselinsa har fått en norsk juleordliste med 30 ord og kjennetegn, for eksempel adventsstake, adventslysestake, julestjerne og englespill. Er linsa usikker, gir den opptil tre navn å velge mellom. «Linsas ordbok» (Meny → Pynt) husker navnene huset retter til, gir dem til linsa neste gang og viser hvor ofte linsa treffer.
+Kjørt med `npm run brukertest`: alle 21 oppgavene ble fullført, med 94 ✓ og 0 ✗. `npm test` ga 326 ok.
+
+**Nytt i denne runden**
+- ✅ Pappa: linsa er usikker på en lysestake og gir tre navn. Han velger «Adventsstake» med ett trykk uten å skrive, og ordboka husker at huset sier Adventsstake.
+- ✅ Felles: husets ord står som valg på kortet også når linsa er sikker, og setter riktig kategori.
+- ✅ Felles: ordboka kan ryddes. Feil ord fjernes med «Fjern», og egne ord kan legges til.
+- ✅ Bestemor: ordboka holder seg innenfor skjermen med stor tekst.
+
+**Gjenstår**
+- ⏳ **M** Felles: nettversjonen må få en endring i databasen før ordboka lagres der. Til da virker den bare i Claude-versjonen.
+- ⏳ **M** Felles: treffprosenten fra ekte bilder finnes først når dere har brukt linsa en stund.
+- ⏳ **L** Pappa: knappene øverst i linsa («Ny pynt», «Les eske», «Ferdig») er 44 px høye, mindre enn han ønsker.
+
 ## Runde 15 – 2026-12-30 (Flere ting fra ett bilde, fase 3)
 Versjon: Nisselinsa ser også etter det som hører til julebordet (bestikk, selskapsglass, servise, fat, duker og løpere) og finner opptil 20 ting i ett bilde. Flere funn fra ett bilde vises som en liste. «Finn flere» ser på det samme bildet igjen og legger bare til nye ting. Linsa foreslår materiale og serie, og en usikker serie står på kortet uten å være valgt.
 Kjørt med `npm run brukertest`: alle 20 oppgavene ble fullført, med 91 ✓ og 0 ✗. `npm test` ga 309 ok.

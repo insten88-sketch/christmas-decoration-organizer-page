@@ -12,7 +12,7 @@ await p.click('#tocam');await p.waitForTimeout(150);await S(p,()=>{window.fail='
 await p.click('#see');await p.waitForTimeout(150);
 await p.locator('.cand').first().locator('[data-brk]').click();await p.waitForTimeout(80);await p.locator('.cand').first().locator('[data-fix]').click();await p.waitForTimeout(80);ok('ødelagt og reparasjon utelukker hverandre',await S(p,()=>document.querySelector('.cand [data-brk]').getAttribute('aria-pressed')==='false'&&document.querySelector('.cand [data-fix]').getAttribute('aria-pressed')==='true'));
 await p.locator('.cand [data-brk]').first().click();await p.locator('.cand').nth(1).locator('[data-fix]').click();await p.locator('.cand').nth(2).locator('[data-mark]').click();
-const n0=await S(p,()=>Object.keys(S).length);await p.click('#lagre');await p.waitForTimeout(300);ok('godkjenn lagrer merkede og lukker linsa',await S(p,()=>Object.keys(S).length)===n0+2&&await S(p,()=>document.getElementById('lens').open)===false);
+const ni=()=>S(p,()=>Object.keys(S).filter(k=>k.startsWith('items/')).length),n0=await ni();await p.click('#lagre');await p.waitForTimeout(300);ok('godkjenn lagrer merkede og lukker linsa',await ni()===n0+2&&await S(p,()=>!!S['ordbok/hus'])&&await S(p,()=>document.getElementById('lens').open)===false);
 ok('bilde lagret',await p.waitForFunction(()=>Object.keys(window.A).length>=2).then(()=>true,()=>false));
 const fl=await S(p,()=>Object.values(S));ok('ødelagt og reparasjon lagret',fl.some(v=>v.broken)&&fl.some(v=>v.fix));
 ok('kamera av',await p.waitForFunction(()=>document.getElementById('vid').srcObject===null).then(()=>true,()=>false))};
