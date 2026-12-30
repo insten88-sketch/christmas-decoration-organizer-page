@@ -384,6 +384,8 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 .ser-v:empty,.ser-f:empty,.sf:empty{display:none}.ser-v .ser{gap:6px;background:var(--red);border-color:var(--red);color:#fff}.ser-v .ser span{font-size:18px;line-height:1}.ser-f button{padding:6px 12px;font-size:14px}
 .sf{margin-top:8px}.sf-l{align-self:center;margin-right:2px;font-weight:600}
 .stag{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:12px;font-weight:600;color:var(--red)}
+/* Linsa: seriebrikke på forslagskortet. Stiplet = foreslått, ikke valgt */
+.cser{margin-top:8px;min-height:44px;padding:0 14px;font-size:14px;border-radius:12px;border:2px dashed var(--line);background:var(--soft);color:var(--ink);cursor:pointer}.cser.on{border-style:solid;border-color:var(--gold);background:color-mix(in srgb,var(--gold) 20%,var(--soft));font-weight:700}
 /* Bildeforbedring: bytt mellom forbedret og original */
 .bft{grid-column:1/-1;margin:-4px 0 4px;font-size:14px;color:var(--mut)}
 /* Meld fra: et eget skjema i hovedmenyen for feil, avvik, forslag og annet */
