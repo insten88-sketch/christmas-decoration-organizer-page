@@ -168,6 +168,11 @@ await køyr(Pr('bestefar'),async({app,tap,mål,sjå})=>{const p=await app();awai
  const f=await p.evaluate(()=>/^1 av 12/.test(document.getElementById('jv-teller').textContent));sjå(f,'han krysser av første steg, og appen viser 1 av 12');
  return v&&å&&brei&&f},'Finn juleverkstedet og kryss av første steg');
 
+await køyr(Pr('mamma'),async({app,tap,mål,sjå})=>{const p=await app();await tap(p,'#nav [data-go=samling]','Samling');await tap(p,'#album [data-edit]','Opne ein ting');
+ await p.fill('#i-ser','Hardanger bestikk');await tap(p,'#i-ser-ok','Legg til');await mål(p,'serie');const s=await p.evaluate(()=>/Hardanger bestikk/.test(document.getElementById('i-ser-v').textContent));sjå(s,'ho legg til serien Hardanger bestikk');
+ await tap(p,'#fi .go','Lagre');await tap(p,'#sf [data-sf="Hardanger bestikk"]','Hardanger bestikk');const f=await p.evaluate(()=>document.querySelectorAll('#album [data-edit]').length===1);sjå(f,'Samlinga viser berre den serien');
+ return s&&f},'Merk ein serie og vis berre han');
+
 await køyr(Pr('soster'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Søster');const m=await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);const l=await linja(q);
  sjå(m&&l.inne,'på 320 px får alt plass: menyen til venstre og verktøya til høgre');
  await tap(q,'#b-mus','Musikk');const inne=await q.evaluate(()=>{const r=document.getElementById('jbm').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth});await mål(q,'minispelar');sjå(inne,'minispelaren held seg innanfor skjermen');

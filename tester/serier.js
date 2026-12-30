@@ -1,0 +1,28 @@
+// Fase 1 av den nye bestillingen: ikonpakke for rom og lagringsplasser, esketyper med mål, og serier på pynten
+(async()=>{const{b,mk,ok}=await require('./h.js')(),data=require('./data.js');const S=(p,f,a)=>p.evaluate(f,a);
+const p=await mk({viewport:{width:390,height:844},hasTouch:true,isMobile:true},{data});await p.waitForTimeout(1500);
+ok('ikonpakken har ikon for alle elleve rom, ti lagringsplasser og seks esketyper',await S(p,()=>Object.keys(IK.rom).length===11&&Object.keys(IK.plass).length===10&&Object.keys(IK.eske).length===6&&ESKER.every(e=>IK.eske[e[0]])));
+ok('lagringsplassen gjenkjennes på ordene dere skriver',await S(p,()=>plassAv('loftet, til venstre for luka')==='loft'&&plassAv('Under senga')==='seng'&&plassAv('Boden')==='bod'&&plassAv('Garasjen')==='garasje'&&plassAv('Skapet i gangen')==='skap'&&plassAv('hos naboen')==='annet'));
+await S(p,()=>go('pakk'));await p.waitForTimeout(400);await p.click('#newbox');await p.waitForTimeout(700);
+ok('Pakk ned: hvert rom med noe framme har kule med romikon, og tomme rom vises ikke',await S(p,()=>{const k=[...document.querySelectorAll('#walls button')];return k.length>0&&k.every(x=>x.querySelector('svg.ik-rom')&&!x.disabled)&&!k.some(x=>/Tomt/.test(x.textContent))}));
+await S(p,()=>go('finn'));await p.waitForTimeout(500);
+ok('Finn fram: hver plass på hylla har ikon',await S(p,()=>{const h=[...document.querySelectorAll('#shelf .place h2')];return h.length>1&&h.every(x=>x.querySelector('svg.ik-plass'))}));
+await p.click('#shelf .place:first-child [data-box]');await p.waitForTimeout(400);await p.click('[data-ebox]');await p.waitForTimeout(400);
+ok('eska kan få type: seks valg med ikon, og målene er skjult til en type er valgt',await S(p,()=>document.querySelectorAll('#b-typer [data-etype] svg').length===6&&document.getElementById('b-mal').hidden));
+await p.click('[data-etype=seng]');await p.click('[data-estr="90,50,18"]');
+ok('standardstørrelsen fyller inn målene og regner ut liter',await S(p,()=>document.getElementById('b-l').value==='90'&&document.getElementById('b-h').value==='18'&&document.getElementById('b-vol').textContent==='Omtrent 81 liter'));
+await p.fill('#b-h','20');ok('målene kan endres selv',await S(p,()=>document.getElementById('b-vol').textContent==='Omtrent 90 liter'&&document.querySelector('#b-str [aria-pressed=true]')===null));
+ok('ingenting går utenfor skjermen i eske-skjemaet',await S(p,()=>document.documentElement.scrollWidth<=innerWidth&&document.getElementById('dlg').scrollWidth<=document.getElementById('dlg').clientWidth));
+await p.click('#b-ok');await p.waitForTimeout(500);
+ok('eska viser type, mål og liter',await S(p,()=>document.querySelector('#dv .einfo')?.textContent==='Rulleboks under senga · 90 × 50 × 20 cm · omtrent 90 liter'));
+await p.click('#dv [data-close]');await p.waitForTimeout(300);
+await S(p,()=>go('samling'));await p.waitForTimeout(400);const navn=await S(p,()=>document.querySelector('#album [data-edit] span:last-child').firstChild.textContent.trim());await p.click('#album [data-edit]');await p.waitForTimeout(400);
+await p.fill('#i-ser','Hardanger bestikk');await p.press('#i-ser','Enter');await p.click('[data-sera="Selskapsglass"]');await p.fill('#i-ser','hardanger bestikk');await p.click('#i-ser-ok');
+ok('serier legges til med Enter, knapp og forslag, og samme serie kommer ikke to ganger',await S(p,()=>[...document.querySelectorAll('#i-ser-v .ser')].map(x=>x.dataset.serx).join('|')==='Hardanger bestikk|Selskapsglass'&&!document.querySelector('[data-sera="Selskapsglass"]')));
+await p.click('[data-serx="Selskapsglass"]');ok('en serie kan fjernes igjen',await S(p,()=>document.querySelectorAll('#i-ser-v .ser').length===1));
+await p.fill('#i-ser','Samleserien');await p.click('#fi .go');await p.waitForTimeout(400);
+ok('Samlingen kan vise bare én serie',await S(p,()=>document.querySelectorAll('#sf [data-sf]').length===3)&&(await p.click('#sf [data-sf="Samleserien"]'),await p.waitForTimeout(300),await S(p,()=>document.querySelectorAll('#album [data-edit]').length===1&&!!document.querySelector('#album .stag'))));
+ok('seriene og esketypen lagres på tingen og eska',await S(p,()=>{const v=Object.values(S);return v.some(x=>Array.isArray(x.serier)&&x.serier.join('|')==='Hardanger bestikk|Samleserien')&&v.some(x=>x.type==='seng'&&String(x.mal)==='90,50,20')}));
+await S(p,()=>go('finn'));await p.fill('#q','hardanger');await p.waitForTimeout(400);
+ok('søket finner pynten på serienavnet',await S(p,n=>document.getElementById('ans').textContent.includes(n),navn));
+await b.close()})().catch(e=>{console.log('STOPP',e.message.slice(0,400));process.exit(1)});
