@@ -206,7 +206,7 @@ function navTegn(){$('nav').innerHTML=NAV[menyV()].map(([k,n])=>`<button ${NA[k]
 navTegn();
 let work=false,how='',wz=1;
 function go(v,o={}){
-  if(!VW.includes(v))v='hjem';const ny=v!==mode||'work'in o&&o.work!==work,f=()=>{mode=v;line=o.line||'';room='';work=!!o.work;how='';draw();if(ny)scrollTo(0,0)};
+  if(!VW.includes(v))v='hjem';const ny=v!==mode||'work'in o&&o.work!==work,f=()=>{mode=v;line=o.line||'';room='';work=!!o.work;how='';draw();if(ny)scrollTo(0,0);o.etter?.()};
   if(ny&&document.startViewTransition&&!calm()&&!document.hidden&&!document.querySelector('dialog[open]')){const t=document.startViewTransition(f);t.ready.catch(()=>{});t.finished.catch(()=>{})}else f();
   if(!o.stille)try{if(location.hash!=='#'+v)history.pushState(null,'','#'+v)}catch{}
 }
@@ -248,6 +248,7 @@ function home(){
   else{h='Christ-Mess?';p='Åpne en eske, ta bilde av innholdet, så holder jeg orden på resten.';c1=['Rydd en gammel eske','gammel'];c2=['Ta bilde av pynt','ny']}
   $('h1').textContent=h;$('hst').textContent=line||p;[[$('cta1'),c1],[$('cta2'),c2]].forEach(([e,c])=>{e.hidden=false;e.textContent=c[0];e.dataset.do=c[1]});
   const n=need().length+extra().length;
+  $('mods').classList.toggle('hub',!!menyV());if(menyV())return hubTegn(),$('wipe').hidden=!D.items.size&&!D.boxes.size&&!D.shop.size,karLag(ting);
   $('mods').innerHTML=[['data-go="pakk"','pakk','Pakk ned',opne().length?`${opne().length} åpen${opne().length>1?'e esker':' eske'}`:'Én eske om gangen'],['data-go="finn"','finn','Finn fram',inn?`${ting(inn)} i ${D.boxes.size===1?'1 eske':D.boxes.size+' esker'}`:'Søk eller skann en eske'],['data-lens="ny"','linse','Nisselinsa',cands.length?`${cands.length} venter på godkjenning`:'Pek på pynten, så kjenner jeg den igjen'],['data-go="samling"','samling','Samlingen',D.items.size?ting(D.items.size):'Alt dere har, i kategorier'],['data-go="handle"','handle','Handlelista',n?`${ting(n)} å skaffe`:'Ødelagt eller borte havner her'],['data-go="koder"','koder','Koder og QR','Tusjkoder og merkelapper']].map(([a,i,t,u])=>`<button ${a}><img src="img/merke/cm-ikon-${i}-fylt.svg" alt="" width="64" height="64"><b>${t}</b><small>${u}</small></button>`).join('');
   $('wipe').hidden=!D.items.size&&!D.boxes.size&&!D.shop.size;
   karLag(ting);
@@ -258,9 +259,11 @@ const KAR=[['linse','Nisselinsa','Pek, knips, ferdig','Pek kameraet på pynten, 
  ['samling','Samlingen vår','Alt dere eier, med bilde','Bla i kategorier, se hva som står framme og hva som ligger i eske. Trykk på et bilde for å se det stort.','Se samlingen','data-go="samling"'],
  ['finn','Finn fram','Finn alt igjen neste jul','Søk etter pynten, eller skann QR-koden på eska. Da ser du med en gang hva som ligger hvor.','Finn fram pynten','data-go="finn"'],
  ['koder','Koder og QR','Esker med navn','Hver eske får en kode som TRE 1 til tusjen, og en QR-lapp du kan skrive ut og feste på eska.','Lag merkelapper','data-go="koder"'],
- ['handle','Handlelista','Det som mangler','Er noe ødelagt eller borte, havner det her. Da vet du hva som må skaffes før neste jul.','Åpne handlelista','data-go="handle"']];
+ ['handle','Handlelista','Det som mangler','Er noe ødelagt eller borte, havner det her. Da vet du hva som må skaffes før neste jul.','Åpne handlelista','data-go="handle"'],
+ ['U','Jukeboksen','Syng med på julesangene','Ni frie julesanger med tekst til allsang. Spill dem her, eller vis dem på TV.','Åpne Jukeboksen','data-go="jukeboks"'],
+ ['V','Juleverkstedet','Bygg noe sammen','Snølykter og små byggeprosjekter med steg for steg og sjekkliste for materialer.','Åpne Juleverkstedet','data-go="verksted"']];
 function karLag(ting){const f=KS.firstElementChild;while(f.nextSibling)f.nextSibling.remove();
-  f.insertAdjacentHTML('afterend',KAR.map(([i,e,t,p,k,a])=>`<div class="kar-ark" role="group" aria-roledescription="lysbilde"><p class="kar-e"><img src="img/merke/cm-ikon-${i}-fylt.svg" alt="" width="52" height="52">${e}${i==='samling'&&D.items.size?` <small>${ting(D.items.size)}</small>`:''}</p><h2 class="kar-t">${t}</h2><p class="kar-p">${p}</p><div class="cta"><button class="go" ${a}>${k}</button></div></div>`).join(''));
+  f.insertAdjacentHTML('afterend',KAR.map(([i,e,t,p,k,a])=>`<div class="kar-ark" role="group" aria-roledescription="lysbilde"><p class="kar-e">${OIK[i]?`<svg class="kar-ik" viewBox="0 0 24 24" aria-hidden="true">${OIK[i]}</svg>`:`<img src="img/merke/cm-ikon-${i}-fylt.svg" alt="" width="52" height="52">`}${e}${i==='samling'&&D.items.size?` <small>${ting(D.items.size)}</small>`:''}</p><h2 class="kar-t">${t}</h2><p class="kar-p">${p}</p><div class="cta"><button class="go" ${a}>${k}</button></div></div>`).join(''));
   $('kar-prikker').innerHTML=[...KS.children].map((x,n)=>`<button type="button" data-kar="${n}" aria-label="Vis ${n+1} av ${KS.children.length}: ${esc(x.querySelector('h1,h2').textContent)}"></button>`).join('');
   $('kar-nav').hidden=false;KS.scrollLeft=kI*KS.clientWidth;karVis()}
 function karVis(n){const a=[...KS.children];kI=n??Math.max(0,Math.min(a.length-1,Math.round(KS.scrollLeft/(KS.clientWidth||1))));
@@ -755,7 +758,7 @@ document.addEventListener('click',e=>{
   if('close'in d)return close();if(!ready)return;
   if(d.go)go(d.go);
   else if(d.lens)lensIn(d.lens);
-  else if('sok'in d)sokVis(sok.hidden);else if(d.inn)$(d.inn==='ord'?'hm-ord':'when').click();
+  else if('sok'in d)sokVis(sok.hidden);else if(d.omr)go('innhold',{etter:()=>{const h=$('omr-'+d.omr);h?.parentElement.scrollIntoView({block:'start'});h?.focus({preventScroll:true})}});else if(d.kom){const m=window.MODULER?.mod(d.kom),nn=window.JP?.inn?.sprak==='nn',n=m&&(nn?m.nn:m.nb);if(n)toast(m.status==='planlagt'?`${n} kommer snart.`:`${n} er bare en idé ennå.`)}else if(d.inn)$(d.inn==='ord'?'hm-ord':'when').click();
   else if(d.do){const[k,x]=d.do.split(':');k==='cur'?(cur=x,go('pakk',{work:true})):k==='shut'?dlg('shut',x):k==='ny'||k==='les'?(k==='ny'&&(dest='hus'),lensIn(k)):k==='gammel'?gammel():k==='pakk'&&!opne().length?startb():go(k)}
   else if(d.room){room=room===d.room?'':d.room;draw()}
   else if(d.how){how=d.how;draw();if(how==='skriv')$('q-name').focus()}
@@ -947,13 +950,28 @@ $('hm').addEventListener('click',e=>{const m=$('hm'),r=m.getBoundingClientRect()
 $('hm-sprak').onclick=e=>{const v=e.target.closest('[data-sprak]')?.dataset.sprak;if(v&&window.JP){JP.sett('sprak',v);hmSync()}};
 $('hm-tekst').onclick=e=>{const v=e.target.closest('[data-tekst]')?.dataset.tekst;if(v&&window.JP){JP.sett('tekst',+v);hmSync();if(sno)size()}};
 $('hm-meny').onclick=e=>{const v=e.target.closest('[data-meny]')?.dataset.meny;if(v!=null&&window.JP){JP.sett('meny',v);hmSync()}};
-addEventListener('jp-tilpass',e=>{const k=e.detail.k;if(!k||k==='meny')navTegn();if((!k||k==='sprak')&&mode==='innhold')innhold()});
+addEventListener('jp-tilpass',e=>{const k=e.detail.k;if(!k||k==='meny')navTegn();if((!k||k==='sprak')&&mode==='innhold')innhold();if((!k||k==='meny'||k==='sprak')&&mode==='hjem')home()});
 // Innhold (N01): områdene og modulene fra registeret. Bare aktive moduler med en side eller en handling vises,
 // og et område kommer først med når den første modulen der er aktiv. Nisselinsa har en stor knapp i Pynt og lager.
 const IHA={K03:'data-lens="ny"',K10:'data-lens="les"',K14:'data-inn="ord"',K16:'data-inn="nedt"'};
+// Ikon for de sju områdene (samme strek som menyen). Brukes på Hjem, i karusellen og i Innhold.
+const OIK={P:'<path d="M3 8L12 4L21 8V17L12 21L3 17Z"/><path class="a" d="M3 8L12 12L21 8M12 12V21"/>',
+ A:'<rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.5 9H21.5V5.5H2.5ZM12 5.5V20.5"/><path class="a" d="M12 5.5C10 2 6.5 2.6 7.2 4.6 7.7 5.6 10 5.5 12 5.5ZM12 5.5C14 2 17.5 2.6 16.8 4.6 16.3 5.6 14 5.5 12 5.5Z"/>',
+ M:'<path d="M4 11H20V14A5 5 0 0 1 15 19H9A5 5 0 0 1 4 14Z"/><path d="M2.5 11H21.5"/><path class="a" d="M9 7.5C9 6 10 6 10 4.5M14 7.5C14 6 15 6 15 4.5"/>',
+ U:'<path d="M9 18V5L21 3V16M9 9L21 7"/><circle class="a" cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+ V:'<path d="M12.5 3.5L20.5 11.5L18 14L10 6Z"/><path d="M10 6L8.5 4.5M15.3 9.2L13.8 7.7"/><path class="a" d="M14.2 10.2L5 19.4A1.6 1.6 0 0 1 2.7 17.1L11.9 7.9"/>',
+ F:'<circle cx="8" cy="8" r="3"/><circle class="a" cx="16.5" cy="9" r="2.5"/><path d="M2.5 20C2.5 15.5 5 13.5 8 13.5S13.5 15.5 13.5 20"/><path class="a" d="M13 14.4C14 13.8 15.2 13.5 16.5 13.5 19.3 13.5 21.5 15.5 21.5 20"/>',
+ N:'<path d="M12 21C12 21 5 14.5 5 9.5A7 7 0 0 1 19 9.5C19 14.5 12 21 12 21Z"/><circle class="a" cx="12" cy="9.5" r="2.5"/>'};
+// Hjem i ny meny: Nisselinsa og alle sju områdene. Et område med bare én side går rett dit, ellers til området i Innhold.
+function hubTegn(){const M=window.MODULER;if(!M)return;const nn=window.JP?.inn?.sprak==='nn',N=m=>esc(nn?m.nn:m.nb),T=(a,i,t,u)=>`<button ${a}><span class="h-ik"><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg></span><b translate="no">${t}</b><small translate="no">${u}</small></button>`;
+  const fl=M.OMR.filter(o=>o.innhold).map(o=>{const l=M.iOmr(o.id),akt=l.filter(m=>m.status==='aktiv'&&(m.side||IHA[m.id])),kom=l.filter(m=>m.status==='planlagt'),sider=[...new Set(akt.map(m=>m.side).filter(Boolean))];
+    const u=akt.length?akt.slice(0,3).map(N).join(' · '):(kom.length?(nn?'Kjem: ':'Kommer: ')+kom.slice(0,2).map(N).join(', '):'Under planlegging');
+    return T(sider.length===1&&o.id!=='P'?`data-go="${sider[0]}"`:`data-omr="${o.id}"`,OIK[o.id],esc(nn?o.nn:o.nb),u)});
+  $('mods').innerHTML=T('data-lens="ny" class="h-linse"',IK.linse,N(M.mod('K03')),cands.length?`${cands.length} ${nn?'ventar':'venter'}`:(nn?'Ta bilete av pynten':'Ta bilde av pynten'))+fl.join('')}
 function innhold(){const M=window.MODULER;if(!M)return;const nn=window.JP?.inn?.sprak==='nn',N=m=>`<span translate="no">${esc(nn?m.nn:m.nb)}</span>`;
-  $('omr').innerHTML=M.OMR.filter(o=>o.innhold).map(o=>{const l=M.iOmr(o.id).filter(m=>m.status==='aktiv'&&(m.side||IHA[m.id]));if(!l.length)return'';
-    return`<section aria-labelledby="omr-${o.id}"><h2 id="omr-${o.id}" translate="no">${esc(nn?o.nn:o.nb)}</h2>${o.id==='P'?`<button type="button" class="go o-linse" data-lens="ny"><svg viewBox="0 0 24 24" aria-hidden="true">${IK.linse}</svg>${N(M.mod('K03'))}</button>`:''}${l.map(m=>`<button type="button" class="m-u" ${IHA[m.id]||`data-go="${m.side}"`}><span class="m-tx">${N(m)}</span></button>`).join('')}</section>`}).join('')}
+  $('omr').innerHTML=M.OMR.filter(o=>o.innhold).map(o=>{const a=M.iOmr(o.id),l=a.filter(m=>m.status==='aktiv'&&(m.side||IHA[m.id])),p=a.filter(m=>m.status==='planlagt'),k=p.length||l.length?p:a.filter(m=>m.status==='kandidat'),mk=p.length?(nn?'Kjem':'Kommer'):(nn?'Idé':'Idé');
+    const kl=k.map(m=>`<button type="button" class="m-u m-kom" aria-disabled="true" data-kom="${m.id}"><span class="m-tx">${N(m)}</span><span class="m-chip" translate="no">${mk}</span></button>`).join('');
+    return`<section aria-labelledby="omr-${o.id}"><h2 id="omr-${o.id}" tabindex="-1" translate="no"><svg viewBox="0 0 24 24" aria-hidden="true">${OIK[o.id]}</svg>${esc(nn?o.nn:o.nb)}</h2>${o.id==='P'?`<button type="button" class="go o-linse" data-lens="ny"><svg viewBox="0 0 24 24" aria-hidden="true">${IK.linse}</svg>${N(M.mod('K03'))}</button>`:''}${l.map(m=>`<button type="button" class="m-u" ${IHA[m.id]||`data-go="${m.side}"`}><span class="m-tx">${N(m)}</span></button>`).join('')}${kl}</section>`}).join('')}
 $('hm-kontrast').onchange=e=>window.JP?.sett('kontrast',e.target.checked);
 const snoNa=()=>snow(!document.documentElement.classList.contains('rolig')&&(LS.get('sno')?LS.get('sno')==='1':!calm()));
 $('hm-rolig').onchange=e=>{window.JP?.sett('rolig',e.target.checked);snoNa()};

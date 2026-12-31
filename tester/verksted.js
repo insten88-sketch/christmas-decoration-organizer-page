@@ -1,7 +1,7 @@
 // Juleverkstedet, fase 1: menyen, tre snølykter, avkryssing som huskes, prøveklokka og byggeboksidene
 (async()=>{const{b,mk,ok}=await require('./h.js')(),data=require('./data.js');const S=(p,f,a)=>p.evaluate(f,a);
 const p=await mk({viewport:{width:390,height:844},hasTouch:true,isMobile:true},{data});await p.waitForTimeout(1500);
-await p.click('#b-hm');await p.click('#hm-verksted summary');await p.click('[data-go=verksted]');await p.waitForTimeout(500);
+await p.click('#b-hm');await p.click('#hm-verksted summary');await p.click('#hm [data-go=verksted]');await p.waitForTimeout(500);
 ok('menyen: «Snølykter» under «Juleverksted» åpner juleverkstedet',await S(p,()=>document.body.dataset.v==='verksted'&&location.hash==='#verksted'));
 ok('advarselen om 12 V, små kuler og at lyktene ikke er prøvebygd står øverst',await S(p,()=>{const t=document.querySelector('.jv-varsel').textContent;return /12 V/.test(t)&&/kulene unna barn og dyr/.test(t)&&/ikke prøvebygd/.test(t)&&/KI-illustrasjoner/.test(t)}));
 ok('tre snølykter å velge mellom',await S(p,()=>[...document.querySelectorAll('#jv-velg b')].map(e=>e.textContent).join('|')==='Julenatt|Lyktehuset i Sandviken|Betlehemsportalen'));

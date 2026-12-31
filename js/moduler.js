@@ -44,7 +44,7 @@ const L=[
  ['K24','R','Hjelpemidler','Hjelpemiddel','aktiv','privat','',['tekststørrelse','stor tekst','kontrast','rolig side','les opp']],
  ['K25','X','Snø og musikk','Snø og musikk','aktiv','privat','',['snøfall','minispiller']],
  ['K26','R','Legg på hjemskjermen','Legg på heimeskjermen','aktiv','ingen','',['last ned appen','installer','app']],
- ['K27','U','Julesanger','Julesongar','aktiv','ingen','jukeboks',['Jukeboksen','allsang','sangtekst']],
+ ['K27','U','Jukeboksen og julesanger','Jukeboksen og julesongar','aktiv','ingen','jukeboks',['Jukeboksen','allsang','sangtekst']],
  ['K28','X','Vis på TV','Vis på TV','aktiv','ingen','jukeboks',['casting','skjermdeling','TV']],
  ['K29','V','Juleverksted','Juleverkstad','aktiv','privat','verksted',['snølykter','byggeprosjekt']],
  ['K30','A','Juleplan','Juleplan','planlagt','hus','',['gjøremål','hvem gjør hva']],
