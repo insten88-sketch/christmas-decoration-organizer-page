@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "bygg": "python3 konto/bygg.py",
-    "test": "node tester/pakk.js && node tester/linse.js && node tester/utseende.js && node tester/verksted.js && node tester/serier.js && node tester/bildefiks.js && node tester/flereting.js && node tester/ordbok.js && npm run bygg && node tester/innlogging.js",
+    "test": "node tester/pakk.js && node tester/linse.js && node tester/utseende.js && node tester/verksted.js && node tester/serier.js && node tester/bildefiks.js && node tester/flereting.js && node tester/ordbok.js && node tester/moduler.js && node tester/lista.js && npm run bygg && node tester/innlogging.js",
     "brukertest": "npm run bygg && node tester/familien/brukertest.js"
   },
   "devDependencies": {

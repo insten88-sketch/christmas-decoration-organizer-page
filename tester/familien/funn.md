@@ -3,6 +3,17 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 17 – 2026-12-31 (Modulregister og felles handleliste, uten synlig endring)
+Versjon: Første steg i den nye organiseringen fra fase 15. Appen har fått et modulregister (`js/moduler.js`) med alle kort K01–K64 og N01–N07, og handlelista har fått én felles vei inn med kategori, kilde og antall. Bunnmenyen og sidene er som før.
+Kjørt med `npm run brukertest`: alle 21 oppgavene ble fullført, med 94 ✓ og 0 ✗, som i runde 16. `npm test` ga 364 ok.
+
+- ✅ Felles: ingen synlig endring. 19 skjermbilder av hovedsidene på mobil og PC er piksel for piksel like før og etter, med rolig side og uten animasjoner. Sidekoden skiller seg bare med en skjult filterrad på handlelista.
+- ✅ Pappa: skriver han «batterier» når Batterier allerede står på lista, blir det «Batterier × 2» i stedet for to linjer. Angre setter det tilbake.
+- ✅ Felles: punkter som lå på lista fra før, vises og lagres som før.
+
+**Gjenstår**
+- ⏳ **L** Felles: filteret (Alt · Pynt · Mat · Verksted · Annet) og «Fra Julebakst» er bare testet i `tester/lista.js`. Familien møter det først når Mat og bakst eller Verksted sender varer til lista.
+
 ## Runde 16 – 2026-12-30 (Bedre gjenkjenning: juleordliste, flervalg og husets ordbok)
 Versjon: Nisselinsa har fått en norsk juleordliste med 30 ord og kjennetegn, for eksempel adventsstake, adventslysestake, julestjerne og englespill. Er linsa usikker, gir den opptil tre navn å velge mellom. «Linsas ordbok» (Meny → Pynt) husker navnene huset retter til, gir dem til linsa neste gang og viser hvor ofte linsa treffer.
 Kjørt med `npm run brukertest`: alle 21 oppgavene ble fullført, med 94 ✓ og 0 ✗. `npm test` ga 326 ok.
@@ -14,7 +25,7 @@ Kjørt med `npm run brukertest`: alle 21 oppgavene ble fullført, med 94 ✓ og 
 - ✅ Bestemor: ordboka holder seg innenfor skjermen med stor tekst.
 
 **Gjenstår**
-- ⏳ **M** Felles: nettversjonen må få en endring i databasen før ordboka lagres der. Til da virker den bare i Claude-versjonen.
+- ✅ **M** Felles: databasen for nettversjonen er endret, så `samling` tillater nå `ordbok` (kontrollert). Ikke prøvd ennå: å lagre ordboka på nett med en innlogget bruker.
 - ⏳ **M** Felles: treffprosenten fra ekte bilder finnes først når dere har brukt linsa en stund.
 - ⏳ **L** Pappa: knappene øverst i linsa («Ny pynt», «Les eske», «Ferdig») er 44 px høye, mindre enn han ønsker.
 

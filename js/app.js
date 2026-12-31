@@ -293,14 +293,27 @@ const pend=new Map,local=new Map,src=i=>pend.get(i.id)||local.get(i.photo)||(/^[
 // Handlelista: alt som er ødelagt eller etterlyst, pluss det dere skriver inn selv
 const HP=['Batterier','Lyspærer','Skjøteledning til ute','Pyntekroker','Nye esker','Tusj og teip'],bad=i=>i.broken?' <span class="bad">Ødelagt</span>':i.fix?' <span class="bad">Reparasjon</span>':'';
 const need=()=>items().filter(i=>(i.broken||i.lost||i.fix)&&!i.skip),extra=()=>vals('shop').sort((a,b)=>cmp(a.text,b.text));
+// Felles handleliste (K12): én liste for hele huset. Mat (K34), verksted og annet er bare filtre på samme liste.
+// Punkter uten kategori er pynt, slik lista alltid har vært. Filteret vises først når lista har mer enn én kategori.
+const LK={pynt:'Pynt',mat:'Mat',verksted:'Verksted',annet:'Annet'},lkat=s=>LK[s.kat]?s.kat:'pynt',lAnt=s=>s.qty>1?' × '+s.qty:'',lFra=s=>{const m=s.kilde&&window.MODULER?.mod(s.kilde);return m?(window.JP?.inn?.sprak==='nn'?'Frå '+m.nn:'Fra '+m.nb):''};let lFil='alt';
+const lVis=()=>[lFil==='alt'||lFil==='pynt'?need():[],lFil==='alt'?extra():extra().filter(s=>lkat(s)===lFil)];
 function shop(){
-  const n=need(),x=extra(),t=n.length+x.length;
+  const n0=need(),x0=extra(),t=n0.length+x0.length,ks=new Set([...n0.length?['pynt']:[],...x0.map(lkat)]);if(!ks.has(lFil))lFil='alt';const[n,x]=lVis();
+  $('hfilt').hidden=ks.size<2;$('hfilt').innerHTML=ks.size<2?'':['alt',...Object.keys(LK).filter(k=>ks.has(k))].map(k=>`<button type="button" data-lf="${k}" aria-pressed="${lFil===k}">${k==='alt'?'Alt':LK[k]}</button>`).join('');
   $('hp').textContent=t?`${t} ting å skaffe før neste jul.`:'Tom liste. Det dere melder som ødelagt eller ikke finner, havner her av seg selv.';{const f=items().reduce((s,i)=>s+(i.fiksa||0),0);$('h-gronn').hidden=!f;$('h-gronn').innerHTML=f?`${UIK('gjenbruk')} Dere har reparert ${f} ting i stedet for å kjøpe nytt. Bra for lommeboka og for jorda.`:''}$('hcopy').hidden=!t;$('hdel').hidden=!t||!navigator.share;
   $('shop').innerHTML=n.map(i=>`<li>${thumb(i)||`<span class="ic">${sym(katOf(i))}</span>`}<div><b>${esc(i.name+qty(i))}</b><small>${i.broken?'Ødelagt':i.fix?'Trenger reparasjon':'Ikke funnet'}${i.note?', '+esc(i.note):''}</small></div><button class="go" data-bought="${esc(i.id)}">Kjøpt</button><button data-fixed="${esc(i.id)}">${i.broken||i.fix?'Fikset':'Funnet'}</button><button data-skip="${esc(i.id)}">Ikke kjøp</button></li>`).join('')
-    +x.map(s=>`<li><span class="ic">${sym('miks')}</span><div><b>${esc(s.text)}</b></div><button class="go" data-got="${esc(s.id)}">Kjøpt</button><button data-unshop="${esc(s.id)}">Fjern</button></li>`).join('');
-  const have=new Set(x.map(s=>String(s.text).toLowerCase()));$('hpre').innerHTML=HP.map((p,i)=>have.has(p.toLowerCase())?'':`<button data-hp="${i}">+ ${p}</button>`).join('');
+    +x.map(s=>`<li><span class="ic">${sym('miks')}</span><div><b>${esc(s.text+lAnt(s))}</b>${lFra(s)?`<small>${esc(lFra(s))}</small>`:''}</div><button class="go" data-got="${esc(s.id)}">Kjøpt</button><button data-unshop="${esc(s.id)}">Fjern</button></li>`).join('');
+  const have=new Set(x0.filter(s=>lkat(s)==='pynt').map(s=>String(s.text).toLowerCase()));$('hpre').innerHTML=HP.map((p,i)=>have.has(p.toLowerCase())?'':`<button data-hp="${i}">+ ${p}</button>`).join('');
 }
-const putShop=text=>{line=`${text} står på handlelista.`;act([['shop',uid(),{text}]],text+' er lagt på handlelista')};
+// Én vei inn på lista for alle moduler: tekst, kategori, kilde (modul-ID fra registeret), antall og ref.
+// Samme vare i samme kategori gir høyere antall i stedet for en ny linje. Gir ID-en til punktet, eller null.
+function leggPaa(v){const text=String(v?.tekst||'').trim().slice(0,120);if(!text)return null;const kat=LK[v.kat]?v.kat:'pynt',q=Math.max(1,Math.floor(+v.mengde)||1);
+  const f=vals('shop').find(s=>lkat(s)===kat&&String(s.text).trim().toLowerCase()===text.toLowerCase());
+  if(f){const n=(f.qty>1?f.qty:1)+q;line=`${f.text} står på handlelista, nå ${n}.`;act([['shop',f.id,{...f,qty:n}]],`${f.text} × ${n} på handlelista`);return f.id}
+  const id=uid(),o={text};if(kat!=='pynt')o.kat=kat;if(v.kilde)o.kilde=String(v.kilde).slice(0,12);if(q>1)o.qty=Math.min(q,999);if(v.ref)o.ref=String(v.ref).slice(0,80);
+  line=`${text} står på handlelista.`;act([['shop',id,o]],text+' er lagt på handlelista');return id}
+addEventListener('jp-tilpass',e=>{if(!e.detail.k||e.detail.k==='sprak')if(!$('hfilt').closest('.view').hidden)shop()}); // «Fra …» følger målformen
+const putShop=text=>leggPaa({tekst:text});window.LISTE=Object.freeze({legg:leggPaa,kategorier:Object.keys(LK)});
 const EMPTY=(t,k)=>`<div class="tom"><p>${t}</p>${k||''}</div>`;
 function draw(){
   const f=document.activeElement?.dataset,key=f&&Object.entries(f)[0],out=of('out'),inn=of('in'),lost=of('lost'),V=mode;
@@ -725,7 +738,7 @@ $('prevc').onclick=()=>{if(idx>0){idx--;showCard()}};$('nextc').onclick=()=>{if(
 $('draw').onclick=()=>{const l=of('in').filter(i=>i.id!==drawn),i=one(l.length?l:of('in'));if(!i)return;$('q').value='';drawn=i.id;const b=D.boxes.get(i.box);line=`Oppdrag: finn ${i.name}! Den er i ${ib(b)}.`;draw()};
 $('same').onclick=()=>{const l=of('out').filter(i=>D.boxes.has(i.box)),bs=new Set(l.map(i=>i.box));line='Alt på sin gamle plass. Sjekk eskene og teip igjen.';act([...l.map(i=>['items',i.id,{...i,out:false}]),...[...bs].map(b=>['boxes',b,{...D.boxes.get(b),closed:false}])],l.length+' ting er lagt i eskene fra i fjor')};
 $('hf').onsubmit=e=>{e.preventDefault();const t=$('h-text').value.trim();if(!t||!ready)return;$('h-text').value='';putShop(t)};
-const hTekst=()=>'Handleliste til jul\n'+[...need().map(i=>'- '+i.name+qty(i)+(i.broken?' (ødelagt)':i.fix?' (reparasjon)':' (ikke funnet)')+(i.note?', '+i.note:'')),...extra().map(s=>'- '+s.text)].join('\n');$('hcopy').onclick=()=>copy(hTekst(),'Handlelista er kopiert');
+const hTekst=()=>{const[n,x]=lVis();return'Handleliste til jul\n'+[...n.map(i=>'- '+i.name+qty(i)+(i.broken?' (ødelagt)':i.fix?' (reparasjon)':' (ikke funnet)')+(i.note?', '+i.note:'')),...x.map(s=>'- '+s.text+lAnt(s))].join('\n')};$('hcopy').onclick=()=>copy(hTekst(),'Handlelista er kopiert');
 $('hdel').onclick=async()=>{const t=hTekst();try{await navigator.share({title:'Handleliste til jul',text:window.JP?JP.t(t):t})}catch(e){if(e?.name!=='AbortError')copy(t,'Handlelista er kopiert')}};
 $('nophoto').onclick=()=>{noPhoto=!noPhoto;draw()};$('alall').onclick=()=>{whole=true;draw()};
 
@@ -768,6 +781,7 @@ document.addEventListener('click',e=>{
     else{line=d.bought?`Ny ${i.name}? Den skal få stå fint.`:`${i.name} er som ny. Nesten.`;act([['items',i.id,{...i,broken:false,lost:false,fix:false,skip:false,out:i.lost?true:!!i.out,...(d.fixed&&(i.broken||i.fix)?{fiksa:(i.fiksa||0)+1}:{})}]],i.name+(d.bought?' er kjøpt':' er fikset'))}}
   else if(d.got||d.unshop){const s=D.shop.get(d.got||d.unshop);if(s)act([['shop',s.id,null]],s.text+(d.got?' er kjøpt':' er fjernet'))}
   else if(d.hp)putShop(HP[d.hp])
+  else if(d.lf){lFil=d.lf;shop()}
   else if('kf'in d){kf=d.kf;draw()}
   else if('sf'in d){sf=d.sf;draw()}
 });

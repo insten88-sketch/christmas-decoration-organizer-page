@@ -28,6 +28,32 @@ Fra jukeboks-siden skal familien kunne bestille en fysisk jukeboks som henger p�
 
 «Meld fra» i hovedmenyen tar imot feil, avvik, forslag og annet. På nett, med konto eller som gjest, lagres meldingen i tabellen `meldinger` i Supabase. Ingen kan lese den gjennom appen. Prosjekteieren leser meldingene i Supabase under Table Editor. Hver bruker kan sende høyst ti meldinger i timen. Uten konto, og i Claude-versjonen, blir meldingen kopiert i stedet, så den kan limes inn i en vanlig melding.
 
+## Organiseringsmodell og modulregister (besluttet 2026-12-31)
+
+Prosjekteier godkjente syntesen av fire researchrapporter (fase 15, dokument F15-06 i Drive) som testbar retning:
+- **Hybrid modell:** faste innholdsområder, et Hjem som skifter med årstiden, og felles verktøy. Reserven er en modell med bare faste områder.
+- **Sju områder:** Pynt og lager · Plan og gaver · Mat og bakst · Musikk og moro · Verksted · Familie og minner · Nærmiljø.
+- **Fast ramme, ikke et område:** konto, huset og innstillinger.
+- **Bunnmeny:** Hjem · Innhold · Lister · Søk. Nisselinsa ligger fast på Hjem, og Linse som midtknapp testes som variant B.
+- **Én handleliste for hele huset (K12).** Mat (K34), verksted og annet er filtre på samme liste.
+
+Steg 1 (laget 2026-12-31, ingen synlig endring):
+- **Modulregister** i `js/moduler.js` (`window.MODULER`). Hvert kort K01–K64 og N01–N07 har:
+  - område og navn på bokmål og nynorsk
+  - søkeord
+  - status: aktiv, planlagt, pause eller kandidat
+  - hvem som ser dataene: ingen, privat, hus, delt eller åpen
+  - kostnad
+  - siden i appen
+- **Nye moduler legges inn i registeret først.** `tester/moduler.js` sjekker kortkartet mot syntesen og at alle sider og menylenker er registrert.
+- **Felles handleliste:** `LISTE.legg({tekst, kat, kilde, mengde, ref})` er den eneste veien inn.
+  - Samme vare i samme kategori gir høyere antall.
+  - Punkter uten kategori er pynt.
+  - Filteret vises først når lista har mer enn én kategori.
+  - Lagres i samme dokument som før, så det trengs ingen endring i databasen.
+
+Neste steg: en ny bunnmeny bak en av/på-bryter, helst etter en liten brukertest med ekte mennesker (se F15-06, kapittel 11).
+
 ## Kostnadsmoduler (notert 2026-12-29)
 
 En kostnadsmodul koster penger å lage eller drive. Ingen kostnadsmodul settes i gang før prosjekteieren har godkjent kostnaden.
@@ -135,7 +161,7 @@ Prosjekteier valgte tre gratis tiltak (A, B og C):
   - Linsa får ordene som data neste gang.
   - Menyen viser hvor ofte linsa traff riktig navn.
   - Ord kan fjernes eller legges til for hånd.
-- Nettversjonen trenger en endring i databasen før ordboka lagres der: `samling` må tillate `ordbok`. SQL-en står nederst i `konto/supabase.sql`.
+- Databasen for nettversjonen er endret, så `samling` tillater nå `ordbok` (SQL-en står nederst i `konto/supabase.sql`). Ikke prøvd ennå: å lagre ordboka på nett med en innlogget bruker.
 
 Ikke laget ennå:
 - **D. «Se nærmere»:** små eller usikre ting sendes på nytt i full oppløsning. Koster en ekstra forespørsel.
