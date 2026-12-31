@@ -82,7 +82,7 @@ const L=[
  ['K62','X','Påminnelser','Påminningar','kandidat','hus','',['varsler','frister']],
  ['K63','P','Juletreet','Juletreet','kandidat','hus','',['juletre','juletrefot','hogst']],
  ['K64','P','Gjenbruk og sortering','Attbruk og sortering','kandidat','hus','',['bærekraft','kildesortering','gjenbruk']],
- ['N01','R','Innhold','Innhald','planlagt','ingen','',['alle områder','utforsk','alt']],
+ ['N01','R','Innhold','Innhald','aktiv','ingen','innhold',['alle områder','utforsk','alt']],
  ['N02','R','Mine snarveier','Mine snarvegar','planlagt','privat','',['favoritter','snarvei']],
  ['N03','X','Del med','Del med','planlagt','delt','',['deling','del']],
  ['N04','R','Personvern og trygghet','Personvern og tryggleik','planlagt','privat','',['samtykke','barn og bilder']],

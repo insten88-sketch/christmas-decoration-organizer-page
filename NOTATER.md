@@ -52,7 +52,21 @@ Steg 1 (laget 2026-12-31, ingen synlig endring):
   - Filteret vises først når lista har mer enn én kategori.
   - Lagres i samme dokument som før, så det trengs ingen endring i databasen.
 
-Neste steg: en ny bunnmeny bak en av/på-bryter, helst etter en liten brukertest med ekte mennesker (se F15-06, kapittel 11).
+Steg 2 (laget 2026-12-31): ny hovedmeny bak en bryter i Meny › Sideinnstillinger › Hovedmeny.
+- **Tre valg:**
+  - «Som før» er standard.
+  - «Ny» gir Hjem · Innhold · Lister · Søk.
+  - «Ny med linse» har Nisselinsa i midten (variant B).
+- **Lenke til brukertester:** `?meny=ny` eller `?meny=nyB` slår på den nye menyen. «Tilbakestill» gir menyen som før.
+- **Innhold (N01)** er en ny side som bygges fra registeret:
+  - Den viser bare aktive moduler, og et område kommer først med når det har en aktiv modul. I dag er det Pynt og lager, Plan og gaver, Musikk og moro og Verksted.
+  - Nisselinsa har en stor, rød knapp i Pynt og lager.
+  - Navnene står i riktig målform fra registeret, og oversetteren rører dem ikke.
+- **Lister** åpner handlelista.
+- **Søk** ligger i bunnmenyen på mobil og i topplinja på PC. Søket finner nå også moduler fra registeret, for eksempel «seriar» → Samlinga.
+- **Tomte-familien** kan kjøres med den nye menyen: `MENY=ny npm run brukertest` (eller `MENY=nyB`). Knapper som ikke finnes der lenger, går via Innhald, og hvert ekstra trykk telles.
+
+Ikke laget ennå: fast sidelist på nettbrett og PC, og en brukertest med ekte mennesker (se F15-06, kapittel 11).
 
 ## Kostnadsmoduler (notert 2026-12-29)
 

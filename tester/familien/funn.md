@@ -3,6 +3,33 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 18 – 2026-12-31 (Ny hovedmeny bak en bryter)
+Versjon: Meny › Sideinnstillinger › Hovedmeny har tre valg:
+- «Som før» er standard.
+- «Ny» gir Heim · Innhald · Lister · Søk.
+- «Ny med linse» har Linse i midten.
+
+Innhald er en ny side med områdene og modulene fra registeret. På mobil ligger Søk i bunnmenyen i stedet for i topplinja.
+
+Alle 21 oppgavene er kjørt tre ganger med `npm run brukertest`:
+
+| Meny | Resultat | Steg i alt |
+|---|---|---|
+| Som før | 94 ✓ og 0 ✗ | 121 |
+| Ny (`MENY=ny`) | 94 ✓ og 0 ✗ | 131 |
+| Ny med linse (`MENY=nyB`) | 94 ✓ og 0 ✗ | 127 |
+
+`npm test` ga 390 ok.
+
+- ✅ Felles: alle oppgavene lykkes med begge de nye menyene. Knappene nederst er minst 48 px høye og har tekst.
+- ✅ Felles: menyen som før er uendret. Skjermbildene av hovedsidene er piksel for piksel like main. Bare menyen har fått raden «Hovedmeny».
+- 💬 **M** Mamma, Bestemor, Bestefar, Søster, Bror, Tante og Pappa: med «Ny» koster Samlinga, Pakk ned og Finn fram ett trykk ekstra via Innhald, og fra en annen side enn Heim koster linsa også ett trykk ekstra. «Ny med linse» fjerner det ekstra trykket til linsa. Det gir 6 ekstra steg i stedet for 10.
+
+**Gjenstår**
+- 💬 **M** Felles: hvilken av de to nye menyene som skal testes med ekte mennesker, og om den skal bli standard etterpå.
+- ⏳ **L** Felles: Mat og bakst, Familie og minner og Nærmiljø vises ikke i Innhald før de har en aktiv modul.
+- ⏳ **L** Felles: fast sidelist på nettbrett og PC er ikke laget.
+
 ## Runde 17 – 2026-12-31 (Modulregister og felles handleliste, uten synlig endring)
 Versjon: Første steg i den nye organiseringen fra fase 15. Appen har fått et modulregister (`js/moduler.js`) med alle kort K01–K64 og N01–N07, og handlelista har fått én felles vei inn med kategori, kilde og antall. Bunnmenyen og sidene er som før.
 Kjørt med `npm run brukertest`: alle 21 oppgavene ble fullført, med 94 ✓ og 0 ✗, som i runde 16. `npm test` ga 364 ok.
