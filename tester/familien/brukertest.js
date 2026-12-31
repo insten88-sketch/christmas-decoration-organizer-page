@@ -8,7 +8,7 @@ const P=require('./profiler.js'),data=require('./data.js'),UT=path.join(__dirnam
 const ctxAv=pr=>{const e=pr.enhet,d=e.modell?{...devices[e.modell]}:{viewport:e.viewport};delete d.defaultBrowserType;return{...d,deviceScaleFactor:1,colorScheme:e.mørk?'dark':'light',reducedMotion:e.redusertBevegelse?'reduce':'no-preference',permissions:['clipboard-read','clipboard-write']}};
 const std=pr=>({sprak:pr.sprak||'nn',tekst:pr.enhet.zoom||1,rolig:false});
 // Standard er den nye hovudmenyen (MENY=ny). MENY=nyB har linsa i midten, og MENY=gammel køyrer med menyen som før. Trykk på knappar som ikkje finst der lenger, går via Innhald (eller Heim for linsa), og kvart ekstra trykk blir talt som eit steg.
-const MENY=process.env.MENY==='gammel'?'':(process.env.MENY||'ny'),omveg=s=>{if(!MENY)return[[s]];const g=/^#nav \[data-go=(pakk|finn|samling)\]$/.exec(s);if(g)return[['#nav [data-go=innhold]','Innhald'],[`#omr [data-go=${g[1]}] >> nth=0`]];if(s==='#nav [data-lens=ny]'&&MENY==='ny')return[['#nav [data-go=hjem]','Heim'],['#mods [data-lens=ny]']];return[[s]]};
+const MENY=process.env.MENY==='gammel'?'':(process.env.MENY||'ny'),omveg=s=>{if(!MENY)return[[s]];if(MENY==='krans'){const k=/^#nav \[data-(go|lens)=(\w+)\]$/.exec(s);if(k)return[[k[2]==='innhold'?'#krans .kr-midt':`#krans [data-${k[1]}=${k[2]}]`]];return[[s]]}const g=/^#nav \[data-go=(pakk|finn|samling)\]$/.exec(s);if(g)return[['#nav [data-go=innhold]','Innhald'],[`#omr [data-go=${g[1]}] >> nth=0`]];if(s==='#nav [data-lens=ny]'&&MENY==='ny')return[['#nav [data-go=hjem]','Heim'],['#mods [data-lens=ny]']];return[[s]]};
 function måling(p,pr){return p.evaluate(t=>{const Z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,rot=document.querySelector('dialog[open]')||document.body;
  const vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth};
  const små=[...rot.querySelectorAll('button,a[href],input:not([type=hidden]),select,summary')].filter(vis).filter(e=>{const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&Math.min(r.width,r.height)<t.trykk-0.5&&!(e.type==='checkbox'&&e.closest('label'))}).map(e=>{const r=e.getBoundingClientRect();return((e.id?'#'+e.id:e.tagName.toLowerCase())+' «'+(e.innerText||e.getAttribute('aria-label')||e.placeholder||'').trim().replace(/\s+/g,' ').slice(0,22)+'» '+Math.round(r.width)+'×'+Math.round(r.height))});
@@ -17,7 +17,7 @@ function måling(p,pr){return p.evaluate(t=>{const Z=parseFloat(getComputedStyle
 async function køyr(pr,fn,tittel){const r={skrift:pr.terskler.skrift,ordGrense:pr.terskler.ord,roleg:pr.enhet.redusertBevegelse,id:pr.id,navn:pr.navn,runde:tittel?3:2,oppgåve:tittel||pr.oppgave.tittel,steg:[],merknad:[],sider:{},feil:[]},t0=Date.now();
  const loggFeil=p=>{p.on('pageerror',e=>r.feil.push(e.message.slice(0,140)));p.on('console',m=>m.type()==='error'&&r.feil.push(m.text().slice(0,140)))};
  const H={r,pr,
-  tap:async(p,sel,namn)=>{for(let[s,n]of omveg(sel)){if(MENY&&s==='#b-sok'&&!await p.isVisible('#b-sok'))s='#nav [data-sok]';await p.click(s);r.steg.push(n||namn||sel);await p.waitForTimeout(300)}},
+  tap:async(p,sel,namn)=>{for(let[s,n]of omveg(sel)){if(s.startsWith('#krans')&&await p.evaluate(()=>document.getElementById('krans').classList.contains('liten'))){await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(400);r.steg.push('Bla opp')}if(s.startsWith('#krans')&&await p.evaluate(()=>(parseFloat(getComputedStyle(document.documentElement).zoom)||1)>1)){/* Med forstørret tekst er hele siden zoomet, og testens museklikk treffer feil sted på de dreide kulene. Sjekk at ingenting dekker kula, og trykk rett på henne */const fri=await p.evaluate(q=>{const c=document.querySelector(q),r=c.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e===c||c.contains(e)},s);if(!fri)throw new Error('noe dekker '+s);await p.locator(s).evaluate(e=>e.click());r.steg.push(n||namn||sel);await p.waitForTimeout(300);continue}if(MENY&&s==='#b-sok'&&!await p.isVisible('#b-sok'))s='#nav [data-sok]';await p.click(s);r.steg.push(n||namn||sel);await p.waitForTimeout(300)}},
   // Med største skrift (zoom på heile sida) treffer Playwright sine museklikk feil stad på små mål. Då sjekkar testen at ingenting dekkjer målet, og sender klikket rett til det.
   tapDirekte:async(p,sel,namn)=>{await p.locator(sel).dispatchEvent('click');r.steg.push(namn);await p.waitForTimeout(300)},
   skriv:async(p,sel,t)=>{await p.fill(sel,t);r.steg.push('skriv «'+t+'»');await p.waitForTimeout(200)},
@@ -65,7 +65,7 @@ await køyr(Pr('bestefar'),async({app,tap,mål,sjå})=>{const p=await app();awai
  const brei=await p.evaluate(()=>{const s=document.getElementById('i-kat'),f=document.getElementById('fi');return s.getBoundingClientRect().width/f.getBoundingClientRect().width});sjå(brei>0.8,'nedtrekkslistene ligg under kvarandre med stor tekst ('+Math.round(brei*100)+' % breidd)');
  if(rep){await tap(p,'#i-fix','Treng reparasjon');await tap(p,'#fi button.go','Lagre')}else{await p.keyboard.press('Escape');await p.waitForTimeout(300)}
  sjå(await p.evaluate(()=>Object.values(S).some(v=>v.name==='Elektrisk lysestake'&&v.fix&&!v.broken)),'lysestaken er merkt for reparasjon, ikkje som øydelagd');
- await tap(p,'#b-hm','Meny');await tap(p,'#hm [data-go=handle]','Handlelista');await mål(p,'handle');
+ await tap(p,'#b-hm','Meny');await tap(p,'#hm-pynt summary','Pynt');await tap(p,'#hm [data-go=handle]','Handlelista');await mål(p,'handle');
  const rad=await p.evaluate(()=>{const b=[...document.querySelectorAll('[data-fixed]')].find(x=>x.closest('li,div,article')?.innerText.includes('Lyslenke ute'));if(!b)return'';b.click();return b.innerText});
  await p.waitForTimeout(400);sjå(!!rad,'kryssar av lyslenka som «'+(rad||'?')+'» på Handlelista');
  return !!rad});
@@ -83,7 +83,7 @@ await køyr(Pr('onkel'),async({nett,tap,skriv,mål,sjå})=>{const p=await nett('
  await p.click('#hj-kopi');const kl=await p.evaluate(()=>navigator.clipboard.readText()).catch(()=>'');sjå(kl&&!/Tomtebo|Onkel|@/.test(kl),'«Kopier feilinfo» tek ikkje med namn, hus eller e-post');sjå(/Supabase/.test(svar)&&/Cloudflare/.test(svar)&&/Stockholm/.test(svar),'personvernsvaret nemner Supabase (Stockholm) og Cloudflare');
  return inne&&/slett/i.test(svar)});
 
-await køyr(Pr('tante'),async({app,tap,skriv,mål,sjå,r})=>{const p=await app();await tap(p,'#b-hm','Meny');await tap(p,'#hm [data-go=handle]','Handlelista');await mål(p,'handle');
+await køyr(Pr('tante'),async({app,tap,skriv,mål,sjå,r})=>{const p=await app();await tap(p,'#b-hm','Meny');await tap(p,'#hm-pynt summary','Pynt');await tap(p,'#hm [data-go=handle]','Handlelista');await mål(p,'handle');
  for(const t of['Rosa kuler','Ny dørkrans','Lys til vinduet']){await skriv(p,'#h-text',t);await p.press('#h-text','Enter');r.steg.push('Enter');await p.waitForTimeout(250)}
  await tap(p,'#hcopy','Kopier lista');const kl=await p.evaluate(()=>navigator.clipboard.readText()).catch(()=>'');await mål(p,'kopiert');
  sjå(/Rosa kuler/.test(kl)&&/Ny dørkrans/.test(kl)&&/Lys til vinduet/.test(kl),'den kopierte lista har alle tre tinga');sjå(/Handleliste til jul|Handleliste/.test(kl)&&!/ikke funnet|ødelagt\)/.test(kl),'den kopierte lista er på nynorsk: «'+kl.split('\n').slice(0,2).join(' / ')+'»');
@@ -139,7 +139,7 @@ await køyr(Pr('bestemor'),async({app,tap,mål,sjå,r})=>{const d2={...data},k=O
  const pass=await p.evaluate(()=>{const i=document.getElementById('sb-img').getBoundingClientRect();return i.width>innerWidth*.6&&i.right<=innerWidth+1&&i.bottom<=innerHeight+1});
  sjå(open&&pass,'biletet fyller skjermen utan å gå utanfor');sjå(await p.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length===0),'ingen rørsle når ho har bede om roleg side');
  await tap(p,'#sb-img','Trykk på biletet igjen');sjå(!await p.isVisible('#storbilde'),'eitt trykk lukkar biletet igjen');
- await tap(p,'#b-hm','Meny');const hm=await p.evaluate(()=>document.getElementById('hm').open)&&await p.isVisible('#hm-tl');await mål(p,'hjelpemiddel');sjå(hm,'Hjelpemiddel ligg i menyen øvst til venstre');
+ await tap(p,'#b-hm','Meny');await tap(p,'#hm-g-hjm summary','Hjelpemiddel');const hm=await p.evaluate(()=>document.getElementById('hm').open)&&await p.isVisible('#hm-tl');await mål(p,'hjelpemiddel');sjå(hm,'Hjelpemiddel ligg i menyen øvst til venstre');
  return open&&pass},'Sjå eit bilete av pynten i fullskjerm, og finn Hjelpemiddel');
 
 await køyr(Pr('bestefar'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Bestefar',kode||'KODE1');const m=await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);const l=await linja(q);await mål(q,'topplinje');
@@ -204,14 +204,14 @@ await køyr(Pr('pappa'),async({app,tap,mål,sjå})=>{const p=await app();
  await tap(p,'#nav [data-lens=ny]','Linse');await p.waitForTimeout(500);await tap(p,'#shot','Ta bilete av adventsstaken');await p.waitForSelector('.cand',{timeout:6000}).catch(()=>{});if(!await p.isVisible('.cand'))await tap(p,'#see','Sjå over');
  await mål(p,'flervalg');const v=await p.evaluate(()=>document.querySelectorAll('.cand [data-alt]').length===3);sjå(v,'linsa er usikker og gir tre namn å velje mellom');
  await tap(p,'.cand [data-v="Adventsstake"]','Adventsstake');await tap(p,'.cand [data-ok]','Godkjenn');const lagra=await p.evaluate(()=>Object.values(S).some(x=>x?.name==='Adventsstake'));sjå(lagra,'Adventsstake er lagra med eitt trykk, utan å skrive');
- await tap(p,'#lclose','Lukk linsa');await tap(p,'#b-hm','Meny');await tap(p,'#hm-ord','Linsas ordbok');await mål(p,'ordbok');
+ await tap(p,'#lclose','Lukk linsa');await tap(p,'#b-hm','Meny');await tap(p,'#hm-pynt summary','Pynt');await tap(p,'#hm-ord','Linsas ordbok');await mål(p,'ordbok');
  const o=await p.evaluate(()=>/Lysestake → Adventsstake/.test(document.getElementById('ord-l').textContent)&&/1 av 1|0 av 1/.test(document.getElementById('ord-treff').textContent));sjå(o,'ordboka hugsar at huset seier Adventsstake, og viser kor ofte linsa treff');
  return v&&lagra&&o},'Vel rett namn med eitt trykk og sjå at linsa hugsar det');
 
 await køyr(Pr('soster'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Søster');const m=await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);const l=await linja(q);
  sjå(m&&l.inne,'på 320 px får alt plass: menyen til venstre og verktøya til høgre');
  await tap(q,'#b-mus','Musikk');const inne=await q.evaluate(()=>{const r=document.getElementById('jbm').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth});await mål(q,'minispelar');sjå(inne,'minispelaren held seg innanfor skjermen');
- await q.keyboard.press('Escape');await tap(q,'#b-hm','Meny');await tap(q,'#b-kapp','Kappleiken');const kp=await q.evaluate(()=>document.getElementById('kapp').open);await mål(q,'kappleik');sjå(kp,'Kappleiken opnar');
+ await q.keyboard.press('Escape');await tap(q,'#b-hm','Meny');await tap(q,'#hm-pynt summary','Pynt');await tap(q,'#b-kapp','Kappleiken');const kp=await q.evaluate(()=>document.getElementById('kapp').open);await mål(q,'kappleik');sjå(kp,'Kappleiken opnar');
  return m&&inne&&kp},'Sjekk topplinja på liten skjerm og opne Kappleiken');
 
 await køyr(Pr('bror'),async({nett,tap,mål,sjå,r})=>{const q=await gjest(nett,'Bror');await tap(q,'#b-hm','Meny');await tap(q,'#b-konto','Min konto');const hus=await q.$('#ko-hjem [data-stor]');sjå(!!hus,'huset i Nissehuset kan trykkast på');

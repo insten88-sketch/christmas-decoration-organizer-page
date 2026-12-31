@@ -43,7 +43,7 @@ function tre(r){if(r.nodeType===3)return tekst(r);if(r.nodeType!==1)return;if(r.
 let obs;function alt(){obs?.disconnect();vRe=vern();tre(R);obs=new MutationObserver(ms=>{obs.disconnect();vRe=vern();for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(tre);else if(m.type==='characterData')tekst(m.target);else attr(m.target)}obs.observe(R,O)});const O={childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR};obs.observe(R,O)}
 
 function bruk(){R.lang=inn.sprak==='nn'?'nn':'nb';R.style.zoom=inn.tekst>1?inn.tekst:'';R.style.setProperty('--tz',inn.tekst>1?inn.tekst:1); // dialoger med vh-høyde må deles på zoomen, ellers havner toppen utenfor skjermen
-R.classList.toggle('kontrast',!!inn.kontrast);R.classList.toggle('stor',inn.tekst>=1.25);R.classList.toggle('rolig',!!inn.rolig);if(inn.meny==='ny'||inn.meny==='nyB')R.dataset.meny=inn.meny;else delete R.dataset.meny}
+R.classList.toggle('kontrast',!!inn.kontrast);R.classList.toggle('stor',inn.tekst>=1.25);R.classList.toggle('rolig',!!inn.rolig);if(inn.meny==='ny'||inn.meny==='nyB'||inn.meny==='krans')R.dataset.meny=inn.meny;else delete R.dataset.meny}
 const J=window.JP={versjon:'2.0',inn,STD,FEIL,t:s=>inn.sprak==='nn'?omset(s,vern()):s,vern:null,vernLegg:a=>{[].concat(a).forEach(x=>x&&ekstra.add(x))},
  sett(k,v){inn[k]=v;try{localStorage.setItem(LAGER,JSON.stringify(inn))}catch{}bruk();if(k==='sprak')alt();dispatchEvent(new CustomEvent('jp-tilpass',{detail:{k,v}}))},
  null(){for(const k in STD)inn[k]=STD[k];try{localStorage.removeItem(LAGER)}catch{}bruk();alt();dispatchEvent(new CustomEvent('jp-tilpass',{detail:{}}))}};

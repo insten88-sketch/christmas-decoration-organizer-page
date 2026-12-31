@@ -3,6 +3,30 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 20 – 2026-12-31 (sammenlagt hovedmeny, kransmeny som valg)
+Versjon: Gruppene i hovedmenyen (☰) er lukket når den åpnes, og bare én er åpen om gangen. Kransmenyen er et nytt valg under Hovedmeny: en dreibar julekrans nederst på midten, med Innhold i midten.
+
+| Meny | Oppgaver | Steg i alt |
+|---|---|---|
+| Ny (standard) | 95 ✓ · 0 ✗ | 136 |
+| Ny med linse | 95 ✓ · 0 ✗ | 132 |
+| Som før (`MENY=gammel`) | 95 ✓ · 0 ✗ | 126 |
+| Krans (`MENY=krans`) | 95 ✓ · 0 ✗ | 128 |
+
+`npm test`: 414 ok, 0 feil.
+
+### Funn
+- 🔧 **M (prosjekteier):** Hovedmenyen var lang, med Pynt, Sideinnstillinger og Hjelpemidler åpne. Nå er alt lukket når menyen åpnes, og bare én gruppe er åpen om gangen.
+- 🔧 **L (Bestefar, Tante, Pappa, Søster):** Handlelista, Linsas ordbok og Kappleiken ligger under Pynt, som nå er lukket. Det koster ett ekstra trykk. Derfor har standardmenyen fem steg mer enn i runde 19.
+- 🔧 **L (Bestemor):** Hjelpemidler er en lukket gruppe. Hun ser «Hjelpemiddel» med «Tekststorleik · Kontrast · Roleg side · Les opp» under, og kommer fram med ett ekstra trykk.
+- 🔧 **L (alle, Krans):** Tommys første hilsen dekket kransen. Nå ligger hilsenen over kransen.
+- 🔧 **L (Bestemor, test):** Med forstørret tekst treffer testens museklikk feil sted på de dreide kulene. Testen sjekker nå at ingenting dekker kula, og trykker rett på den. For ekte trykk er det ingen feil (sjekket med `elementFromPoint`).
+
+### Gjenstår
+- 💬 Skal kransen bli standard? I dag er den et valg, så testen med ekte familier i januar bruker den vanlige menyen.
+- 💬 Hvilke åtte funksjoner skal stå i kransen? I dag: Hjem, Nisselinsa, Pakk ned, Finn fram, Samling, Handlelista, Jukeboksen og Juleverkstedet.
+- ⏳ L: Kransen dekker omtrent 240 px nederst på mobil. Den krymper når man blar nedover, og sidene har ekstra luft nederst. Bør prøves med ekte brukere.
+
 ## Runde 19 – 2026-12-31 (Hjem som julehub, ny meny som standard)
 Versjon: Den nye menyen er standard. Hjem har fliser for Nisselinsa og de sju områdene, og Innhold viser planlagte moduler med «Kommer».
 

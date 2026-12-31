@@ -16,8 +16,8 @@ await p.locator('#omr-M ~ .m-kom').first().scrollIntoViewIfNeeded();await p.loca
 ok('Nærmiljø viser idear når ingenting er planlagt',await S(p,()=>[...document.querySelectorAll('#omr-N ~ .m-kom .m-chip')].length===3&&document.querySelector('#omr-N ~ .m-kom .m-chip').textContent==='Idé'));
 await S(p,()=>go('hjem'));await p.waitForTimeout(200);await p.click('#mods [data-lens=ny]');await p.waitForTimeout(400);ok('Nisselinsa-flisa opnar linsa',await S(p,()=>document.getElementById('lens').open));
 await S(p,()=>document.getElementById('lens').close());await p.waitForTimeout(250);
-await p.click('#b-hm');await p.waitForTimeout(250);
-ok('menyen har valget Hovudmeny med Ny markert',await S(p,()=>document.getElementById('hm-ml').textContent==='Hovudmeny'&&[...document.querySelectorAll('#hm-meny button')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')).join()==='Som før,Ny*,Ny med linse'));
+await p.click('#b-hm');await p.waitForTimeout(250);await p.click('#hm-g-sett summary');await p.waitForTimeout(200);
+ok('menyen har valget Hovudmeny med Ny markert',await S(p,()=>document.getElementById('hm-ml').textContent==='Hovudmeny'&&[...document.querySelectorAll('#hm-meny button')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')).join()==='Som før,Ny*,Ny med linse,Krans'));
 await p.click('#hm-meny [data-meny=""]');await p.waitForTimeout(250);
 ok('Som før gir den gamle menyen, med søk i topplinja og pynt-flisene på Heim',await T(p)==='Heim* · Pakk ned · Linse · Finn fram · Samling'&&await S(p,()=>!document.documentElement.dataset.meny&&document.getElementById('b-sok').getClientRects().length>0&&!document.getElementById('mods').classList.contains('hub')&&document.querySelectorAll('#mods img').length===6));
 await p.click('#hm-meny [data-meny=ny]');await p.waitForTimeout(200);await p.click('#hm-x');await p.waitForTimeout(250);
@@ -65,4 +65,23 @@ await p.context().close();
 // Lenke til brukartestar: ?meny=ny
 p=await mk(mob,{data,sprak:'nn',meny:'std',hash:'?meny=ny'});
 await p.waitForTimeout(700);ok('lenka ?meny=ny slår på den nye menyen',(await T(p)).startsWith('Heim* · Innhald'));await p.context().close();
+// Kransmenyen: dreibar julekrans nederst på midten, med Innhald i midten
+p=await mk(mob,{data,sprak:'nn',meny:'krans'});await p.waitForTimeout(800);
+const KS=()=>S(p,()=>({vis:getComputedStyle(document.getElementById('krans')).display!=='none',nav:document.getElementById('nav').getClientRects().length>0,kuler:[...document.querySelectorAll('.kr-kule')].map(b=>b.getAttribute('aria-label')).join(','),topp:document.getElementById('kr-navn').textContent,midt:document.querySelector('.kr-midt').textContent,sok:document.getElementById('b-sok').getClientRects().length>0,v:document.body.dataset.v}));
+let k=await KS();
+ok('Krans: julekransen er menyen på mobil, bunnmenyen er borte og søket ligg i topplinja',k.vis&&!k.nav&&k.sok);
+ok('Krans: åtte julekuler med Heim øvst og Innhald i midten: '+k.kuler,k.kuler==='Heim,Nisselinsa,Pakk ned,Finn fram,Samling,Handlelista,Jukeboksen,Juleverkstaden'&&k.topp==='Heim'&&k.midt==='Innhald');
+ok('Krans: kransen står midt nedst på skjermen, med midtknappen i sentrum',await S(p,()=>{const r=document.getElementById('krans').getBoundingClientRect(),m=document.querySelector('.kr-midt').getBoundingClientRect();return Math.abs(r.left+r.width/2-innerWidth/2)<1&&Math.abs(m.left+m.width/2-(r.left+r.width/2))<1&&Math.abs(m.top+m.height/2-(r.top+r.height/2))<1&&innerHeight-r.bottom>=10&&innerHeight-r.bottom<=30}));
+ok('Krans: kulene er minst 44 px breie',await S(p,()=>[...document.querySelectorAll('.kr-kule')].every(b=>b.getBoundingClientRect().width>=44)));
+await p.click('.kr-kule[aria-label=Samling]');await p.waitForTimeout(700);k=await KS();
+ok('Krans: trykk på Samling-kula opnar Samlinga og dreier kula opp på toppen',k.v==='samling'&&k.topp==='Samling'&&await S(p,()=>document.querySelector('.kr-kule[aria-label=Samling]').hasAttribute('aria-current')));
+{const r=await p.locator('#kr-hjul').boundingBox(),cx=r.x+r.width/2,cy=r.y+r.height/2,R=r.width*.42;await p.mouse.move(cx+R,cy);await p.mouse.down();for(let i=1;i<=10;i++){const a=i*9*Math.PI/180;await p.mouse.move(cx+R*Math.cos(a),cy+R*Math.sin(a));await p.waitForTimeout(25)}await p.waitForTimeout(150);await p.mouse.up();await p.waitForTimeout(700)}
+k=await KS();ok('Krans: dra ein kvart runde dreier kransen to hakk, utan å opne noko: '+k.topp,k.v==='samling'&&k.topp==='Pakk ned');
+await p.focus('.kr-kule[aria-label=Heim]');await p.keyboard.press('ArrowRight');await p.waitForTimeout(500);k=await KS();ok('Krans: piltastane dreier kransen',k.topp==='Finn fram');
+await S(p,()=>scrollTo(0,300));await p.waitForTimeout(150);await S(p,()=>scrollTo(0,700));await p.waitForTimeout(400);
+ok('Krans: når du blar nedover, krympar kransen til berre midtknappen',await S(p,()=>document.getElementById('krans').classList.contains('liten')&&getComputedStyle(document.querySelector('.kr-hjul')).pointerEvents==='none'));
+await S(p,()=>scrollTo(0,0));await p.waitForTimeout(400);ok('Krans: og kjem att når du er øvst',await S(p,()=>!document.getElementById('krans').classList.contains('liten')));
+await p.click('.kr-midt');await p.waitForTimeout(500);k=await KS();ok('Krans: midtknappen opnar Innhald',k.v==='innhold'&&await S(p,()=>document.querySelector('.kr-midt').hasAttribute('aria-current')));
+await p.context().close();
+p=await mk(mob,{data,sprak:'nn',meny:'std'});await p.waitForTimeout(600);ok('Krans: kransen syner ikkje med standardmenyen',await S(p,()=>getComputedStyle(document.getElementById('krans')).display==='none'));await p.context().close();
 await b.close()})();
