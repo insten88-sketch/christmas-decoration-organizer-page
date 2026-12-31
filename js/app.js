@@ -198,11 +198,34 @@ const UIK=n=>`<svg class="uik" viewBox="0 0 24 24" aria-hidden="true">${{knust:'
 // Lister åpner handlelista, og Innhold lyser for alle sidene som ligger der. Søk ligger i bunnmenyen på mobil og i topplinja på PC.
 Object.assign(IK,{innhold:'<rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect class="a" x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/>',lister:'<path d="M10 6H21M10 12H21M10 18H21"/><path class="a" d="M3 6L4.6 7.6L7.2 4.8M3 12L4.6 13.6L7.2 10.8M3 18L4.6 19.6L7.2 16.8"/>',sok:'<circle cx="10" cy="10" r="7"/><path class="a" d="M15.5 15.5L21 21"/>'});
 const NAV={'':[['hjem','Hjem'],['pakk','Pakk ned'],['linse','Linse'],['finn','Finn fram'],['samling','Samling'],['handle','Handleliste']],ny:[['hjem','Hjem'],['innhold','Innhold'],['lister','Lister'],['sok','Søk']]},VW=['hjem','innhold','pakk','finn','samling','handle','koder','jukeboks','verksted'];
-NAV.nyB=[...NAV.ny.slice(0,2),['linse','Linse'],...NAV.ny.slice(2)];
-const menyV=()=>{const m=window.JP?.inn?.meny;return m==='ny'||m==='nyB'?m:''},NA={linse:'data-lens="ny"',sok:'data-sok aria-controls="sok" aria-expanded="false"',lister:'data-go="handle"',innhold:'data-go="innhold" data-vis="innhold pakk finn samling koder jukeboks verksted"'};
-function navAkt(){for(const b of $('nav').children)(b.dataset.vis||b.dataset.go||'').split(' ').includes(mode)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
-function navTegn(){$('nav').innerHTML=NAV[menyV()].map(([k,n])=>`<button ${NA[k]||`data-go="${k}"`} class="n-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IK[k]}</svg><span>${n}</span></button>`).join('');navAkt()}
-{const m=new URLSearchParams(location.search).get('meny');if(m!==null&&window.JP)JP.sett('meny',m==='ny'||m==='nyB'?m:'')}// ?meny=ny gir den nye menyen, til brukertester
+NAV.nyB=[...NAV.ny.slice(0,2),['linse','Linse'],...NAV.ny.slice(2)];NAV.krans=NAV.ny;
+const menyV=()=>{const m=window.JP?.inn?.meny;return m==='ny'||m==='nyB'||m==='krans'?m:''},NA={linse:'data-lens="ny"',sok:'data-sok aria-controls="sok" aria-expanded="false"',lister:'data-go="handle"',innhold:'data-go="innhold" data-vis="innhold pakk finn samling koder jukeboks verksted"'};
+// Kransmenyen (valget «Krans»): en dreibar julekrans nederst på midten, plassert som kameraknappen i Snapchat. Hver julekule har ikonet til en funksjon, og Innhold ligger i midten. Dra eller sveip for å dreie kransen, og trykk på en kule for å åpne den.
+const KR=[['hjem','Hjem','red'],['linse','Nisselinsa','gold'],['pakk','Pakk ned','green'],['finn','Finn fram','pearl'],['samling','Samling','red'],['handle','Handlelista','gold'],['jukeboks','Jukeboksen','green'],['verksted','Juleverkstedet','pearl']],
+KIK={jukeboks:'<path d="M5 21V10A7 7 0 0 1 19 10V21Z"/><path d="M8.5 21V11A3.5 3.5 0 0 1 15.5 11V21"/><circle class="a" cx="12" cy="11.5" r="1.8"/><path d="M8.5 17H15.5"/>',verksted:'<path d="M7 21V9L12 4L17 9V21Z"/><path d="M5 21H19"/><path class="a" d="M10 13H14V17H10Z"/><path d="M12 1.5V4"/>'},
+KRG=(()=>{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647,f=n=>n.toFixed(1),G=['#1e4d2e','#2a6136','#34713f','#23573a','#3f7f47','#2d6a3c'];let o='<svg class="kr-gran" viewBox="-100 -100 200 200" aria-hidden="true"><circle r="74" fill="none" stroke="#173d25" stroke-width="42"/>';
+ for(let i=0;i<560;i++){const a=r()*Math.PI*2,d=54+r()*41,v=a+Math.PI/2+(r()-.5)*1.6,l=5+r()*7;o+=`<path d="M${f(Math.cos(a)*d)} ${f(Math.sin(a)*d)}l${f(Math.cos(v)*l)} ${f(Math.sin(v)*l)}" stroke="${G[i%6]}" stroke-width="${f(1.5+r()*1.2)}" stroke-linecap="round"/>`}
+ for(let i=0;i<12;i++){const a=(i/12+.04)*Math.PI*2,d=62+r()*24,x=Math.cos(a)*d,y=Math.sin(a)*d;o+=`<g fill="#c62828"><circle cx="${f(x)}" cy="${f(y)}" r="2.4"/><circle cx="${f(x+3.2)}" cy="${f(y+1.6)}" r="2.1"/><circle cx="${f(x+.8)}" cy="${f(y+3.6)}" r="2"/></g>`}
+ for(let i=0;i<20;i++){const a=(i/20+.02)*Math.PI*2,d=57+i%3*14,x=f(Math.cos(a)*d),y=f(Math.sin(a)*d);o+=`<circle cx="${x}" cy="${y}" r="3.6" fill="#ffe7a0" opacity=".35"/><circle cx="${x}" cy="${y}" r="1.6" fill="#fff6d2"/>`}
+ return o+'</svg>'})();
+let krV=0,krDro=0;
+function krSett(v){krV=v;const h=$('kr-hjul'),n=KR.length,i=((Math.round(-v/(360/n))%n)+n)%n;h.style.setProperty('--rot',v+'deg');h.querySelectorAll('.kr-kule').forEach((b,j)=>b.classList.toggle('kr-topp',j===i));$('kr-navn').textContent=KR[i][1]}
+function kransTegn(){$('krans').querySelector('.kr-midt svg').innerHTML=IK.innhold;$('kr-hjul').innerHTML=KRG+KR.map(([k,t,f],i)=>`<button type="button" class="kr-kule kr-${f}" style="--a:${i*360/KR.length}deg" ${NA[k]||`data-go="${k}"`} aria-label="${t}" title="${t}"><svg viewBox="0 0 24 24" aria-hidden="true">${IK[k]||KIK[k]}</svg></button>`).join('');krSett(krV)}
+{const h=$('kr-hjul'),K=$('krans'),s=()=>360/KR.length;let p=null;const vin=e=>{const r=h.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
+ h.addEventListener('pointerdown',e=>{if(e.button)return;p={id:e.pointerId,x:e.clientX,y:e.clientY,sist:vin(e),t:performance.now(),fart:0,dra:false}});
+ h.addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;if(!p.dra){if(Math.hypot(e.clientX-p.x,e.clientY-p.y)<7)return;p.dra=true;h.setPointerCapture(e.pointerId);h.classList.add('drar')}
+  const a=vin(e),d=(a-p.sist+540)%360-180,n=performance.now();p.fart=d/Math.max(8,n-p.t);p.t=n;p.sist=a;krSett(krV+d)});
+ const slipp=e=>{if(!p||e.pointerId!==p.id)return;const q=p;p=null;if(!q.dra)return;krDro=performance.now();h.classList.remove('drar');const f=krDro-q.t<80&&Math.abs(q.fart)>.5?q.fart*150:0;krSett(Math.round((krV+Math.max(-180,Math.min(180,f)))/s())*s())};
+ h.addEventListener('pointerup',slipp);h.addEventListener('pointercancel',slipp);
+ K.addEventListener('click',e=>{if(performance.now()-krDro<400){e.stopPropagation();e.preventDefault()}},true);
+ h.addEventListener('wheel',e=>{e.preventDefault();krSett(Math.round(krV/s())*s()+(e.deltaY>0?-1:1)*s())},{passive:false});
+ K.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();krSett(Math.round(krV/s())*s()+(e.key==='ArrowRight'?-1:1)*s())}});
+ let y0=scrollY;addEventListener('scroll',()=>{const y=scrollY,d=y-y0;if(Math.abs(d)<8&&y>40)return;K.classList.toggle('liten',d>0&&y>120);y0=y},{passive:true})}
+// Kulen for siden du er på, dreies opp på toppen av kransen
+function navAkt(){for(const b of [...$('nav').children,...$('krans').querySelectorAll('button')])(b.dataset.vis||b.dataset.go||'').split(' ').includes(mode)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+ const i=KR.findIndex(k=>k[0]===mode);if(i>=0&&menyV()==='krans'){const m=-i*360/KR.length,d=((m-krV)%360+540)%360-180;if(Math.abs(d)>1)krSett(krV+d)}}
+function navTegn(){kransTegn();$('nav').innerHTML=NAV[menyV()].map(([k,n])=>`<button ${NA[k]||`data-go="${k}"`} class="n-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IK[k]}</svg><span>${n}</span></button>`).join('');navAkt()}
+{const m=new URLSearchParams(location.search).get('meny');if(m!==null&&window.JP)JP.sett('meny',m==='ny'||m==='nyB'||m==='krans'?m:'')}// ?meny=ny gir den nye menyen, til brukertester
 navTegn();
 let work=false,how='',wz=1;
 function go(v,o={}){
@@ -972,6 +995,9 @@ function innhold(){const M=window.MODULER;if(!M)return;const nn=window.JP?.inn?.
   $('omr').innerHTML=M.OMR.filter(o=>o.innhold).map(o=>{const a=M.iOmr(o.id),l=a.filter(m=>m.status==='aktiv'&&(m.side||IHA[m.id])),p=a.filter(m=>m.status==='planlagt'),k=p.length||l.length?p:a.filter(m=>m.status==='kandidat'),mk=p.length?(nn?'Kjem':'Kommer'):(nn?'Idé':'Idé');
     const kl=k.map(m=>`<button type="button" class="m-u m-kom" aria-disabled="true" data-kom="${m.id}"><span class="m-tx">${N(m)}</span><span class="m-chip" translate="no">${mk}</span></button>`).join('');
     return`<section aria-labelledby="omr-${o.id}"><h2 id="omr-${o.id}" tabindex="-1" translate="no"><svg viewBox="0 0 24 24" aria-hidden="true">${OIK[o.id]}</svg>${esc(nn?o.nn:o.nb)}</h2>${o.id==='P'?`<button type="button" class="go o-linse" data-lens="ny"><svg viewBox="0 0 24 24" aria-hidden="true">${IK.linse}</svg>${N(M.mod('K03'))}</button>`:''}${l.map(m=>`<button type="button" class="m-u" ${IHA[m.id]||`data-go="${m.side}"`}><span class="m-tx">${N(m)}</span></button>`).join('')}${kl}</section>`}).join('')}
+// Menyen er sammenlagt: alle grupper starter lukket, og bare én er åpen om gangen
+$('hm').addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.classList?.contains('m-mod'))$('hm').querySelectorAll('details.m-mod[open]').forEach(o=>o!==d&&(o.open=false))},true);
+$('hm').addEventListener('close',()=>$('hm').querySelectorAll('details[open]').forEach(o=>o.open=false));
 $('hm-kontrast').onchange=e=>window.JP?.sett('kontrast',e.target.checked);
 const snoNa=()=>snow(!document.documentElement.classList.contains('rolig')&&(LS.get('sno')?LS.get('sno')==='1':!calm()));
 $('hm-rolig').onchange=e=>{window.JP?.sett('rolig',e.target.checked);snoNa()};

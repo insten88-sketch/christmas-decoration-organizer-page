@@ -269,7 +269,7 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 #hm .m-del h3{font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:14px 2px 8px}
 #hm .hm-l{margin:12px 2px 6px;font-size:14px;color:var(--mut)}#hm h3+.hm-l{margin-top:0}
 .m-tx{display:flex;flex-direction:column;flex:1;min-width:0;text-align:left;line-height:1.25}.m-tx small{font-size:13px;font-weight:500;color:var(--mut);margin-top:2px}.m-t{font-weight:700}
-/* Modulgruppene: Pynt er åpen, de andre forteller hva som kommer */
+/* Gruppene i menyen er lukket når menyen åpnes, og bare én er åpen om gangen */
 .m-mod{border:1px solid var(--line);border-radius:14px;background:var(--soft);margin-top:8px;overflow:hidden}
 .m-mod summary,.m-avansert summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px 8px 14px;cursor:pointer;list-style:none}.m-mod summary::-webkit-details-marker,.m-avansert summary::-webkit-details-marker{display:none}
 .m-prikk{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none}
@@ -411,7 +411,7 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 .ml-feil{margin:8px 0 0;color:var(--red);font-weight:700}.ml-feil:empty{display:none}
 #meld .acts{margin-top:14px}
 /* Ny hovedmeny (fase 15, steg 2): Søk ligger i bunnmenyen på mobil og i topplinja på PC. Innhold viser områdene fra registeret. */
-@media(min-width:901px){#nav .n-sok{display:none}}@media(max-width:900px){:root[data-meny] #b-sok{display:none}}#hm .m-seg3{grid-template-columns:repeat(3,1fr)}@container (max-width:250px){#hm .m-seg3{grid-template-columns:1fr}}#hm .m-seg3 button{padding-inline:4px}
+@media(min-width:901px){#nav .n-sok{display:none}}@media(max-width:900px){:root[data-meny]:not([data-meny=krans]) #b-sok{display:none}}#hm .m-seg3{grid-template-columns:repeat(3,1fr)}@container (max-width:250px){#hm .m-seg3{grid-template-columns:1fr}}#hm .m-seg3 button{padding-inline:4px}
 .omr{display:grid;gap:14px;margin-top:14px}@media(min-width:760px){.omr{grid-template-columns:1fr 1fr;align-items:start}}
 .omr section{border:1px solid var(--line);border-radius:14px;background:var(--soft);overflow:hidden}.omr h2{margin:0;padding:14px 14px 8px;font-size:19px}
 .omr .m-u{border-top:1px solid var(--line)}.omr .m-u::after{content:'›';margin-left:auto;font-size:22px;line-height:1;color:var(--mut)}
@@ -427,3 +427,25 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 .omr section{scroll-margin-top:96px}.omr h2{display:flex;align-items:center;gap:10px}.omr h2 svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.omr h2 .a{stroke:var(--ika)}.omr h2:focus{outline:none}
 .omr .m-kom{color:var(--mut)}.omr .m-kom::after{content:none}
 .m-chip{margin-left:auto;font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:var(--bg,transparent);color:var(--mut)}
+/* Innstillinger og hjelpemidler som lukkede grupper i menyen */
+#hm .m-inn{padding:0 12px 12px;border-top:1px solid var(--line);background:var(--panel)}#hm .m-inn>.hm-l:first-child{margin-top:12px}#hm .m-inn .m-bryt{background:var(--soft)}
+/* Kransmenyen (valget «Krans»): dreibar julekrans nederst på midten, sentrert som kameraknappen i Snapchat. Kulene henger rett ned mens kransen dreier */
+#krans{display:none;--kr:min(224px,62vw);--kw:calc(var(--kr)*.2);position:fixed;z-index:25;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));width:var(--kr);height:var(--kr);translate:-50% 0;pointer-events:none}
+:root[data-meny=krans] #krans{display:block}:root[data-meny=krans]{--krh:calc(min(224px,62vw) + 14px)}
+:root[data-meny=krans] body{padding-bottom:calc(var(--krh) + 34px + env(safe-area-inset-bottom))}
+@media(max-width:900px){:root[data-meny=krans]{--nav:0px}:root[data-meny=krans] #nav{display:none}}
+:root[data-meny=krans] #msg,:root[data-meny=krans] #toast{bottom:calc(var(--krh) + 40px + env(safe-area-inset-bottom))}
+.kr-hjul{--rot:0deg;position:absolute;inset:0;border-radius:50%;touch-action:none;pointer-events:auto;-webkit-user-select:none;user-select:none;transition:scale .3s cubic-bezier(.2,.8,.3,1),opacity .25s}
+.kr-gran{position:absolute;inset:0;width:100%;height:100%;rotate:var(--rot);filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+.kr-kule{--s:1;position:absolute;left:50%;top:50%;width:var(--kw);height:calc(var(--kw)*1.167);min-width:0;min-height:0;margin:calc(var(--kw)*-.62) 0 0 calc(var(--kw)*-.5);padding:0;border:0;border-radius:42% 42% 50% 50%;background:url(../img/kule-red.webp) center/contain no-repeat;transform:rotate(calc(var(--a) + var(--rot))) translateY(calc(var(--kr)*-.385)) rotate(calc(-1*(var(--a) + var(--rot)))) scale(var(--s));filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));color:#fff8ec;cursor:pointer;box-shadow:none}
+.kr-hjul:not(.drar) .kr-kule{transition:transform .45s cubic-bezier(.2,.8,.3,1),filter .2s}.kr-hjul:not(.drar) .kr-gran{transition:rotate .45s cubic-bezier(.2,.8,.3,1)}
+.kr-kule svg{position:absolute;left:27%;top:37%;width:46%;height:39.5%;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.kr-kule svg .a{stroke:currentColor}
+.kr-gold{background-image:url(../img/kule-gold.webp);color:#5b2410}.kr-green{background-image:url(../img/kule-green.webp)}.kr-pearl{background-image:url(../img/kule-pearl.webp);color:#a3161c}
+.kr-kule.kr-topp{--s:1.14}.kr-kule[aria-current]{filter:drop-shadow(0 0 4px #ffd96b) drop-shadow(0 0 2px #fff)}.kr-kule:focus-visible{outline:3px solid #ffd96b;outline-offset:2px}
+.kr-navn{position:absolute;left:50%;bottom:calc(100% + 2px);translate:-50% 0;margin:0;padding:3px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none;transition:opacity .25s}
+.kr-midt{position:absolute;left:50%;top:50%;width:calc(var(--kr)*.36);height:calc(var(--kr)*.36);min-width:0;min-height:0;margin:0;padding:0;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:50%;border:4px solid #d9a441;background:radial-gradient(circle at 35% 30%,#fffdf6,#f1e2c4);color:#a3161c;font-size:12px;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.35),inset 0 -3px 6px rgba(0,0,0,.08);pointer-events:auto;transition:scale .3s cubic-bezier(.2,.8,.3,1)}
+.kr-midt svg{width:40%;height:40%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.kr-midt svg .a{stroke:currentColor}.kr-midt[aria-current]{border-color:#c62828}.kr-midt:focus-visible{outline:3px solid #ffd96b;outline-offset:3px}
+#krans.liten .kr-hjul{scale:.4;opacity:0;pointer-events:none}#krans.liten .kr-navn{opacity:0}#krans.liten .kr-midt{scale:.86}
+:root.rolig #krans *{transition:none!important}
+/* Tommys hilsen legger seg over kransen, ikke oppå den */
+:root[data-meny=krans] .tm-hei,:root[data-meny=krans] #tommy.forste .tm-hei{right:0;bottom:calc(var(--krh) + 12px);max-width:min(250px,70vw)}

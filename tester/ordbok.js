@@ -29,7 +29,7 @@ ok('husets ord setter også kategorien Lys og lenker',await S(p,()=>document.que
 await p.click('.cand [data-ok]');await p.waitForTimeout(700);
 const ob2=await S(p,()=>S['ordbok/hus']);ok('ett godkjent funn til telles, og ordet har nå 2 treff',ob2.st.n===3&&ob2.st.alt===2&&ob2.ord[0].n===2);
 // Ordboka i menyen
-await p.click('#lclose').catch(()=>{});await p.waitForTimeout(300);await p.click('#b-hm');await p.waitForTimeout(300);await p.click('#hm-ord');await p.waitForTimeout(300);
+await p.click('#lclose').catch(()=>{});await p.waitForTimeout(300);await p.click('#b-hm');await p.waitForTimeout(300);await p.click('#hm-pynt summary');await p.waitForTimeout(200);await p.click('#hm-ord');await p.waitForTimeout(300);
 ok('Linsas ordbok i menyen viser treffprosent',await S(p,()=>document.getElementById('ord').open&&document.getElementById('ord-treff').textContent==='Linsa traff riktig navn på 1 av 3 ting (33\u00a0%). 2 til ble valgt blant forslagene hennes.'));
 ok('og ordene, med hvor mange ganger',await S(p,()=>/Lysestake → Adventsstake 2 ganger/.test(document.getElementById('ord-l').textContent)));
 await p.click('#ord-l [data-ordx]');await p.waitForTimeout(200);

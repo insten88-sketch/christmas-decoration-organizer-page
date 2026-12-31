@@ -83,6 +83,19 @@ Steg 3 (laget 2026-12-31): Hjem viser hele julehuben, og den nye menyen er stand
 - **Registeret:** K27 heter nå «Jukeboksen og julesanger», så Jukeboksen er lett å finne.
 - **Tester:** Eldre tester kjører med menyen som før (`meny:'std'` i `tester/h.js` og `tester/nett.js` gir appens egen standard). Tomte-familien kjører med den nye menyen som standard. `MENY=gammel` gir menyen som før, og `MENY=nyB` gir linsa i midten.
 
+Steg 4 (laget 2026-12-31): sammenlagt hovedmeny og kransmeny som valg.
+- **Hovedmenyen (☰) er sammenlagt:** alle grupper er lukket når menyen åpnes, og bare én er åpen om gangen. Sideinnstillinger og Hjelpemidler er to lukkede grupper under overskriften Innstillinger.
+- **Kransmeny (valget «Krans»)** under Meny › Innstillinger › Sideinnstillinger › Hovedmeny, eller med lenken `?meny=krans`:
+  - En dreibar julekrans nederst på midten, sentrert som kameraknappen i Snapchat. Innhold ligger i midten.
+  - Åtte julekuler med ikon: Hjem, Nisselinsa, Pakk ned, Finn fram, Samling, Handlelista, Jukeboksen og Juleverkstedet. Kulene henger rett ned mens kransen dreier.
+  - Dra eller sveip rundt for å dreie, og trykk på en kule for å åpne. Piltastene og musehjulet dreier også. Navnet på kula øverst står over kransen.
+  - Kula for siden du er på, dreies opp til toppen.
+  - Når du blar nedover, krymper kransen til bare midtknappen. Den kommer tilbake når du blar opp.
+  - Søk ligger i topplinja. Bunnmenyen er borte på mobil, men står fortsatt i topplinja på PC.
+  - Grønt og lys i kransen tegnes i koden (SVG), uten nye bilder. Kulene bruker de fire kulebildene som fantes fra før.
+  - Kransen er et valg og ikke standard, så testen med ekte familier i januar bruker den vanlige menyen.
+- **Tester:** `tester/meny.js` sjekker kransen. `MENY=krans npm run brukertest` kjører Tomte-familien med kransen. Med forstørret tekst trykker testen rett på kula, fordi museklikk treffer feil sted når hele siden er zoomet.
+
 ## Kostnadsmoduler (notert 2026-12-29)
 
 En kostnadsmodul koster penger å lage eller drive. Ingen kostnadsmodul settes i gang før prosjekteieren har godkjent kostnaden.
