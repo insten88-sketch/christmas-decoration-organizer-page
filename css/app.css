@@ -448,4 +448,4 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 #krans.liten .kr-hjul{scale:.4;opacity:0;pointer-events:none}#krans.liten .kr-navn{opacity:0}#krans.liten .kr-midt{scale:.86}
 :root.rolig #krans *{transition:none!important}
 /* Tommys hilsen legger seg over kransen, ikke oppå den */
-:root[data-meny=krans] .tm-hei,:root[data-meny=krans] #tommy.forste .tm-hei{right:0;bottom:calc(var(--krh) + 12px);max-width:min(250px,70vw)}
+:root[data-meny=krans] .tm-hei,:root[data-meny=krans] #tommy.forste .tm-hei{right:0;bottom:calc(var(--krh) + 36px);max-width:min(250px,70vw)}
