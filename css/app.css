@@ -410,3 +410,9 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 .ml-tek input{flex:none;width:22px;height:22px;min-height:0;margin:1px 0 0;accent-color:var(--red)}
 .ml-feil{margin:8px 0 0;color:var(--red);font-weight:700}.ml-feil:empty{display:none}
 #meld .acts{margin-top:14px}
+/* Ny hovedmeny (fase 15, steg 2): Søk ligger i bunnmenyen på mobil og i topplinja på PC. Innhold viser områdene fra registeret. */
+@media(min-width:901px){#nav .n-sok{display:none}}@media(max-width:900px){:root[data-meny] #b-sok{display:none}}#hm .m-seg3{grid-template-columns:repeat(3,1fr)}@container (max-width:250px){#hm .m-seg3{grid-template-columns:1fr}}#hm .m-seg3 button{padding-inline:4px}
+.omr{display:grid;gap:14px;margin-top:14px}@media(min-width:760px){.omr{grid-template-columns:1fr 1fr;align-items:start}}
+.omr section{border:1px solid var(--line);border-radius:14px;background:var(--soft);overflow:hidden}.omr h2{margin:0;padding:14px 14px 8px;font-size:19px}
+.omr .m-u{border-top:1px solid var(--line)}.omr .m-u::after{content:'›';margin-left:auto;font-size:22px;line-height:1;color:var(--mut)}
+.omr .o-linse{display:flex;width:calc(100% - 28px);margin:2px 14px 14px;min-height:52px;gap:10px;justify-content:center}.o-linse svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

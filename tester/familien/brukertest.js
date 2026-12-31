@@ -7,6 +7,8 @@ const P=require('./profiler.js'),data=require('./data.js'),UT=path.join(__dirnam
 (async()=>{const{b,mk}=await require('../h.js')(),N=await require('../nett.js')(8124),R=[];
 const ctxAv=pr=>{const e=pr.enhet,d=e.modell?{...devices[e.modell]}:{viewport:e.viewport};delete d.defaultBrowserType;return{...d,deviceScaleFactor:1,colorScheme:e.mørk?'dark':'light',reducedMotion:e.redusertBevegelse?'reduce':'no-preference',permissions:['clipboard-read','clipboard-write']}};
 const std=pr=>({sprak:pr.sprak||'nn',tekst:pr.enhet.zoom||1,rolig:false});
+// MENY=ny eller MENY=nyB køyrer same oppgåvene med den nye hovudmenyen. Trykk på knappar som ikkje finst der lenger, går via Innhald (eller Heim for linsa), og kvart ekstra trykk blir talt som eit steg.
+const MENY=process.env.MENY||'',omveg=s=>{if(!MENY)return[[s]];const g=/^#nav \[data-go=(pakk|finn|samling)\]$/.exec(s);if(g)return[['#nav [data-go=innhold]','Innhald'],[`#omr [data-go=${g[1]}] >> nth=0`]];if(s==='#nav [data-lens=ny]'&&MENY==='ny')return[['#nav [data-go=hjem]','Heim'],['#mods [data-lens=ny]']];return[[s]]};
 function måling(p,pr){return p.evaluate(t=>{const Z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,rot=document.querySelector('dialog[open]')||document.body;
  const vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth};
  const små=[...rot.querySelectorAll('button,a[href],input:not([type=hidden]),select,summary')].filter(vis).filter(e=>{const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&Math.min(r.width,r.height)<t.trykk-0.5&&!(e.type==='checkbox'&&e.closest('label'))}).map(e=>{const r=e.getBoundingClientRect();return((e.id?'#'+e.id:e.tagName.toLowerCase())+' «'+(e.innerText||e.getAttribute('aria-label')||e.placeholder||'').trim().replace(/\s+/g,' ').slice(0,22)+'» '+Math.round(r.width)+'×'+Math.round(r.height))});
@@ -15,11 +17,11 @@ function måling(p,pr){return p.evaluate(t=>{const Z=parseFloat(getComputedStyle
 async function køyr(pr,fn,tittel){const r={skrift:pr.terskler.skrift,ordGrense:pr.terskler.ord,roleg:pr.enhet.redusertBevegelse,id:pr.id,navn:pr.navn,runde:tittel?3:2,oppgåve:tittel||pr.oppgave.tittel,steg:[],merknad:[],sider:{},feil:[]},t0=Date.now();
  const loggFeil=p=>{p.on('pageerror',e=>r.feil.push(e.message.slice(0,140)));p.on('console',m=>m.type()==='error'&&r.feil.push(m.text().slice(0,140)))};
  const H={r,pr,
-  tap:async(p,sel,namn)=>{await p.click(sel);r.steg.push(namn||sel);await p.waitForTimeout(300)},
+  tap:async(p,sel,namn)=>{for(let[s,n]of omveg(sel)){if(MENY&&s==='#b-sok'&&!await p.isVisible('#b-sok'))s='#nav [data-sok]';await p.click(s);r.steg.push(n||namn||sel);await p.waitForTimeout(300)}},
   skriv:async(p,sel,t)=>{await p.fill(sel,t);r.steg.push('skriv «'+t+'»');await p.waitForTimeout(200)},
   mål:async(p,namn)=>{r.sider[namn]=await måling(p,pr);await p.screenshot({path:UT+pr.id+(tittel?'-r3':'')+'-'+namn+'.png'})},
-  app:async(x={})=>{const p=await mk(ctxAv(pr),{data:x.data||data,dato:x.dato||'2026-12-26T18:00:00',sprak:std(pr).sprak});await p.evaluate(s=>{JP.sett('tekst',s.tekst)},std(pr));await p.waitForTimeout(400);loggFeil(p);return p},
-  nett:async(url='',c,x={})=>{const p=await N.side({...ctxAv(pr),sprak:std(pr).sprak,lp:x.lp},url,c);loggFeil(p);if(std(pr).tekst>1)await p.evaluate(s=>JP.sett('tekst',s),std(pr).tekst);return p},
+  app:async(x={})=>{const p=await mk(ctxAv(pr),{data:x.data||data,dato:x.dato||'2026-12-26T18:00:00',sprak:std(pr).sprak});await p.evaluate(([s,m])=>{JP.sett('tekst',s.tekst);if(m)JP.sett('meny',m)},[std(pr),MENY]);await p.waitForTimeout(400);loggFeil(p);return p},
+  nett:async(url='',c,x={})=>{const p=await N.side({...ctxAv(pr),sprak:std(pr).sprak,lp:x.lp},url,c);loggFeil(p);if(std(pr).tekst>1)await p.evaluate(s=>JP.sett('tekst',s),std(pr).tekst);if(MENY)await p.evaluate(m=>window.JP?.sett('meny',m),MENY).catch(()=>{});return p},
   sjå:(v,m)=>{r.merknad.push((v?'✓ ':'✗ ')+m);return v}};
  try{r.ok=await fn(H)}catch(e){r.ok=false;r.merknad.push('✗ stoppa: '+e.message.split('\n')[0].slice(0,160)+(process.env.FEILSPOR?'\n'+e.message.slice(0,1500):''))}
  r.tid=Math.round((Date.now()-t0)/100)/10;R.push(r);console.log((r.ok?'ok  ':'FEIL')+' '+pr.navn.padEnd(15)+' '+r.steg.length+' steg · '+r.merknad.filter(x=>x[0]==='✗').length+' problem')}
@@ -106,7 +108,7 @@ await køyr(Pr('bror'),async({app,tap,mål,sjå,r})=>{const p=await app();await 
 // ---- Runde 3 (2026-12-28): heile sida, også det nye – Min konto, faner i Nissehuset, minispelaren, jukeboksen,
 // fullskjermbilete i Samlinga, stort hus, nedteljing, hjelpemiddel, kappleik og gjest som blir nissekonto.
 const T=path.join(__dirname,'..');
-const linja=p=>p.evaluate(()=>{const r=id=>document.getElementById(id).getBoundingClientRect(),h=r('b-hm'),v=['b-mus','b-sno','b-sok'].map(r);return{venstre:Math.round(h.left),høgre:Math.round(innerWidth-v[2].right),inne:[h,...v].every(x=>x.width>0&&x.left>=0&&x.right<=innerWidth+1&&x.top<80)}});
+const linja=p=>p.evaluate(()=>{const r=id=>document.getElementById(id).getBoundingClientRect(),h=r('b-hm'),v=['b-mus','b-sno','b-sok'].map(r).filter((x,i)=>i<2||x.width>0||!document.documentElement.dataset.meny);return{venstre:Math.round(h.left),høgre:Math.round(innerWidth-v[v.length-1].right),inne:[h,...v].every(x=>x.width>0&&x.left>=0&&x.right<=innerWidth+1&&x.top<80)}});
 const gjest=async(nett,namn,kode)=>{const q=await nett();await q.click('#k-gjest');await q.waitForSelector('#oppsett:not([hidden])');if(namn)await q.fill('#o-kallenavn',namn);if(kode){await q.click('#o-kodeboks summary');await q.fill('#o-kode',kode)}await q.click('#o-start');await N.inne(q);await q.waitForTimeout(500);return q};
 
 await køyr(Pr('mamma'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Mamma');const l=await linja(q);

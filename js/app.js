@@ -194,8 +194,16 @@ addEventListener('scroll',()=>root.classList.toggle('rullet',scrollY>40),{passiv
 // Ikona kjem frå merkevarepakken (fase 3, strekvariant for 24 px). Den raude detaljen har class="a".
 const IK={hjem:'<path d="M2 11L12 3L22 11H20V21H4V11Z"/><path class="a" d="M9 21V14H15V21"/>',pakk:'<path d="M4 13H20V21H4ZM4 13L2 10H6L8 13M20 13L22 10H18L16 13M12 7V12M10 10L12 12L14 10"/><circle class="a" cx="12" cy="4.5" r="2.5"/>',linse:'<path d="M4 9L7 3L11 9M3 9H21V21H3Z"/><circle class="a" cx="12" cy="15" r="3.3"/>',finn:'<path d="M9 11H3V21H17V15M7 16H12"/><circle cx="14.5" cy="8" r="5.5"/><path class="a" d="M18.5 12L22 15.5"/>',samling:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3V21M3 12H21"/><circle class="a" cx="7.5" cy="7.5" r="1.7"/><circle cx="16.5" cy="7.5" r="1.7"/><circle cx="7.5" cy="16.5" r="1.7"/><circle cx="16.5" cy="16.5" r="1.7"/>',handle:'<path d="M6 4H2V21H9M11 4H14M5 10L7 12L10 8M5 16H8"/><rect x="6" y="2" width="5" height="4" rx="1"/><path d="M15.5 8V6.5A1.5 1.5 0 0 1 18.5 6.5V8M14.5 9H19.5V11H14.5Z"/><circle cx="17" cy="16.5" r="5.6"/><path class="a" d="M11.5 17L15.5 15L18 18L22.5 16"/>'};
 const UIK=n=>`<svg class="uik" viewBox="0 0 24 24" aria-hidden="true">${{knust:'<path d="M9.8 5.5V3.9A2.2 2.2 0 0 1 14.2 3.9V5.5"/><rect x="8" y="5.4" width="8" height="3.5" rx="0.8"/><circle cx="12" cy="15.3" r="7.25"/><path class="a" d="M5.2 17.8L10 14.7L12 17.2L15.4 12.7L19.05 14"/>',reparer:'<path d="M19.8 11.6A6 6 0 0 1 13.6 13.8L7.2 20.5A2.7 2.7 0 0 1 3.4 16.7L10.2 10.2A6.1 6.1 0 0 1 16.5 2.3L13.5 5.5L18.4 10.3L21.7 7A6 6 0 0 1 19.8 11.6Z"/><path class="a" d="M5.4 18.5L6.2 17.7"/>',gjenbruk:'<path d="M2.8 10A9.3 9.3 0 0 1 19.8 6.2L21 7M21 2.5V7H17.5M21.2 14A9.3 9.3 0 0 1 4.2 17.8L3 17M3 21.5V17H6.5"/><path class="a" d="M12 15.7L8.8 12.5C6.5 10 9.8 7.3 12 10.2C14.2 7.3 17.5 10 15.2 12.5Z"/>'}[n]}</svg>`;
-const NAV=[['hjem','Hjem'],['pakk','Pakk ned'],['linse','Linse'],['finn','Finn fram'],['samling','Samling'],['handle','Handleliste']],VW=['hjem','pakk','finn','samling','handle','koder','jukeboks','verksted'];
-$('nav').innerHTML=NAV.map(([k,n])=>`<button ${k==='linse'?'data-lens="ny"':`data-go="${k}"`} class="n-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IK[k]}</svg><span>${n}</span></button>`).join('');
+// Hovedmenyen. «Som før» er standard. «Ny» (fase 15, steg 2) er Hjem · Innhold · Lister · Søk, og «Ny med linse» har Nisselinsa i midten (variant B).
+// Lister åpner handlelista, og Innhold lyser for alle sidene som ligger der. Søk ligger i bunnmenyen på mobil og i topplinja på PC.
+Object.assign(IK,{innhold:'<rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect class="a" x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/>',lister:'<path d="M10 6H21M10 12H21M10 18H21"/><path class="a" d="M3 6L4.6 7.6L7.2 4.8M3 12L4.6 13.6L7.2 10.8M3 18L4.6 19.6L7.2 16.8"/>',sok:'<circle cx="10" cy="10" r="7"/><path class="a" d="M15.5 15.5L21 21"/>'});
+const NAV={'':[['hjem','Hjem'],['pakk','Pakk ned'],['linse','Linse'],['finn','Finn fram'],['samling','Samling'],['handle','Handleliste']],ny:[['hjem','Hjem'],['innhold','Innhold'],['lister','Lister'],['sok','Søk']]},VW=['hjem','innhold','pakk','finn','samling','handle','koder','jukeboks','verksted'];
+NAV.nyB=[...NAV.ny.slice(0,2),['linse','Linse'],...NAV.ny.slice(2)];
+const menyV=()=>{const m=window.JP?.inn?.meny;return m==='ny'||m==='nyB'?m:''},NA={linse:'data-lens="ny"',sok:'data-sok aria-controls="sok" aria-expanded="false"',lister:'data-go="handle"',innhold:'data-go="innhold" data-vis="innhold pakk finn samling koder jukeboks verksted"'};
+function navAkt(){for(const b of $('nav').children)(b.dataset.vis||b.dataset.go||'').split(' ').includes(mode)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
+function navTegn(){$('nav').innerHTML=NAV[menyV()].map(([k,n])=>`<button ${NA[k]||`data-go="${k}"`} class="n-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IK[k]}</svg><span>${n}</span></button>`).join('');navAkt()}
+{const m=new URLSearchParams(location.search).get('meny');if(m!==null&&window.JP)JP.sett('meny',m==='ny'||m==='nyB'?m:'')}// ?meny=ny gir den nye menyen, til brukertester
+navTegn();
 let work=false,how='',wz=1;
 function go(v,o={}){
   if(!VW.includes(v))v='hjem';const ny=v!==mode||'work'in o&&o.work!==work,f=()=>{mode=v;line=o.line||'';room='';work=!!o.work;how='';draw();if(ny)scrollTo(0,0)};
@@ -320,7 +328,7 @@ function draw(){
   document.body.dataset.v=V;for(const s of document.querySelectorAll('.view'))s.hidden=s.dataset.v!==V;
   if(V==='jukeboks')jkHils();else jkBort?.();
   window.jvVis?.(V==='verksted');
-  for(const b of $('nav').children)b.dataset.go===V?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+  navAkt();if(V==='innhold')innhold();
   home();dests();
   const a=active();if(work&&!a)work=false;
   if(V==='pakk'){
@@ -747,6 +755,7 @@ document.addEventListener('click',e=>{
   if('close'in d)return close();if(!ready)return;
   if(d.go)go(d.go);
   else if(d.lens)lensIn(d.lens);
+  else if('sok'in d)sokVis(sok.hidden);else if(d.inn)$(d.inn==='ord'?'hm-ord':'when').click();
   else if(d.do){const[k,x]=d.do.split(':');k==='cur'?(cur=x,go('pakk',{work:true})):k==='shut'?dlg('shut',x):k==='ny'||k==='les'?(k==='ny'&&(dest='hus'),lensIn(k)):k==='gammel'?gammel():k==='pakk'&&!opne().length?startb():go(k)}
   else if(d.room){room=room===d.room?'':d.room;draw()}
   else if(d.how){how=d.how;draw();if(how==='skriv')$('q-name').focus()}
@@ -849,7 +858,8 @@ hjem:['Psst! Jeg er Tommy Tomte 😏','<p>I 300 år har jeg gjemt julepynten for
 pakk:['Pakk ned, og ikke jukse!','<ol><li>Trykk <b>Start en ny eske</b>.</li><li>Legg tingene oppi. Jeg teller!</li><li>Trykk <b>Lukk eska</b>, og skriv koden på eska med tusj. Stor skrift, takk. Nissebriller er små.</li></ol>'],
 finn:['Hvor ble det av …?','<p>Skriv hva du leter etter, for eksempel <b>stjerne</b>. Jeg sladrer om hvilken eske det ligger i, og hvor eska står.</p><p>Fant du det? Trykk <b>Funnet</b>. Og nei, det var ikke jeg som gjemte det.</p>'],
 samling:['Skattkammeret!','<p>Trykk på en ting for å endre navn, rom, antall eller tilstand. Ødelagt? Jeg var ikke der. Ærlig!</p><p><b>Ta bilde</b> åpner Nisselinsa. Den ser nesten like mye som meg.</p>'],
-handle:['Handlelista (ikke ønskelista!)','<p>Her havner det som er ødelagt, borte eller trenger reparasjon, pluss det dere skriver selv.</p><p>Prøv å fikse før dere kjøper nytt. Trykk <b>Fikset</b> eller <b>Funnet</b>, eller <b>Del lista</b>.</p>'],
+innhold:['Alt samlet','<p>Her ligger alt appen kan, sortert i områder. Trykk på det du vil bruke.</p><p>Nisselinsa har den store, røde knappen.</p>'],
+  handle:['Handlelista (ikke ønskelista!)','<p>Her havner det som er ødelagt, borte eller trenger reparasjon, pluss det dere skriver selv.</p><p>Prøv å fikse før dere kjøper nytt. Trykk <b>Fikset</b> eller <b>Funnet</b>, eller <b>Del lista</b>.</p>'],
 jukeboks:['Rock and roll, nissestil!','<p>Trykk på en sang i spilleren øverst, så henter jukeboksen plata. Trykker du på sangen som spiller, blir det pause.</p><p>Dra sidelengs for å snu jukeboksen, og knip for å zoome inn på platespilleren. Knappene på jukeboksen virker også. Teksten står på skjermen, så alle kan synge med. Jeg synger høyest. Og falskest.</p>'],
 verksted:['Snekkernissen på jobb!','<p>Velg en av de tre snølyktene. Trykk på et steg for å åpne det, og kryss av når du er ferdig. Jeg husker hvor langt du har kommet.</p><p><b>Tips:</b> Trykk på tegningen fra byggeboken, så blir den større.</p>'],
 koder:['Hemmelige nissekoder','<p>Skriv koden på eska med tusj, eller skriv ut merkelapper med QR-kode.</p><p>Skann koden neste jul, så ser du hva som er i eska uten å åpne den. Nissemagi!</p>']};
@@ -899,9 +909,11 @@ $('ml-f').onsubmit=async e=>{e.preventDefault();const t=$('ml-t').value.trim();
  catch{$('ml-feil').textContent='Fikk ikke sendt meldingen. Sjekk nettet og prøv igjen.'}finally{b.disabled=false}};
 
 // ---- Søk i hele appen (topplinja)
-const SIDER=[['hjem','Hjem','Forsiden'],['pakk','Pakk ned','Legg pynten i esker'],['finn','Finn fram','Finn pynten igjen'],['samling','Samlingen','All pynten deres'],['handle','Handlelista','Det som er ødelagt, borte eller skal kjøpes'],['koder','Koder og QR','Merkelapper og tusjkoder til eskene'],['verksted','Juleverkstedet','Snølykter steg for steg']];
+const SIDER=[['hjem','Hjem','Forsiden'],['pakk','Pakk ned','Legg pynten i esker'],['finn','Finn fram','Finn pynten igjen'],['samling','Samlingen','All pynten deres'],['handle','Handlelista','Det som er ødelagt, borte eller skal kjøpes'],['koder','Koder og QR','Merkelapper og tusjkoder til eskene'],['verksted','Juleverkstedet','Snølykter steg for steg'],['innhold','Innhold','Alt appen kan, samlet i områder']];
+// Moduler fra registeret, på navn og søkeord i begge målformer. Hver side vises bare én gang.
+const modTreff=(q,v)=>{const har=new Set(v.map(x=>x[0])),nn=window.JP?.inn?.sprak==='nn',o=[];for(const m of window.MODULER?.finn(q)||[]){const k='v:'+m.side;if(m.status!=='aktiv'||!m.side||m.side==='hjem'||har.has(k))continue;har.add(k);o.push([k,'<span translate="no">'+esc(nn?m.nn:m.nb)+'</span>',(SIDER.find(x=>x[0]===m.side)||[])[1]||''])}return o};
 const sok=$('sok'),sq=$('s-q');
-function sokVis(vis){sok.hidden=!vis;$('b-sok').setAttribute('aria-expanded',vis);if(vis){sq.focus();sokTegn()}}
+function sokVis(vis){sok.hidden=!vis;$('b-sok').setAttribute('aria-expanded',vis);document.querySelector('#nav [data-sok]')?.setAttribute('aria-expanded',vis);if(vis){sq.focus();sokTegn()}}
 $('b-sok').onclick=()=>sokVis(sok.hidden);sq.oninput=()=>sokTegn();
 sq.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('s-res').querySelector('button')?.click()}};
 function sokTegn(){const q=sq.value.trim().toLowerCase(),r=$('s-res'),T=s=>window.JP?JP.t(s):s,m=(...a)=>a.some(x=>x&&(String(x).toLowerCase().includes(q)||String(T(x)).toLowerCase().includes(q)));
@@ -913,7 +925,7 @@ function sokTegn(){const q=sq.value.trim().toLowerCase(),r=$('s-res'),T=s=>windo
  grp('Handlelista',vals('shop').filter(s=>m(s.text)).map(s=>['h:'+s.id,esc(s.text),'På handlelista']));
  const v=[...SIDER.filter(([,a,b])=>m(a,b)).map(([k,a,b])=>['v:'+k,a,b]),...(m('hjelpemidler','tekststørrelse','kontrast','opplesing','språk','nynorsk','bokmål','musikk','snø')?[['x:hm','Hjelpemidler','Tekststørrelse, kontrast, opplesing og språk']]:[]),...(m('tommy','hjelp','feil')?[['x:tommy','Spør Tommy','Hjelp til siden du er på']]:[]),...(window.tommyEkstra?.sider||[]).filter(([,a,b])=>m(a,b))];
  const f=[...HJELP,...(window.tommyEkstra?.faq||[])].filter(([,q2,a])=>m(q2,a.replace(/<[^>]+>/g,''))).map(([k,q2])=>['f:'+k,q2,'Hjelp fra Tommy Tomte']);
- grp('Sider og hjelp',[...v,...f]);
+ grp('Sider og hjelp',[...v,...modTreff(q,v),...f]);
  r.innerHTML=g.join('')||`<p class="tom">Fant ingenting som passer «${esc(sq.value.trim())}». Prøv et annet ord, eller spør Tommy.</p>`}
 $('s-res').onclick=e=>{const k=e.target.closest('[data-s]')?.dataset.s;if(!k)return;const[t,id]=[k.slice(0,1),k.slice(2)];sokVis(false);
  if(t==='i'||t==='b'){const o=t==='i'?D.items.get(id):D.boxes.get(id);$('q').value=t==='i'?o?.name||'':bn(o||{});drawn='';go('finn')}
@@ -923,7 +935,7 @@ function les(t){if(!tale)return;tale.cancel();const u=new SpeechSynthesisUtteran
 // Meldingen under «Les opp» vises bare når noe mangler
 function stemmeInfo(){const li=$('hm-li');li.hidden=false;if(!tale){li.textContent='Nettleseren din kan ikke lese opp tekst.';$('hm-les').disabled=true;return}const v=tale.getVoices().find(x=>/^n[bon]/i.test(x.lang));li.hidden=!!v;li.textContent=v?'':'Fant ingen norsk stemme på enheten. Opplesingen kan høres utenlandsk ut.'}
 if(tale)tale.onvoiceschanged=stemmeInfo;
-function hmSync(){const I=window.JP?.inn||{};document.querySelectorAll('#hm-sprak [data-sprak]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sprak===(I.sprak||'nb')));document.querySelectorAll('#hm-tekst [data-tekst]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tekst===+(I.tekst||1)));$('hm-kontrast').checked=!!I.kontrast;$('hm-rolig').checked=!!I.rolig}
+function hmSync(){const I=window.JP?.inn||{};document.querySelectorAll('#hm-sprak [data-sprak]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sprak===(I.sprak||'nb')));document.querySelectorAll('#hm-tekst [data-tekst]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tekst===+(I.tekst||1)));document.querySelectorAll('#hm-meny [data-meny]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.meny===menyV()));$('hm-kontrast').checked=!!I.kontrast;$('hm-rolig').checked=!!I.rolig}
 function visHm(){hmSync();stemmeInfo();const n=need().length+extra().length;$('hm-hn').hidden=!n;$('hm-hn').innerHTML=n+'<span class="vh"> å skaffe</span>';$('hm').showModal()}
 $('b-hm').onclick=visHm;$('hm-x').onclick=()=>$('hm').close();$('hm-nedt').onclick=()=>$('when').click();
 function visOrd(){const o=OB(),s=o.st;$('ord-treff').textContent=s.n?`Linsa traff riktig navn på ${s.rett} av ${s.n} ting (${Math.round(s.rett/s.n*100)}\u00a0%).${s.alt?` ${s.alt} til ble valgt blant forslagene hennes.`:''}`:'Ingen tall ennå. Godkjenn noen funn fra Nisselinsa, så ser du her hvor ofte linsa treffer.';
@@ -934,6 +946,14 @@ $('ord-f').onsubmit=e=>{e.preventDefault();const f=$('ord-fra').value.trim(),t=$
 $('hm').addEventListener('click',e=>{const m=$('hm'),r=m.getBoundingClientRect();if(e.target===m&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))return m.close();if(e.target.closest('[data-lukk]'))m.close()},true);$('hm').onclose=()=>{tale?.cancel()};
 $('hm-sprak').onclick=e=>{const v=e.target.closest('[data-sprak]')?.dataset.sprak;if(v&&window.JP){JP.sett('sprak',v);hmSync()}};
 $('hm-tekst').onclick=e=>{const v=e.target.closest('[data-tekst]')?.dataset.tekst;if(v&&window.JP){JP.sett('tekst',+v);hmSync();if(sno)size()}};
+$('hm-meny').onclick=e=>{const v=e.target.closest('[data-meny]')?.dataset.meny;if(v!=null&&window.JP){JP.sett('meny',v);hmSync()}};
+addEventListener('jp-tilpass',e=>{const k=e.detail.k;if(!k||k==='meny')navTegn();if((!k||k==='sprak')&&mode==='innhold')innhold()});
+// Innhold (N01): områdene og modulene fra registeret. Bare aktive moduler med en side eller en handling vises,
+// og et område kommer først med når den første modulen der er aktiv. Nisselinsa har en stor knapp i Pynt og lager.
+const IHA={K03:'data-lens="ny"',K10:'data-lens="les"',K14:'data-inn="ord"',K16:'data-inn="nedt"'};
+function innhold(){const M=window.MODULER;if(!M)return;const nn=window.JP?.inn?.sprak==='nn',N=m=>`<span translate="no">${esc(nn?m.nn:m.nb)}</span>`;
+  $('omr').innerHTML=M.OMR.filter(o=>o.innhold).map(o=>{const l=M.iOmr(o.id).filter(m=>m.status==='aktiv'&&(m.side||IHA[m.id]));if(!l.length)return'';
+    return`<section aria-labelledby="omr-${o.id}"><h2 id="omr-${o.id}" translate="no">${esc(nn?o.nn:o.nb)}</h2>${o.id==='P'?`<button type="button" class="go o-linse" data-lens="ny"><svg viewBox="0 0 24 24" aria-hidden="true">${IK.linse}</svg>${N(M.mod('K03'))}</button>`:''}${l.map(m=>`<button type="button" class="m-u" ${IHA[m.id]||`data-go="${m.side}"`}><span class="m-tx">${N(m)}</span></button>`).join('')}</section>`}).join('')}
 $('hm-kontrast').onchange=e=>window.JP?.sett('kontrast',e.target.checked);
 const snoNa=()=>snow(!document.documentElement.classList.contains('rolig')&&(LS.get('sno')?LS.get('sno')==='1':!calm()));
 $('hm-rolig').onchange=e=>{window.JP?.sett('rolig',e.target.checked);snoNa()};
@@ -941,8 +961,8 @@ $('hm-null').onclick=()=>{window.JP?.null();hmSync();snoNa()};
 $('hm-les').onclick=()=>les(document.querySelector('.view:not([hidden])')?.innerText||'');$('hm-stopp').onclick=()=>{tale?.cancel();$('hm-stopp').hidden=true};
 let tmRull;addEventListener('scroll',()=>{if(!tmP.hidden)return;tmB.classList.add('unna');clearTimeout(tmRull);tmRull=setTimeout(()=>tmB.classList.remove('unna'),900)},{passive:true});
 // felles: Escape og trykk utenfor lukker Tommy og søket; Tommy i snakkeboblene åpner hjelpen hans
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!tmP.hidden){tmVis(false);tmB.focus()}if(!sok.hidden){sokVis(false);$('b-sok').focus()}});
-document.addEventListener('click',e=>{if(e.target.closest('.say img')){tmVis(true);return}if(!tmP.hidden&&!e.target.closest('#tm,#tommy'))tmVis(false);if(!sok.hidden&&!e.target.closest('#sok,#b-sok'))sokVis(false)});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!tmP.hidden){tmVis(false);tmB.focus()}if(!sok.hidden){sokVis(false);($('b-sok').getClientRects().length?$('b-sok'):document.querySelector('#nav [data-sok]')||$('b-sok')).focus()}});
+document.addEventListener('click',e=>{if(e.target.closest('.say img')){tmVis(true);return}if(!tmP.hidden&&!e.target.closest('#tm,#tommy'))tmVis(false);if(!sok.hidden&&!e.target.closest('#sok,#b-sok,[data-sok]'))sokVis(false)});
 const hot=window.claude?.hot;hot?.snapshot(()=>({mode,work,how,wz,room,cur,drawn,edit,bk,lm,lens:$('lens').open,v:Object.fromEntries(F.map(k=>[k,/checkbox|radio/.test($(k).type)?$(k).checked:$(k).value]))}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
