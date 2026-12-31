@@ -3,6 +3,26 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 19 – 2026-12-31 (Hjem som julehub, ny meny som standard)
+Versjon: Den nye menyen er standard. Hjem har fliser for Nisselinsa og de sju områdene, og Innhold viser planlagte moduler med «Kommer».
+
+| Meny | Oppgaver | Steg i alt |
+|---|---|---|
+| Ny (standard) | 95 ✓ · 0 ✗ | 131 |
+| Ny med linse | 95 ✓ · 0 ✗ | 127 |
+| Som før (`MENY=gammel`) | 95 ✓ · 0 ✗ | 121 |
+
+`npm test`: 401 ok, 0 feil.
+
+### Funn
+- ✅ **M (prosjekteier):** Forsiden var dominert av pakking og pynt, og Juleverkstedet, Jukeboksen og det planlagte var vanskelig å finne. Hjem viser nå alle sju områdene, og karusellen har kort for Jukeboksen og Juleverkstedet.
+- ✅ **L (alle på nynorsk):** «Juleverkstedet», «allsang», «byggeprosjekter» og «materialer» ble ikke oversatt. Nå står det «Juleverkstaden», «allsong», «byggeprosjekt» og «material».
+- ✅ **L (Bestefar, test):** Med største skrift treffer testens museklikk feil sted på små avkryssingsbokser, fordi hele siden er zoomet. Testen sjekker nå at ingenting dekker boksen, og sender trykket rett til den. For ekte trykk er det ingen feil.
+
+### Gjenstår
+- 💬 Skal planlagte moduler vises for alle, eller bare når man ber om det? I dag vises de alltid, med «Kommer».
+- ⏳ L: Ingen fast sidelist på nettbrett og PC ennå.
+
 ## Runde 18 – 2026-12-31 (Ny hovedmeny bak en bryter)
 Versjon: Meny › Sideinnstillinger › Hovedmeny har tre valg:
 - «Som før» er standard.

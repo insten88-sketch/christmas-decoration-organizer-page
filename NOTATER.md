@@ -68,6 +68,21 @@ Steg 2 (laget 2026-12-31): ny hovedmeny bak en bryter i Meny › Sideinnstilling
 
 Ikke laget ennå: fast sidelist på nettbrett og PC, og en brukertest med ekte mennesker (se F15-06, kapittel 11).
 
+Steg 3 (laget 2026-12-31): Hjem viser hele julehuben, og den nye menyen er standard.
+- **Bakgrunn:** Prosjekteier så bare den gamle menyen, og forsiden var dominert av pakking og pynt. Juleverkstedet, Jukeboksen og det som er planlagt, ble borte.
+- **Ny meny er standard:** Hjem · Innhold · Lister · Søk. «Som før» og «Ny med linse» er fortsatt valg under Meny › Sideinnstillinger › Hovedmeny.
+- **Hjem** har én flis for Nisselinsa og én for hvert av de sju områdene:
+  - Under navnet står det som finnes, eller «Kommer: …» når området bare har planlagte moduler.
+  - Et område med én side går rett dit: Musikk og moro → Jukeboksen, Verksted → Juleverkstedet.
+  - De andre åpner Innhold ved riktig område, med fokus på overskriften.
+  - Med «Som før» ser Hjem ut som før.
+- **Karusellen** på Hjem har fått to nye kort: Jukeboksen og Juleverkstedet.
+- **Innhold** viser alle sju områdene med ikon:
+  - Planlagte moduler står med merket «Kommer». De kan ikke åpnes ennå, men et trykk gir en kort melding.
+  - Nærmiljø har ingen planlagte moduler, så der står ideene med merket «Idé».
+- **Registeret:** K27 heter nå «Jukeboksen og julesanger», så Jukeboksen er lett å finne.
+- **Tester:** Eldre tester kjører med menyen som før (`meny:'std'` i `tester/h.js` og `tester/nett.js` gir appens egen standard). Tomte-familien kjører med den nye menyen som standard. `MENY=gammel` gir menyen som før, og `MENY=nyB` gir linsa i midten.
+
 ## Kostnadsmoduler (notert 2026-12-29)
 
 En kostnadsmodul koster penger å lage eller drive. Ingen kostnadsmodul settes i gang før prosjekteieren har godkjent kostnaden.

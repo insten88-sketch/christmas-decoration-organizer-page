@@ -416,3 +416,14 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 .omr section{border:1px solid var(--line);border-radius:14px;background:var(--soft);overflow:hidden}.omr h2{margin:0;padding:14px 14px 8px;font-size:19px}
 .omr .m-u{border-top:1px solid var(--line)}.omr .m-u::after{content:'›';margin-left:auto;font-size:22px;line-height:1;color:var(--mut)}
 .omr .o-linse{display:flex;width:calc(100% - 28px);margin:2px 14px 14px;min-height:52px;gap:10px;justify-content:center}.o-linse svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Hjem som julehub (ny meny): Nisselinsa og de sju områdene */
+.mods.hub{grid-template-columns:repeat(4,1fr);max-width:980px}.mods.hub button{min-height:48px}
+.h-ik{display:grid;place-items:center;width:88px;aspect-ratio:1;margin:0 auto 8px;border-radius:24%;background:var(--soft);border:1px solid var(--line);box-shadow:0 8px 14px #0002;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.h-ik svg{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.h-ik .a{stroke:var(--ika)}
+.h-linse .h-ik{background:var(--red,#b3202a);color:#fff}.h-linse .h-ik .a{stroke:#fff}
+@media(hover:hover){.mods.hub button:hover .h-ik{transform:translateY(-6px) rotate(-3deg)}}
+@media(max-width:560px){.mods.hub{grid-template-columns:1fr 1fr}.h-ik{width:76px}.h-ik svg{width:42px;height:42px}}
+.kar-ik{width:min(calc(var(--kt)*1.6),84px);height:min(calc(var(--kt)*1.6),84px);flex:none;padding:14px;border-radius:24%;background:var(--soft);border:1px solid var(--line);color:inherit;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.kar-ik .a{stroke:var(--ika)}
+.omr section{scroll-margin-top:96px}.omr h2{display:flex;align-items:center;gap:10px}.omr h2 svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.omr h2 .a{stroke:var(--ika)}.omr h2:focus{outline:none}
+.omr .m-kom{color:var(--mut)}.omr .m-kom::after{content:none}
+.m-chip{margin-left:auto;font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:var(--bg,transparent);color:var(--mut)}

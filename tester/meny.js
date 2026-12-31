@@ -1,17 +1,32 @@
-// Ny hovedmeny (fase 15, steg 2): «Som før» er standard. «Ny» er Hjem · Innhold · Lister · Søk, og «Ny med linse» har Nisselinsa i midten.
+// Hovedmenyen (fase 15, steg 2 og 3): «Ny» er standard, og Hjem viser Nisselinsa og alle sju områda. «Som før» er eit val. «Ny» er Hjem · Innhold · Lister · Søk, og «Ny med linse» har Nisselinsa i midten.
 (async()=>{const{b,mk,ok}=await require('./h.js')(),data=require('./data.js');const S=(p,f,a)=>p.evaluate(f,a),T=p=>S(p,()=>[...document.querySelectorAll('#nav button')].filter(b=>b.getClientRects().length).map(b=>b.textContent+(b.hasAttribute('aria-current')?'*':'')).join(' · '));
 const mob={viewport:{width:390,height:844},hasTouch:true,isMobile:true};
-let p=await mk(mob,{data,sprak:'nn'});await p.waitForTimeout(800);
-ok('standard er menyen som før, med søk i topplinja',await T(p)==='Heim* · Pakk ned · Linse · Finn fram · Samling'&&await S(p,()=>!document.documentElement.dataset.meny&&document.getElementById('b-sok').getClientRects().length>0));
+let p=await mk(mob,{data,sprak:'nn',meny:'std'});await p.waitForTimeout(800);
+const HUB=()=>S(p,()=>[...document.querySelectorAll('#mods button')].map(b=>b.querySelector('b').textContent).join(' · '));
+ok('standard er den nye menyen: Heim · Innhald · Lister · Søk',await T(p)==='Heim* · Innhald · Lister · Søk'&&await S(p,()=>document.documentElement.dataset.meny==='ny'));
+ok('Heim viser Nisselinsa og alle sju områda: '+await HUB(),await HUB()==='Nisselinsa · Pynt og lager · Plan og gåver · Mat og bakst · Musikk og moro · Verkstad · Familie og minne · Nærmiljø');
+ok('område utan noko ferdig seier kva som kjem',await S(p,()=>[...document.querySelectorAll('#mods small')].some(x=>x.textContent==='Kjem: Julemat, Julebakst')));
+ok('karusellen har Jukeboksen og Juleverkstaden',await S(p,()=>{const t=document.getElementById('kar-spor').innerText;return t.includes('Jukeboksen')&&/Juleverksta(d|den)/.test(t)}));
+await p.click('#mods [data-go=jukeboks]');await p.waitForTimeout(300);ok('Musikk og moro opnar Jukeboksen',await S(p,()=>document.body.dataset.v==='jukeboks'));
+await S(p,()=>go('hjem'));await p.waitForTimeout(200);await p.click('#mods [data-go=verksted]');await p.waitForTimeout(300);ok('Verkstad opnar Juleverkstaden',await S(p,()=>document.body.dataset.v==='verksted'));
+await S(p,()=>go('hjem'));await p.waitForTimeout(200);await p.click('#mods [data-omr=M]');await p.waitForTimeout(400);
+ok('Mat og bakst opnar Innhald ved området, med fokus på overskrifta',await S(p,()=>document.body.dataset.v==='innhold'&&document.activeElement?.id==='omr-M'));
+ok('planlagde modular står med «Kjem» og kan ikkje opnast',await S(p,()=>{const l=[...document.querySelectorAll('#omr-M ~ .m-kom')];return l.length===2&&l.every(b=>b.getAttribute('aria-disabled')==='true'&&b.querySelector('.m-chip').textContent==='Kjem')}));
+await p.locator('#omr-M ~ .m-kom').first().scrollIntoViewIfNeeded();await p.locator('#omr-M ~ .m-kom').first().dispatchEvent('click');await p.waitForTimeout(400);{const t=await S(p,()=>document.getElementById('toast').textContent);ok('trykk på ein planlagd modul gir ei kort melding: '+t,/^Julemat (kjem|kommer) snart/.test(t))}
+ok('Nærmiljø viser idear når ingenting er planlagt',await S(p,()=>[...document.querySelectorAll('#omr-N ~ .m-kom .m-chip')].length===3&&document.querySelector('#omr-N ~ .m-kom .m-chip').textContent==='Idé'));
+await S(p,()=>go('hjem'));await p.waitForTimeout(200);await p.click('#mods [data-lens=ny]');await p.waitForTimeout(400);ok('Nisselinsa-flisa opnar linsa',await S(p,()=>document.getElementById('lens').open));
+await S(p,()=>document.getElementById('lens').close());await p.waitForTimeout(250);
 await p.click('#b-hm');await p.waitForTimeout(250);
-ok('menyen har valget Hovudmeny med Som før markert',await S(p,()=>document.getElementById('hm-ml').textContent==='Hovudmeny'&&[...document.querySelectorAll('#hm-meny button')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')).join()==='Som før*,Ny,Ny med linse'));
+ok('menyen har valget Hovudmeny med Ny markert',await S(p,()=>document.getElementById('hm-ml').textContent==='Hovudmeny'&&[...document.querySelectorAll('#hm-meny button')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')).join()==='Som før,Ny*,Ny med linse'));
+await p.click('#hm-meny [data-meny=""]');await p.waitForTimeout(250);
+ok('Som før gir den gamle menyen, med søk i topplinja og pynt-flisene på Heim',await T(p)==='Heim* · Pakk ned · Linse · Finn fram · Samling'&&await S(p,()=>!document.documentElement.dataset.meny&&document.getElementById('b-sok').getClientRects().length>0&&!document.getElementById('mods').classList.contains('hub')&&document.querySelectorAll('#mods img').length===6));
 await p.click('#hm-meny [data-meny=ny]');await p.waitForTimeout(200);await p.click('#hm-x');await p.waitForTimeout(250);
 ok('Ny gir Heim · Innhald · Lister · Søk, og søket forsvinn frå topplinja på mobil',await T(p)==='Heim* · Innhald · Lister · Søk'&&await S(p,()=>document.documentElement.dataset.meny==='ny'&&!document.getElementById('b-sok').getClientRects().length));
 ok('knappane nedst er minst 48 px høge og har tekst',await S(p,()=>[...document.querySelectorAll('#nav button')].every(b=>b.getBoundingClientRect().height>=48&&b.querySelector('span').textContent.trim())));
 await p.click('#nav [data-go=innhold]');await p.waitForTimeout(400);
 const omr=await S(p,()=>[...document.querySelectorAll('#omr h2')].map(h=>h.textContent).join(' · '));
-ok('Innhald viser bare områda som har noko i seg: '+omr,omr==='Pynt og lager · Plan og gåver · Musikk og moro · Verkstad');
-ok('namna kjem frå registeret i rett målform',await S(p,()=>{const t=document.getElementById('omr').innerText;return['Samlinga','Eskjer','Merkelappar til eskjer','Julesongar','Juleverkstad','Nedteljing og merkedagar'].every(x=>t.includes(x))&&!/lagar|Juleverksted/.test(t)}));
+ok('Innhald viser alle sju områda: '+omr,omr==='Pynt og lager · Plan og gåver · Mat og bakst · Musikk og moro · Verkstad · Familie og minne · Nærmiljø');
+ok('namna kjem frå registeret i rett målform',await S(p,()=>{const t=document.getElementById('omr').innerText;return['Samlinga','Eskjer','Merkelappar til eskjer','Jukeboksen og julesongar','Juleverkstad','Nedteljing og merkedagar'].every(x=>t.includes(x))&&!/lagar|Juleverksted/.test(t)}));
 ok('Nisselinsa har ein stor raud knapp først i Pynt og lager',await S(p,()=>{const k=document.querySelector('#omr-P + .o-linse');return!!k&&k.classList.contains('go')&&k.dataset.lens==='ny'&&k.getBoundingClientRect().height>=48}));
 ok('Innhald er markert i menyen',(await T(p)).includes('Innhald*'));
 // Kvar modul leier til rett side
@@ -41,13 +56,13 @@ ok('valet blir hugsa etter omlasting',await T(p)!==''&&(await T(p)).startsWith('
 await S(p,()=>JP.sett('sprak','nb'));await S(p,()=>go('innhold'));await p.waitForTimeout(300);
 ok('på bokmål står det Hjem · Innhold, Samlingen og Pynt og lager',(await T(p)).startsWith('Hjem · Innhold*')&&await S(p,()=>{const t=document.getElementById('omr').innerText;return t.includes('Samlingen')&&t.includes('Juleverksted')&&!t.includes('Samlinga')}));
 await S(p,()=>JP.sett('sprak','nn'));await p.waitForTimeout(200);ok('tilbake til nynorsk teiknar Innhald på nytt',await S(p,()=>document.getElementById('omr').innerText.includes('Samlinga')));
-await S(p,()=>JP.null());await p.waitForTimeout(200);ok('«Tilbakestill» gir menyen som før',(await T(p)).startsWith('Heim · Pakk ned · Linse'));
+await S(p,()=>JP.null());await p.waitForTimeout(200);ok('«Tilbakestill» gir den nye menyen',(await T(p)).replace(/\*/g,'').startsWith('Heim · Innhald · Lister'));
 await p.context().close();
 // PC: søket står i topplinja, ikkje i menyen
-p=await mk({viewport:{width:1280,height:800}},{data,sprak:'nn'});await p.waitForTimeout(700);await S(p,()=>JP.sett('meny','ny'));await p.waitForTimeout(200);
+p=await mk({viewport:{width:1280,height:800}},{data,sprak:'nn',meny:'std'});await p.waitForTimeout(700);await S(p,()=>JP.sett('meny','ny'));await p.waitForTimeout(200);
 ok('på PC er menyen Heim · Innhald · Lister, og søket står i topplinja',await T(p)==='Heim* · Innhald · Lister'&&await S(p,()=>document.getElementById('b-sok').getClientRects().length>0));
 await p.context().close();
 // Lenke til brukartestar: ?meny=ny
-p=await mk(mob,{data,sprak:'nn',hash:'?meny=ny'});
+p=await mk(mob,{data,sprak:'nn',meny:'std',hash:'?meny=ny'});
 await p.waitForTimeout(700);ok('lenka ?meny=ny slår på den nye menyen',(await T(p)).startsWith('Heim* · Innhald'));await p.context().close();
 await b.close()})();

@@ -7,7 +7,7 @@ ok('K01–K64 og N01–N07 står én gang hver, og ingen andre',ids.length===71&
 ok('sju innholdsområder i fast rekkefølge, pluss fast ramme og felles verktøy',M.OMR.map(o=>o.id).join('')==='PAMUVFNRX'&&M.OMR.filter(o=>o.innhold).length===7&&M.OMR.map(o=>o.nb).slice(0,7).join(' · ')==='Pynt og lager · Plan og gaver · Mat og bakst · Musikk og moro · Verksted · Familie og minner · Nærmiljø');
 const O=new Set(M.OMR.map(o=>o.id));ok('hvert kort hører til ett kjent område',M.MOD.every(m=>O.has(m.omr)));
 ok('hvert område og hvert kort har navn på bokmål og nynorsk',[...M.OMR,...M.MOD].every(m=>typeof m.nb==='string'&&m.nb.trim()&&typeof m.nn==='string'&&m.nn.trim()));
-ok('nynorskformene er ulike der ordet skal bøyes',M.navn('K05','nn')==='Samlinga'&&M.navn('K29','nn')==='Juleverkstad'&&M.navn('K27','nn')==='Julesongar'&&M.OMR.find(o=>o.id==='A').nn==='Plan og gåver');
+ok('nynorskformene er ulike der ordet skal bøyes',M.navn('K05','nn')==='Samlinga'&&M.navn('K29','nn')==='Juleverkstad'&&M.navn('K27','nn')==='Jukeboksen og julesongar'&&M.OMR.find(o=>o.id==='A').nn==='Plan og gåver');
 ok('status er aktiv, planlagt, pause eller kandidat',M.MOD.every(m=>['aktiv','planlagt','pause','kandidat'].includes(m.status)));
 ok('K01–K29 er aktive, K30–K52 planlagt, Engelsk (K47) på pause, K53–K64 kandidater',
  K.slice(0,29).every(k=>M.mod(k).status==='aktiv')&&K.slice(29,52).filter(k=>k!=='K47').every(k=>M.mod(k).status==='planlagt')&&M.mod('K47').status==='pause'&&K.slice(52).every(k=>M.mod(k).status==='kandidat'));
