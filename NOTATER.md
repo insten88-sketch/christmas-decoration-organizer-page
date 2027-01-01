@@ -262,7 +262,7 @@ Alt ligger under **Min konto › Hjemmet**.
   - Nettleseren spør om lov første gang. Har man alt sagt ja og feltet er tomt, leter appen av seg selv.
   - Er man fortsatt hjemme når man lager hus nummer to, foreslår appen ikke hjemmeadressen på det nye huset.
   - Bare punktet (fem desimaler) og søkeavstanden sendes. Posisjonen lagres ikke. Det står i personvernerklæringen.
-- **Rediger huset:** eieren kan endre navn og adresse. Husnummeret kommer fram på et skilt ved døra. **Krever en databaseendring** («Endring 2027-01-01» i `konto/supabase.sql`): uten den svarer databasen nei når man lagrer.
+- **Rediger huset:** eieren kan endre navn og adresse. Husnummeret kommer fram på et skilt ved døra. Databasen ble åpnet for det 2027-01-01 («Endring 2027-01-01» i `konto/supabase.sql`).
 - **Alle i huset:** alle medlemmene står som frilagte helfigurnisser i snøen foran huset, med garderoben på, eieren først. Trykk på en, så beveger den seg og sier noe. Den som ikke har valgt nisse, står som en silhuett. Andre hjem viser små portretter. Det samme vises når huset åpnes stort.
 - **Modellene** (`konto/hus3d.js`): kledning, grunnmur og hjørnebord, tykke tak med snø, istapper og lyslenker, pipe med røyk, sprosser og skodder i vinduene, takark, gjenstander rundt huset (julenek, ski, lykter, snømann) og myk skygge. Hvert bilde tegnes på 1–10 millisekunder, og bare mens huset er synlig.
 - Bildene `nisse-0X-…-fri-252x350.webp` er helfigurene uten bakgrunn (til sammen 108 kB). De vises alltid på lys snø.

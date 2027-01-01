@@ -24,9 +24,9 @@ Versjon: Eieren kan rette navn og adresse på huset, og appen kan foreslå gate 
 - 🔧 **L (visuell sjekk):** Husene hadde noen feil etter oppgraderingen: takutstikk uten underside, lafteknuter oppå snøen, et takark som stakk gjennom mønet, og hvitt hus og snø som forsvant på lys bakgrunn. Alt er rettet, og testen sjekker alle seks husene hele veien rundt.
 - 🔧 **L (test, ikke appen):** Menysjekken i innloggingstesten feilet én gang mens tre testløp gikk samtidig. Den lot seg ikke gjenskape: ni nye forsøk og 24 målinger, også med en åtte ganger tregere prosessor, var riktige. Testen venter nå til skuffen er helt inne, og sier hva som er galt hvis den feiler igjen.
 - 🔧 **L (Bestefar, test, ikke appen):** «Finn juleverkstedet» feilet igjen under full last, som i runde 22. Siden bytter i en overgang, og testen ventet bare 300 ms. Byttet tok opptil 169 ms med åtte ganger tregere prosessor, så på en travel maskin kan det bli for knapt. Testen venter nå til siden er framme.
+- ✅ **Databasen:** Åpnet 2027-01-01, så eieren kan lagre nytt navn og ny adresse («Endring 2027-01-01» i `konto/supabase.sql`).
 
 ### Gjenstår
-- 💬 **Databaseendring:** Eieren kan ikke lagre nytt navn eller ny adresse før databasen tillater det. Linja står under «Endring 2027-01-01» i `konto/supabase.sql` og venter på godkjenning.
 - ⏳ **L (visuell sjekk, 320 px):** Overskriften «Nissekontoen din» støter mot lukkeknappen på de smaleste telefonene. Det var slik fra før.
 - 💬 Appen vet bare hvem som er eier og medlem, ikke hvem som bor i huset og hvem som bare er knyttet til det. Se «Huset» i NOTATER.md.
 

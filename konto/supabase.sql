@@ -177,7 +177,7 @@ create policy "hjemmets kappleik" on public.kappleik for all to authenticated
 -- alter table public.hjem add column if not exists hus text check (hus in ('bolig1','bolig2','hytte1','hytte2','smaa1','smaa2'));
 -- grant update (hus) on public.hjem to authenticated;
 
--- Endring 2027-01-01: eieren kan rette navnet og adressen på hjemmet. IKKE kjørt ennå: venter på godkjenning fra prosjekteier.
+-- Endring 2027-01-01: eieren kan rette navnet og adressen på hjemmet (kjørt som migrering)
 -- grant update (navn, adresse) on public.hjem to authenticated;
 
 -- ---- Meld fra (runde 11, kjørt som migrering 2026-12-29): feil, avvik, forslag og annet fra hovedmenyen ----
