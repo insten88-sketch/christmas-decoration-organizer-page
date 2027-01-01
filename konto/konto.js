@@ -21,6 +21,51 @@ const NISSER=[
  ['leo','Leo','Barn','nisse-06-barn','m']];
 // Kjønn per nisse. Valgt kjønn løfter fram nissene som passer.
 const KJ=Object.fromEntries(NISSER.map(n=>[n[0],n[4]]));
+// Profilen til hver nisse, fra karakterarket (fase 5). Hvert felt er [bokmål, nynorsk]. Aksent = personlig farge.
+const PROFIL={
+ signe:{alder:78,aksent:'#7A3548',tilnavn:['Hjertet','Hjartet'],
+  app:['Ødelagt pynt og reparasjon','Øydelagd pynt og reparasjon'],
+  trekk:['Tålmodig, omsorgsfull og flink med hendene.','Tolmodig, omsorgsfull og flink med hendene.'],
+  saer:['Klarer aldri å kaste en knust julekule. Hun har en hel skuff med «kanskje-deler» – og glemmer hvor hun la dem.','Klarer aldri å kaste ei knust julekule. Ho har ei heil skuffe med «kanskje-delar» – og gløymer kvar ho la dei.'],
+  elsker:['Kjøkkenbordet i desembermørket, med pepperkakedeig, varm kaffe og et barnebarn som hjelper henne å lime gammel pynt.','Kjøkenbordet i desembermørkret, med pepparkakedeig, varm kaffi og eit barnebarn som hjelper henne å lime gammal pynt.'],
+  replikk:['Litt lim og litt tålmodighet, så er den finere enn ny.','Litt lim og litt tolmod, så er han finare enn ny.'],
+  alt:['Bestemor-nissen Signe i lusekofte og vevd forkle, med runde messingbriller og rød topplue, reparerer en gammel julekule. (KI-generert illustrasjon)','Bestemor-nissen Signe i lusekofte og vevd forkle, med runde messingbriller og raud topplue, reparerer ei gammal julekule. (KI-generert illustrasjon)']},
+ olav:{alder:80,aksent:'#C27D38',tilnavn:['Minnevokteren','Minnevaktaren'],
+  app:['Samlingen','Samlinga'],
+  trekk:['Lun, fortellerglad og observant.','Lun, forteljarglad og merksam.'],
+  saer:['Begynner alltid å fortelle historien bak én julekule når alle skal pakke raskt. Blir stille om noen kaller gammel pynt «skrot».','Byrjar alltid å fortelje soga bak éi julekule når alle skal pakke fort. Blir stille om nokon kallar gammal pynt «skrot».'],
+  elsker:['Når eskene åpnes på stuegulvet og barnebarna kjenner igjen pynten fra i fjor.','Når eskene blir opna på stovegolvet og barnebarna kjenner att pynten frå i fjor.'],
+  replikk:['Denne kula har hengt på treet lenger enn pappaen din har levd.','Denne kula har hange på treet lenger enn pappaen din har levd.'],
+  alt:['Bestefar-nissen Olav i grønn strikkevest og topplue sitter i en rullestol av tre og messing med lyslenke, og holder en gammel glasskule. (KI-generert illustrasjon)','Bestefar-nissen Olav i grøn strikkevest og topplue sit i ein rullestol av tre og messing med lyslenkje, og held ei gammal glaskule. (KI-generert illustrasjon)']},
+ ingrid:{alder:40,aksent:'#365B73',tilnavn:['Pakkemesteren','Pakkemeisteren'],
+  app:['Esker og merkelapper','Esker og merkelappar'],
+  trekk:['Handlekraftig, varm og praktisk.','Handlekraftig, varm og praktisk.'],
+  saer:['Ser ut til å ha full kontroll, men leter ofte etter tusjen. Den sitter bak øret.','Ser ut til å ha full kontroll, men leitar ofte etter tusjen. Han sit bak øyret.'],
+  elsker:['Det rolige kvarteret sent lille julaften, når siste eske er lukket og huset lukter granbar og klementiner.','Det rolege kvarteret seint veslejulaftan, når siste eska er lukka og huset luktar granbar og klementinar.'],
+  replikk:['Skriv nummer på esken med én gang – ellers lover jeg at vi angrer i desember!','Skriv nummer på eska med éin gong – elles lovar eg at me angrar i desember!'],
+  alt:['Mor-nissen Ingrid i vinterblå strikkegenser og grønt arbeidsforkle, med tusj bak øret og en pappeske under armen. (KI-generert illustrasjon)','Mor-nissen Ingrid i vinterblå strikkegenser og grønt arbeidsforkle, med tusj bak øyret og ei pappeske under armen. (KI-generert illustrasjon)']},
+ henrik:{alder:38,aksent:'#B85D3B',tilnavn:['Lysmesteren','Lysmeisteren'],
+  app:['Deling og invitasjoner','Deling og invitasjonar'],
+  trekk:['Optimistisk, gjestfri og smittende entusiastisk.','Optimistisk, gjestfri og smittande entusiastisk.'],
+  saer:['Tror alltid at knuten på lyslenken er lett å løse – og ender viklet inn selv. Tåler ikke at noen blir sittende alene i jula.','Trur alltid at knuten på lyslenkja er lett å løyse – og endar sjølv innvikla. Toler ikkje at nokon blir sitjande åleine i jula.'],
+  elsker:['Når ytterdøra går opp, skoene hoper seg opp i gangen og stua fylles av prat på tvers av generasjoner.','Når ytterdøra går opp, skorne hopar seg opp i gangen og stova blir fylt av prat på tvers av generasjonar.'],
+  replikk:['Bare gi meg to minutter med denne ledningen, så blir det jul i hele gata!','Berre gjev meg to minutt med denne leidninga, så vert det jul i heile gata!'],
+  alt:['Far-nissen Henrik i kobberfarget strikkegenser og lang rød topplue, viklet inn i en lysende lyslenke, holder fram et støpsel. (KI-generert illustrasjon)','Far-nissen Henrik i koparfarga strikkegenser og lang raud topplue, innvikla i ei lysande lyslenkje, held fram eit støpsel. (KI-generert illustrasjon)']},
+ maya:{alder:15,aksent:'#6D5485',tilnavn:['Julelyd','Julelyd'],
+  app:['Jukeboksen','Jukeboksen'],
+  trekk:['Kreativ og lojal, med skarp og varm humor.','Kreativ og lojal, med skarp og varm humor.'],
+  saer:['Later som hun er lei av julesanger, men bruker flest timer på den perfekte spillelista – så både bestemor og lillebror smiler.','Lèt som ho er lei av julesongar, men brukar flest timar på den perfekte spelelista – så både bestemor og veslebror smiler.'],
+  elsker:['En gammel, knitrende juleplate i skumringen mens snøen faller.','Ei gammal, knitrande juleplate i skumringa medan snøen fell.'],
+  replikk:['Jeg hører egentlig ikke på julemusikk – men akkurat denne plata er obligatorisk.','Eg høyrer eigentleg ikkje på julemusikk – men akkurat denne plata er obligatorisk.'],
+  alt:['Tenåringsnissen Maya i plommefarget strikkegenser, med fletter, rød topplue og messing-hodetelefoner, og en vinylplate under armen. (KI-generert illustrasjon)','Tenåringsnissen Maya i plommefarga strikkegenser, med fletter, raud topplue og messing-hovudtelefonar, og ei vinylplate under armen. (KI-generert illustrasjon)']},
+ leo:{alder:6,aksent:'#E5A93C',tilnavn:['Oppdageren','Oppdagaren'],
+  app:['Nedtellingen og Nisselinsa','Nedteljinga og Nisselinsa'],
+  trekk:['Nysgjerrig, undrende og full av glede.','Nysgjerrig, undrande og full av glede.'],
+  saer:['Synes venting er verdens vanskeligste jobb. Blir litt mørkredd på loftet, derfor har han alltid med seg messinglykta.','Synest venting er den vanskelegaste jobben i verda. Blir litt mørkredd på loftet, difor har han alltid med seg messinglykta.'],
+  elsker:['Å lyse inn i mørke kroker på jakt etter glemte julekuler.','Å lyse inn i mørke krokar på jakt etter gløymde julekuler.'],
+  replikk:['Se her! Lykten fant en kule som hadde gjemt seg helt bakerst!','Sjå her! Lykta fann ei kule som hadde gøymt seg heilt bakarst!'],
+  alt:['Barnenissen Leo i grønn selebukse, spiss rød og mintgrønn topplue og honninggult skjerf, holder en lysende messinglykt. (KI-generert illustrasjon)','Barnenissen Leo i grøn selebukse, spiss raud og mintgrøn topplue og honninggult skjerf, held ei lysande messinglykt. (KI-generert illustrasjon)']}};
+const nn=()=>window.JP?.inn?.sprak==='nn',L=p=>p[nn()?1:0];
 // De gamle, tegnede nissene peker på den nye nissen som ligner mest, så lagrede valg virker.
 const GAMLE={rod:'olav',gronn:'henrik',bla:'ingrid',rosa:'maya',gull:'leo',pepper:'signe',baby:'leo',ungdom:'maya',tante:'ingrid',onkel:'henrik'};
 // Tomt kallenavn: registrerte får et tilfeldig julenavn, gjester får «Gjest» og tre sifre
@@ -130,9 +175,10 @@ async function lastHjem(){
   hjem=(ms||[]).map(m=>({...m.hjem,rolle:m.rolle})).filter(h=>h.id);valgtAvatar=GAMLE[pr?.avatar]||pr?.avatar||null;valgtNavn=pr?.navn||'';valgtKjonn=pr?.kjonn||null;
   aktivt=hjem.find(h=>h.id===pr?.aktivt_hjem)?.id||hjem[0]?.id||null;
 }
+const rekke=()=>{const kj=valgtKjonn,pass=k=>!kj||!KJ[k]||KJ[k]===kj;return[...NISSER].sort((a,b)=>pass(b[0])-pass(a[0]))};
 function visAvatarvalg(container,valgt){
   // Med valgt kjønn kommer nissene som passer først, og de andre blir svakere
-  const kj=valgtKjonn,pass=k=>!kj||!KJ[k]||KJ[k]===kj,l=[...NISSER].sort((a,b)=>pass(b[0])-pass(a[0]));
+  const kj=valgtKjonn,pass=k=>!kj||!KJ[k]||KJ[k]===kj,l=rekke();
   container.innerHTML=l.map(([k,navn,rolle])=>`<button type="button" class="av-knapp${k===valgt?' valgt':''}${kj&&KJ[k]===kj?' fram':''}${pass(k)?'':' svak'}" data-av="${k}" aria-pressed="${k===valgt}" title="${navn}, ${rolle.toLowerCase()}">${figur(k,52)}<small translate="no">${navn}</small></button>`).join('');
 }
 // Oppsett for nye: bare et valgfritt kallenavn (og kode hvis de er invitert). Nisse, kjønn og hus kan registrerte velge senere.
@@ -154,7 +200,7 @@ $('o-start')?.addEventListener('click',async()=>{
   // Uten kode får alle et eget hus i bakgrunnen, så pynten har et sted å bo
   const{data,error}=kode?await sb.rpc('bli_med',{p_kode:kode}):await sb.rpc('lag_hjem',{p_navn:reg?'Nissehuset til '+valgtNavn:'Gjestehuset',p_adresse:''});
   $('o-start').disabled=false;if(error)return void($('o-feil').textContent=feil(error));
-  if(kode)invFerdig();aktivt=data;await lastHjem();startApp();
+  if(kode)invFerdig();aktivt=data;await lastHjem();startApp();forstProfil();
 });
 // ---- Skylagring, delt per hjem. Samme grensesnitt som appen bruker.
 function sky(hjemId,uid){
@@ -206,7 +252,7 @@ function startApp(){
 // ---- Kontodialog: avatar, hjem, invitasjonskode, bytte/forlate, logg ut, slett
 // Kallenavnet står under nissen i topplinja
 const navnTopp=()=>{$('b-konto-navn').textContent=tt('Min konto');$('b-konto').setAttribute('aria-label',tt('Min konto')+(valgtNavn?': '+valgtNavn:''))};
-function visKonto(){navnTopp();
+function visKonto(){navnTopp();visProfil();
   $('ko-avatar').innerHTML=figur(valgtAvatar,76);$('b-konto-fig').innerHTML=figur(valgtAvatar,30);
   $('ko-e').textContent=bruker.email||(bruker.is_anonymous?'Gjest':'Innlogget');$('ko-hvem').textContent=bruker.is_anonymous?'Du er gjest. Registrer deg øverst for å beholde pynten.':bruker.email?'Innlogget med '+bruker.email+'.':'Innlogget.';
   $('ko-gjest').hidden=!bruker.is_anonymous;
@@ -248,7 +294,69 @@ function visStort(){const h=hjem.find(x=>x.id===aktivt);if(!h||!window.HUS3D)ret
   cv.onpointerdown=e=>{dra=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(dra===null)return;v+=(e.clientX-dra)*.012;dra=e.clientX};cv.onpointerup=cv.onpointercancel=()=>{dra=null;pause=performance.now()+2500}}
 $('husstor').addEventListener('close',()=>{if(stort)cancelAnimationFrame(stort.rf);stort=null});
 $('hs-lukk').onclick=$('hs-x').onclick=()=>$('husstor').close();
-$('ko-avatarvalg').addEventListener('click',async e=>{const k=e.target.closest('[data-av]')?.dataset.av;if(!k)return;valgtAvatar=k;visAvatarvalg($('ko-avatarvalg'),k);$('ko-avatar').innerHTML=figur(k,76);$('b-konto-fig').innerHTML=figur(k,30);await lagreAvatar()});
+// ---- Profilen: min nisse øverst i «Min profil», og et nissekort med stort bilde når du trykker på en nisse
+const helfig=k=>'img/nisser/'+nisseAv(k)[3]+'-helfigur-504x700.webp';
+const minNisse=k=>!!valgtAvatar&&nisseAv(valgtAvatar)[0]===nisseAv(k)[0];
+function visProfil(){
+  const p=$('pf-topp');if(!p)return;$('pf-hint').textContent=L(['Trykk på en nisse for å se den stort og bli kjent med den.','Trykk på ein nisse for å sjå han stort og bli kjend med han.']);
+  if(!valgtAvatar){p.innerHTML=`<div class="pf-tom"><p>${L(['Du har ikke valgt nisse ennå. Trykk på en nisse under for å se den stort og bli kjent med den.','Du har ikkje valt nisse enno. Trykk på ein nisse under for å sjå han stort og bli kjend med han.'])}</p></div>`;return}
+  const n=nisseAv(valgtAvatar),P=PROFIL[n[0]];
+  p.innerHTML=`<div class="pf-kort" style="--nk-a:${P.aksent}"><button type="button" class="pf-fig" data-nk="${n[0]}" aria-label="${esc(L(['Se profilen til ','Sjå profilen til '])+n[1])}">${figur(n[0],96)}</button><div class="pf-info"><b class="pf-navn">${esc(valgtNavn||L(['Deg','Deg']))}</b><span>${L(['Nissen din','Nissen din'])}: <b>${n[1]}</b>, «${L(P.tilnavn)}»</span><span>${L(['Passer på','Passar på'])}: ${L(P.app)}</span><button type="button" class="pf-se" data-nk="${n[0]}">${L(['Se hele profilen','Sjå heile profilen'])}</button></div><span class="nv-boble" id="pf-boble" aria-live="polite" hidden></span></div>`;
+}
+let nkK='';
+function nkVis(k,d=0){
+  nkK=k;const n=nisseAv(k),P=PROFIL[n[0]],l=rekke(),i=l.findIndex(x=>x[0]===n[0]),D=$('nissekort'),b=$('nk-img');
+  D.style.setProperty('--nk-a',P.aksent);D.style.setProperty('--nk-dx',d*40+'px');
+  b.src=helfig(n[0]);b.alt=L(P.alt);D.classList.remove('nk-bytt');if(d){void D.offsetWidth;D.classList.add('nk-bytt')}
+  $('nk-rolle').textContent=`${n[2]} · ${P.alder} år`;
+  $('nk-h').innerHTML=`${n[1]} <small>«${L(P.tilnavn)}»</small>`;
+  $('nk-app').innerHTML=`${L(['Passer på i appen','Passar på i appen'])}: <b>${L(P.app)}</b>`;
+  $('nk-sitat').textContent=`«${L(P.replikk)}»`;
+  $('nk-dl').innerHTML=[[['Personlighet','Personlegdom'],P.trekk],[['Særdrag','Særdrag'],P.saer],[['Elsker mest med jula','Elskar mest med jula'],P.elsker]].map(([t,v])=>`<dt>${L(t)}</dt><dd>${L(v)}</dd>`).join('');
+  $('nk-pos').textContent=`${i+1} av ${l.length}`;
+  $('nk-forr').setAttribute('aria-label',L(['Forrige nisse','Førre nisse']));$('nk-neste').setAttribute('aria-label',L(['Neste nisse','Neste nisse']));$('nk-x').setAttribute('aria-label',L(['Lukk','Lukk']));$('nk-lukk').textContent=L(['Lukk','Lukk']);
+  const min=minNisse(n[0]);$('nk-velg').disabled=min;$('nk-velg').textContent=min?`${n[1]} ${L(['er nissen din','er nissen din'])}`:L([`Velg ${n[1]} som nissen min`,`Vel ${n[1]} som nissen min`]);
+}
+const hils=d=>setTimeout(()=>{if($('nissekort').open)uttrykk(nkK,$('nk-fig'),$('nk-boble'),{bev:UTTRYKK[nisseAv(nkK)[0]].gang,tegn:false})},d?280:150);
+function apneKort(k){nkVis(k);if(!$('nissekort').open)$('nissekort').showModal();$('nk-h').focus();hils()}
+const nkGaa=d=>{const l=rekke(),i=l.findIndex(x=>x[0]===nisseAv(nkK)[0]);nkVis(l[(i+d+l.length)%l.length][0],d);hils(d)};
+$('ko-avatarvalg').addEventListener('click',e=>{const k=e.target.closest('[data-av]')?.dataset.av;if(k)apneKort(k)});
+$('pf-topp').addEventListener('click',e=>{const k=e.target.closest('[data-nk]')?.dataset.nk;if(k)apneKort(k)});
+$('nk-forr').onclick=()=>nkGaa(-1);$('nk-neste').onclick=()=>nkGaa(1);
+$('nk-lukk').onclick=$('nk-x').onclick=()=>$('nissekort').close();
+$('nissekort').addEventListener('close',()=>{$('nk-fig').classList.remove(...BEV.map(x=>'nv-'+x));$('nk-boble').hidden=true});
+$('nissekort').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(e.target.closest('input,textarea'))return;e.preventDefault();nkGaa(e.key==='ArrowRight'?1:-1)}});
+// Sveip sidelengs på bildet for neste eller forrige nisse
+{let x0=0,y0=0;const B=document.querySelector('#nissekort .nk-bilde');B.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});B.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))nkGaa(dx<0?1:-1)},{passive:true})}
+$('nk-velg').onclick=()=>{const k=nisseAv(nkK)[0];$('nissekort').scrollTo({top:0,behavior:stille()?'instant':'smooth'}); // jubelen vises øverst på bildet
+  valgtAvatar=k;visAvatarvalg($('ko-avatarvalg'),k);$('ko-avatar').innerHTML=figur(k,76);$('b-konto-fig').innerHTML=figur(k,30);visProfil();nkVis(k);lagreAvatar();
+  uttrykk(k,$('nk-fig'),$('nk-boble'),{bev:'hopp',tegn:9,linje:L([`Hei${valgtNavn?', '+valgtNavn:''}! Nå er vi et lag.`,`Hei${valgtNavn?', '+valgtNavn:''}! No er me eit lag.`])});
+  setTimeout(()=>{if(!$('nissekort').open||nisseAv(nkK)[0]!==k)return;$('nissekort').close();const f=document.querySelector('#pf-topp .pf-fig');f?.focus();uttrykk(k,f,null,{bev:'hopp',tegn:5,linje:false})},1400)};
+$('nk-fig').onclick=()=>uttrykk(nkK,$('nk-fig'),$('nk-boble'));
+// ---- Levende nisser: små bevegelser, drys og snakkebobler ved trykk, valg og av seg selv i profilen. «Rolig side» gir bare snakkeboblen.
+const UTTRYKK={
+ signe:{gang:'vugg',tegn:'❤',linjer:[['Den kan limes!','Han kan limast!'],['Har du sett brillene mine?','Har du sett brillene mine?'],['Kaffe og pepperkaker?','Kaffi og pepparkaker?']]},
+ olav:{gang:'nikk',tegn:'✦',linjer:[['Har jeg fortalt om denne kula?','Har eg fortalt om denne kula?'],['Gammelt er ikke skrot.','Gammalt er ikkje skrot.'],['Kom, sett deg ned litt.','Kom, set deg ned litt.']]},
+ ingrid:{gang:'hopp',tegn:'✓',linjer:[['Esken først, så kaffe!','Eska først, så kaffi!'],['Hvor ble det av tusjen?','Kvar vart det av tusjen?'],['Alt har en plass.','Alt har ein plass.']]},
+ henrik:{gang:'vink',tegn:'✦',linjer:[['Skal vi tenne lysene?','Skal me tenne lysa?'],['Bare to minutter til!','Berre to minutt til!'],['Alle er velkomne!','Alle er velkomne!']]},
+ maya:{gang:'dans',tegn:'♪',linjer:[['Denne låta er obligatorisk.','Denne låta er obligatorisk.'],['Skru opp litt!','Skru opp litt!'],['Ok, litt julemusikk, da.','Ok, litt julemusikk, då.']]},
+ leo:{gang:'hopp',tegn:'★',linjer:[['Hvor mange dager er det igjen?','Kor mange dagar er det att?'],['Jeg fant noe!','Eg fann noko!'],['Bli med opp på loftet!','Bli med opp på loftet!']]}};
+const stille=()=>document.documentElement.classList.contains('rolig')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BEV=['hopp','vugg','nikk','dans','vink'],tilf=a=>a[Math.floor(Math.random()*a.length)],bobleT=new WeakMap;
+function beveg(el,b){if(!el)return;el.classList.remove(...BEV.map(x=>'nv-'+x));if(stille())return;void el.offsetWidth;el.classList.add('nv-'+b);el.addEventListener('animationend',()=>el.classList.remove('nv-'+b),{once:true})}
+function drys(el,tegn,n){if(!el||stille())return;const r=el.closest('.nk-bilde,.pf-kort');for(let i=0;i<n;i++){const d=document.createElement('span');d.className='nv-drys';d.textContent=tegn;d.setAttribute('aria-hidden','true');d.style.cssText=`left:${el===$('nk-fig')?30+Math.random()*40:8+Math.random()*16}%;top:${25+Math.random()*30}%;--dx:${Math.round((Math.random()*2-1)*60)}px;--rot:${Math.round((Math.random()*2-1)*40)}deg;animation-delay:${i*60}ms`;r.append(d);setTimeout(()=>d.remove(),1400+i*60)}}
+function snakk(b,tekst,ms=2600){if(!b)return;b.textContent=tekst;b.hidden=false;b.classList.remove('ut');clearTimeout(bobleT.get(b));bobleT.set(b,setTimeout(()=>{b.classList.add('ut');bobleT.set(b,setTimeout(()=>{b.hidden=true},300))},ms))}
+function uttrykk(k,fig,boble,{bev,linje,tegn}={}){const U=UTTRYKK[nisseAv(k)[0]];beveg(fig,bev||tilf([U.gang,...BEV]));if(tegn!==false)drys(fig,U.tegn,tegn||5);if(linje!==false)snakk(boble,linje||L(tilf(U.linjer)))}
+// Av seg selv: hvert 5.–12. sekund gjør nissen i profilen noe, av og til med en replikk
+let spontT=0;
+function spont(){clearTimeout(spontT);spontT=setTimeout(()=>{if(!$('konto').open)return;const f=document.querySelector('#pf-topp .pf-fig');if(!stille()&&!$('kp-meg').hidden&&!$('nissekort').open&&!document.hidden&&f&&valgtAvatar)uttrykk(valgtAvatar,f,$('pf-boble'),{linje:Math.random()<.45?undefined:false,tegn:Math.random()<.5?4:false});spont()},(5000+Math.random()*7000)/(window.JP_NISSE_TEMPO||1))}
+$('b-konto').addEventListener('click',()=>spont());
+addEventListener('jp-tilpass',e=>{if(e.detail?.k!=='sprak')return;visProfil();velkVis();if($('nissekort').open)nkVis(nkK)});
+// Rett etter at kontoen er laget: neste side er profilen, med velkomst og nissene
+const velkVis=()=>{const v=$('pf-velkommen');if(v.hidden)return;v.innerHTML=`<p>${L([`Velkommen, <b>${esc(valgtNavn)}</b>! Dette er profilen din. Trykk på en nisse for å se den stort og bli kjent med den, og velg hvem som skal være deg i appen.`,`Velkomen, <b>${esc(valgtNavn)}</b>! Dette er profilen din. Trykk på ein nisse for å sjå han stort og bli kjend med han, og vel kven som skal vere deg i appen.`])}</p><button type="button" class="go" id="pf-gaa">${L(['Gå til appen','Gå til appen'])}</button>`};
+function forstProfil(){$('b-konto').click();fane('meg');$('pf-velkommen').hidden=false;velkVis();$('ko-h').focus()}
+$('pf-velkommen').addEventListener('click',e=>{if(e.target.closest('#pf-gaa'))$('konto').close()});
+$('konto').addEventListener('close',()=>{if(!$('pf-velkommen').hidden)lagret(sessionStorage,'jp-fane',null);$('pf-velkommen').hidden=true;clearTimeout(spontT)}); // velkomsten husker ikke fanen: neste gang åpner Hjemmet
 $('ko-hjem').addEventListener('click',async e=>{
   const bytt=e.target.closest('[data-bytt]')?.dataset.bytt,forlat=e.target.closest('[data-forlat]')?.dataset.forlat,kopi=e.target.closest('[data-kopi]')?.dataset.kopi,dl=e.target.closest('[data-del]');
   if(e.target.closest('[data-husvalg]')){visHusvalg();return}

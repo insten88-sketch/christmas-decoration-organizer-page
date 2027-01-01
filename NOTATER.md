@@ -210,6 +210,19 @@ Ikke laget ennå:
 - **E. Varsel om mørkt eller uskarpt bilde.**
 - **F. Gjenkjenning på nett:** kostnadsmodul, med betaling per bilde.
 
+## Min profil og nissekortet (laget 2027-01-01, bare nettversjonen)
+
+- Etter nytt oppsett (gjest, konto eller invitasjon) åpner **Min profil** seg med en velkomst og «Gå til appen». Velkomsten husker ikke fanen, så neste gang åpner nissehuset på Hjemmet.
+- Trykk på en nisse gir **nissekortet**: stort helfigurbilde (504×700 WebP), rolle og alder, tilnavn, hva nissen passer på i appen, en replikk, personlighet, særdrag og hva den elsker mest med jula. Piler, piltaster og sveip på bildet blar mellom alle seks. Ingenting lagres før «Velg».
+- Tekstene er forkortet fra «Karakterark-Nisseambassadorer-V1» i Drive. Nynorsken er skrevet for hånd i `PROFIL` i konto.js, ikke oversatt av omset().
+- **Levende nisser:** hver nisse har en egen bevegelse og et tegn (Signe vugger ❤, Olav nikker ✦, Ingrid hopper ✓, Henrik vinker ✦, Maya danser ♪, Leo hopper ★) og tre replikker. De spilles ved trykk, ved valg (jubel og «Nå er vi et lag») og av seg selv hvert 5.–12. sekund mens Min profil er åpen. Med **Rolig side** eller «reduser bevegelse» i systemet står nissen stille, og bare snakkeboblen vises.
+- Testene kan skru opp tempoet med `window.JP_NISSE_TEMPO`.
+
+## Senere: garderobe for nissene (vurdert 2027-01-01, ikke laget)
+
+- **Enkel versjon:** 3–5 tilbehør (briller, skjerf, luefarge, votter) som gjennomsiktige PNG-lag i samme 3D-stil, med festepunkt per nisse. Valget lagres i `profil`. Omtrent én arbeidsøkt her og én leveranse fra AURORA.
+- **Vanskelig:** nissene står i seks ulike positurer, så hvert plagg må tegnes per nisse. Signe har allerede briller.
+- **Full klesbytte** krever nye bilder per kombinasjon eller masker for omfarging. Det er dyrt og bør vente.
 ## Sveip i hele appen (laget 2027-01-01)
 
 Sveip er på som standard og kan slås av under **Hjelpemidler › Sveip**. Reglene gjelder i denne rekkefølgen:
