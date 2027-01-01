@@ -177,7 +177,7 @@ await køyr(Pr('tante'),async({app,tap,mål,sjå})=>{const p=await app();await t
  return n===9&&øvst&&hei&&sp&&t&&fs},'Vel ein julesong i jukeboksen og syng med');
 
 await køyr(Pr('bestefar'),async({app,tap,tapDirekte,mål,sjå})=>{const p=await app();await tap(p,'#b-hm','Meny');await tap(p,'#hm-verksted summary','Juleverksted');await tap(p,'#hm [data-go=verksted]','Snølykter');
- const v=await p.evaluate(()=>document.body.dataset.v==='verksted'&&document.querySelectorAll('#jv-velg button').length===3);await mål(p,'juleverksted');sjå(v,'han finn juleverkstedet med tre snølykter');
+ const v=await p.waitForFunction(()=>document.body.dataset.v==='verksted'&&document.querySelectorAll('#jv-velg button').length===3,null,{timeout:3000}).then(()=>true,()=>false);/* sida byter i ein overgang, og på ei travel maskin kan det ta meir enn dei 300 ms tap ventar */await mål(p,'juleverksted');sjå(v,'han finn juleverkstedet med tre snølykter');
  const å=await p.evaluate(()=>{const r=document.querySelector('.jv-varsel').getBoundingClientRect();return r.top<innerHeight&&/12 V/.test(document.querySelector('.jv-varsel').textContent)});sjå(å,'åtvaringa om straum og små kuler står før stega');
  const brei=await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);sjå(brei,'ingenting går utanfor skjermen med største skrift');
  await tap(p,'[data-jv="1"]','Lyktehuset i Sandviken');await p.waitForTimeout(400);// Avkryssinga blir rulla fram, og testen sjekkar at ingenting dekkjer henne (topplinja og menyen nedst er faste) før trykket.
@@ -231,6 +231,21 @@ await køyr(Pr('bror'),async({nett,tap,mål,sjå,r})=>{const q=await gjest(nett,
  let snudd=false;if(stor){const c=await q.$('#hs-cv'),b=await c.boundingBox(),før=await c.screenshot();await q.mouse.move(b.x+b.width/2,b.y+b.height/2);await q.mouse.down();await q.mouse.move(b.x+b.width/2+120,b.y+b.height/2,{steps:6});await q.mouse.up();r.steg.push('dra på huset');await q.waitForTimeout(200);snudd=Buffer.compare(før,await c.screenshot())!==0}
  sjå(snudd,'han kan snu huset med fingeren');await tap(q,'#hs-lukk','Lukk');
  return stor&&snudd},'Sjå huset stort og snu det');
+
+// Runde 25: hus-delen. Pappa finn adressa der han står, og Bestemor ser kven som er i huset. Adressene er oppdikta (sjå nett.js).
+await køyr(Pr('pappa'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Pappa');await q.context().grantPermissions(['geolocation']);await q.context().setGeolocation({latitude:60.1,longitude:10.1,accuracy:15});
+ await tap(q,'#b-hm','Meny');await tap(q,'#b-konto','Min konto');await tap(q,'#ko-hjem [data-rediger]','Rediger');
+ const funne=await q.waitForFunction(()=>document.getElementById('kr-adresse').value==='Nissestien 12',null,{timeout:6000}).then(()=>true,()=>false);await mål(q,'hus-adresse');sjå(funne,'adressa Nissestien 12 kjem av seg sjølv, utan å skrive');
+ await tap(q,'#kr-lagre','Lagre');await q.waitForTimeout(300);const kort=await q.$eval('.hj-rad.na .hj-adr',e=>e.textContent).catch(()=>'');await mål(q,'hus-lagra');sjå(kort==='Nissestien 12','kortet viser berre gate og nummer');
+ return funne&&kort==='Nissestien 12'},'Rett adressa på huset der han står');
+
+await køyr(Pr('bestemor'),async({nett,tap,mål,sjå,r})=>{const q=await gjest(nett,'Bestemor'),eg=[...N.DB.profiles.keys()].pop(),H=N.DB.profiles.get(eg).aktivt_hjem;N.DB.profiles.get(eg).avatar='signe';
+ for(const[navn,avatar]of[['Bestefar','olav'],['Mamma','ingrid'],['Pappa','henrik~300'],['Onkel','henrik~212'],['Tante','ingrid~003'],['Søster','maya'],['Bror','leo']]){const u=N.ny(null,true);N.DB.profiles.set(u.id,{user_id:u.id,navn,avatar,aktivt_hjem:H});N.DB.members.push({hjem_id:H,user_id:u.id,rolle:'medlem'})}
+ await q.reload();await N.inne(q);await tap(q,'#b-hm','Meny');await tap(q,'#b-konto','Min konto');await q.waitForTimeout(500);
+ const alle=await q.$$eval('#ko-hjem .hj-rad.na .hf b',l=>l.map(e=>e.textContent)),hele=await q.evaluate(()=>[...document.querySelectorAll('#ko-hjem .hf img')].every(i=>i.naturalWidth>0));await q.evaluate(()=>document.querySelector('#ko-hjem .hf-rad').scrollIntoView({block:'center'}));await mål(q,'hus-alle');
+ sjå(alle.length===8&&hele,'alle åtte i familien står framfor huset: '+alle.join(', '));sjå(r.sider['hus-alle'].anim===0,'huset og nissane står i ro når ho har bede om mindre rørsle');
+ await q.locator('#ko-hjem [data-hf="1"]').dispatchEvent('click');r.steg.push('Trykk på Bestefar');await q.waitForTimeout(200);const boble=await q.$eval('#ko-hjem .hf-boble',e=>e.hidden?'':e.textContent);sjå(/^Bestefar: «/.test(boble),'Bestefar helsar: '+boble);
+ return alle.length===8&&hele&&/^Bestefar: «/.test(boble)},'Sjå kven som er i huset');
 
 // Runde 21: sveip. Midtpunktet av eit element, men innanfor det synlege.
 // Vent til sideovergangen (view transition) er ferdig: under overgangen treffer fingeren bare <html>.
