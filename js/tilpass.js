@@ -3,7 +3,7 @@
 // Appen er skriven på bokmål. Språklaget omset det som blir vist (tekst, placeholder, aria-label, title, alt)
 // og lèt innhald brukarane har skrive sjølve (namn, notat, hus) vere i fred.
 (()=>{
-const R=document.documentElement,LAGER='jp-tilpass',STD={sprak:'nn',tekst:1,kontrast:false,rolig:false,meny:'ny',...window.JP_STD};
+const R=document.documentElement,LAGER='jp-tilpass',STD={sprak:'nn',tekst:1,kontrast:false,rolig:false,meny:'ny',sveip:true,...window.JP_STD};
 let inn={...STD};try{inn={...STD,...JSON.parse(localStorage.getItem(LAGER)||'{}')}}catch{}
 const FEIL=[],logg=t=>{FEIL.push(new Date().toISOString().slice(11,19)+' '+String(t).slice(0,200));FEIL.splice(0,FEIL.length-6)};
 addEventListener('error',e=>logg((e.message||'feil')+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':'')));

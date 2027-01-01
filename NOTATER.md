@@ -210,6 +210,26 @@ Ikke laget ennå:
 - **E. Varsel om mørkt eller uskarpt bilde.**
 - **F. Gjenkjenning på nett:** kostnadsmodul, med betaling per bilde.
 
+## Sveip i hele appen (laget 2027-01-01)
+
+Sveip er på som standard og kan slås av under **Hjelpemidler › Sveip**. Reglene gjelder i denne rekkefølgen:
+
+| Sone | Hvor du sveiper | Hva skjer |
+|---|---|---|
+| Menyen | Dra mot høyre fra venstre kant (44 px) eller langs topplinja | Menyen følger fingeren. Slipper du over 40 %, eller kaster raskt, åpner den. Ellers glir den tilbake. |
+| Åpen meny | Sveip mot venstre | Menyen lukkes (under 35 % eller et raskt kast) |
+| Handlelista | Sveip en rad mot høyre eller venstre | «Kjøpt» eller «Ikke kjøp» (egne rader: «Fjern»), med Angre |
+| Samlingen | Sveip lista sidelengs | Neste eller forrige kategori |
+| Jukeboksen | Sveip spilleren sidelengs | Neste eller forrige sang |
+| Verkstedet | Sveip lyktebildet | Neste eller forrige snølykt |
+| Stort bilde | Sidelengs eller ned | Neste eller forrige bilde, eller lukk |
+| Hjelp, nedteller, ordbok | Ned når du er øverst | Lukk |
+
+- Aldri sveip i felt, kransmenyen, Nisselinsa, 3D-jukeboksen, lerret eller der det står `data-nosveip`.
+- Loddrett bevegelse ruller som vanlig. Sveipet låses først når bevegelsen er tydelig sidelengs (4 px, og 1,2 ganger mer sidelengs enn loddrett).
+- Et trykk rett etter et sveip blir ikke et klikk. Med **Rolig side** glir ingenting, det bare bytter.
+- Under en sideovergang (view transition) treffer fingeren bare `<html>`, så sveip de første tiendelene etter et sidebytte blir ikke fanget. Testene venter derfor til overgangen er ferdig.
+
 ## Senere: demovideo på landingssiden (notert 2026-12-27)
 
 Landingssiden, altså det første man ser før innlogging, skal få en demovideo man kan klikke på og spille av. Den viser kort hva appen gjør.

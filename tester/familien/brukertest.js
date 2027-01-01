@@ -24,6 +24,8 @@ async function køyr(pr,fn,tittel){const r={skrift:pr.terskler.skrift,ordGrense:
   mål:async(p,namn)=>{r.sider[namn]=await måling(p,pr);await p.screenshot({path:UT+pr.id+(tittel?'-r3':'')+'-'+namn+'.png'})},
   app:async(x={})=>{const p=await mk(ctxAv(pr),{data:x.data||data,dato:x.dato||'2026-12-26T18:00:00',sprak:std(pr).sprak});await p.evaluate(([s,m])=>{JP.sett('tekst',s.tekst);JP.sett('meny',m)},[std(pr),MENY]);await p.waitForTimeout(400);loggFeil(p);return p},
   nett:async(url='',c,x={})=>{const p=await N.side({...ctxAv(pr),sprak:std(pr).sprak,lp:x.lp},url,c);loggFeil(p);if(std(pr).tekst>1)await p.evaluate(s=>JP.sett('tekst',s),std(pr).tekst);await p.evaluate(m=>window.JP?.sett('meny',m),MENY).catch(()=>{});return p},
+  // Eitt sveip med fingeren (ekte berøring via Chromium), tel som eitt steg.
+  sveip:async(p,x0,y0,x1,y1,namn)=>{const c=await p.context().newCDPSession(p),T=(type,pt)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:pt?[pt]:[]});await T('touchStart',{x:x0,y:y0});for(let i=1;i<=12;i++){await T('touchMove',{x:x0+(x1-x0)*i/12,y:y0+(y1-y0)*i/12});await p.waitForTimeout(16)}await T('touchEnd');await c.detach();r.steg.push(namn);await p.waitForTimeout(450)},
   sjå:(v,m)=>{r.merknad.push((v?'✓ ':'✗ ')+m);return v}};
  try{r.ok=await fn(H)}catch(e){r.ok=false;r.merknad.push('✗ stoppa: '+e.message.split('\n')[0].slice(0,160)+(process.env.FEILSPOR?'\n'+e.message.slice(0,1500):''))}
  r.tid=Math.round((Date.now()-t0)/100)/10;R.push(r);console.log((r.ok?'ok  ':'FEIL')+' '+pr.navn.padEnd(15)+' '+r.steg.length+' steg · '+r.merknad.filter(x=>x[0]==='✗').length+' problem')}
@@ -219,6 +221,33 @@ await køyr(Pr('bror'),async({nett,tap,mål,sjå,r})=>{const q=await gjest(nett,
  let snudd=false;if(stor){const c=await q.$('#hs-cv'),b=await c.boundingBox(),før=await c.screenshot();await q.mouse.move(b.x+b.width/2,b.y+b.height/2);await q.mouse.down();await q.mouse.move(b.x+b.width/2+120,b.y+b.height/2,{steps:6});await q.mouse.up();r.steg.push('dra på huset');await q.waitForTimeout(200);snudd=Buffer.compare(før,await c.screenshot())!==0}
  sjå(snudd,'han kan snu huset med fingeren');await tap(q,'#hs-lukk','Lukk');
  return stor&&snudd},'Sjå huset stort og snu det');
+
+// Runde 21: sveip. Midtpunktet av eit element, men innanfor det synlege.
+// Vent til sideovergangen (view transition) er ferdig: under overgangen treffer fingeren bare <html>.
+const roleg=async p=>{await p.waitForTimeout(300);await p.waitForFunction(()=>document.elementFromPoint(innerWidth/2,innerHeight/2)?.tagName!=='HTML',null,{timeout:5000}).catch(()=>{})};
+// Midt i den synlige delen av elementet, over bunnmenyen eller kransen (kransen er en sveipefri sone).
+const midt=(p,s)=>p.evaluate(s=>{const e=document.querySelector(s);e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect(),k=document.getElementById('krans'),kt=k&&k.offsetParent?k.getBoundingClientRect().top:innerHeight;return[r.left+r.width/2,(Math.max(r.top,0)+Math.min(r.bottom,innerHeight-130,kt-8))/2]},s);
+await køyr(Pr('tante'),async({app,sveip,mål,sjå})=>{const p=await app();await p.waitForTimeout(400);
+ await sveip(p,10,420,300,420,'Dra menyen fram frå venstre kant');const m=await p.evaluate(()=>{const d=document.getElementById('hm');return d.open&&Math.abs(d.getBoundingClientRect().left)<1});await mål(p,'sveip-meny');sjå(m,'menyen kjem fram med tommelen frå venstre kant');
+ await sveip(p,300,420,40,420,'Sveip menyen vekk');const u=await p.evaluate(()=>!document.getElementById('hm').open);sjå(u,'sveip mot venstre lukkar menyen');
+ await p.evaluate(()=>go('handle'));await roleg(p);const[x,y]=await midt(p,'#shop>li');const namn=await p.evaluate(()=>(document.querySelector('#shop>li b')?.textContent||'').replace(/ ×.*$/,'').trim());await sveip(p,x-120,y,x+150,y,'Sveip første rad mot høgre');
+ await p.waitForFunction(()=>/er kjøpt/.test(document.getElementById('toast').textContent),null,{timeout:2500}).catch(()=>{});
+ const t=await p.evaluate(()=>document.getElementById('toast').textContent);await mål(p,'sveip-kjopt');const k=sjå(!!namn&&t.includes(namn+' er kjøpt')&&/Angre/.test(t),'raden blir «Kjøpt», og meldinga har Angre: «'+t+'»');
+ return m&&u&&k},'Dra fram menyen og kryss av på handlelista med sveip');
+await køyr(Pr('bestefar'),async({app,sveip,mål,sjå})=>{const p=await app();await p.waitForTimeout(400);
+ await sveip(p,12,700,16,250,'Rull ned med tommelen langs kanten');const r=await p.evaluate(()=>!document.getElementById('hm').open&&scrollY>50);sjå(r,'rulling langs kanten opnar ikkje menyen ved eit uhell');
+ await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(300);await sveip(p,12,420,320,420,'Dra menyen fram frå venstre kant');const m=await p.evaluate(()=>{const d=document.getElementById('hm');return d.open&&Math.abs(d.getBoundingClientRect().left)<1});await mål(p,'sveip-meny');sjå(m,'med største skrift kjem menyen heilt fram');
+ return r&&m},'Rull og dra fram menyen med største skrift');
+await køyr(Pr('bestemor'),async({app,sveip,mål,sjå})=>{const p=await app();await p.evaluate(()=>go('samling'));await roleg(p);
+ const k0=await p.evaluate(()=>document.querySelector('#kf [aria-pressed=true]')?.textContent);const[x,y]=await midt(p,'#album');await sveip(p,x+160,y,x-200,y,'Sveip lista mot venstre');
+ const k1=await p.evaluate(()=>document.querySelector('#kf [aria-pressed=true]')?.textContent),ro=await p.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running'&&a.effect?.target?.closest?.('#album')).length===0);await mål(p,'sveip-samling');
+ const b=sjå(k0!==k1&&/Juletre/.test(k1||''),'sveip gir neste kategori: '+k0+' → '+k1),c=sjå(ro,'med rolig side glir ikkje lista, ho byter berre');
+ return b&&c},'Bla mellom kategoriane i Samlinga med sveip');
+await køyr(Pr('soster'),async({app,sveip,mål,sjå})=>{const p=await app();await p.evaluate(()=>go('jukeboks'));await roleg(p);
+ const a=await p.evaluate(()=>document.getElementById('jk-tittel').textContent);const[x,y]=await midt(p,'.jk-na');await sveip(p,x+100,y,x-120,y,'Sveip spelaren mot venstre');
+ await p.waitForFunction(a=>document.getElementById('jk-tittel').textContent!==a,a,{timeout:2500}).catch(()=>{});// tung last: gi byttet litt tid
+ const c=await p.evaluate(()=>document.getElementById('jk-tittel').textContent);await mål(p,'sveip-jukeboks');const n=sjå(a!==c,'neste song med eitt sveip: '+a+' → '+c);
+ return n},'Neste julesong med sveip');
 
 fs.writeFileSync(UT+'resultat.json',JSON.stringify(R,null,1));
 for(const r of R){console.log('\n'+r.navn+' – '+r.oppgåve+' ('+r.steg.length+' steg, '+r.tid+' s)');r.merknad.forEach(m=>console.log('  '+m));for(const[s,m]of Object.entries(r.sider))console.log('  ['+s+'] '+(m.rull?'RULLAR '+m.rull+' · ':'')+'små trykk: '+m.små+(m.små?' ('+m.småliste.slice(0,3).join(', ')+')':'')+' · minste skrift '+m.minSkrift+' px «'+m.minTekst+'»'+(m.minSkrift<r.skrift?' (UNDER '+r.skrift+')':'')+' · '+m.ord+' ord'+(r.ordGrense&&m.ord>r.ordGrense&&s==='heim'?' (OVER '+r.ordGrense+')':'')+(r.roleg&&m.anim?' · '+m.anim+' ANIMASJONAR':''));if(r.feil.length)console.log('  feil i konsollen: '+[...new Set(r.feil)].slice(0,3).join(' | '))}
