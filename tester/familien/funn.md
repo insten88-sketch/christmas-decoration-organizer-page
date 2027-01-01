@@ -3,6 +3,23 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 24 – 2027-01-01 (Navn fra Bibelen – bare nettversjonen)
+Versjon: De seks nissene heter nå Sara, Johannes, Maria, Josef, Ruth og Samuel. Nissekortet har fått feltet «Navnet», som sier hvem i Bibelen nissen er oppkalt etter. Bilder, roller og lagrede valg er som før.
+
+| Test | Resultat |
+|---|---|
+| `npm test` (med innlogging og konto) | 478 ok · 0 feil |
+| Brukertest, ny meny | 107 ✓ · 0 ✗ · 151 steg |
+
+### Funn
+- 🔧 **M (visuell sjekk, mobil):** «Johannes» fikk ikke plass med seks nisser i bredden. Nå står de tre i bredden på mobil, og navnene er 14 px i stedet for 11.
+- 🔧 **L (visuell sjekk, mobil):** På kortet til Johannes havnet «Lukk» på en egen rad. Nå står «Velg» og «Lukk» på samme rad på mobil.
+- ✅ **L (test):** Lagrede valg følger med. Den som hadde valgt bestemor-nissen, har henne fortsatt, nå med navnet Sara.
+
+### Gjenstår
+- ⏳ **Bestemor og Tante:** Oppleves feltet «Navnet» som hyggelig både for dem som tror og dem som ikke gjør det? Det må ekte lesere svare på før lansering.
+- 💬 Navn til nye karakterer og nye tegn i bildene er ikke bestemt, se «Navn fra Bibelen» i NOTATER.md.
+
 ## Runde 23 – 2027-01-01 (Garderoben – bare nettversjonen)
 Versjon: Under Min profil kan man kle opp nissen sin med fem luefarger, to par briller og fire skjerf. Valget følger kontoen og vises i profilen, på kontoen, i topplinja, på nissekortet og for de andre i huset.
 
@@ -20,7 +37,7 @@ Versjon: Under Min profil kan man kle opp nissen sin med fem luefarger, to par b
 - 🔧 **L (test, ikke appen):** Sveiptesten «raskt kort sveip lukker menyen» feilet også på main. Testen ventet på svar for hvert punkt, så sveipet ble for sakte til å telle som raskt. Med ekte fart ble 18 av 18 sveip kjent igjen på en mobil som var fire ganger tregere. Bare testen er endret.
 
 ### Gjenstår
-- ⏳ **L (Bror):** Navnene under nissene er 11 px, og «Sjå heile profilen» (40 px høy) og «Personvern» (18 px høy) er små å treffe.
+- ⏳ **L (Bror):** «Sjå heile profilen» (40 px høy) og «Personvern» (18 px høy) er små å treffe. Navnene under nissene ble større i runde 24.
 - 💬 Votter, flere briller og sesongplagg kan komme senere, se NOTATER.md.
 
 ## Runde 22 – 2027-01-01 (Min profil, nissekortet og levende nisser – bare nettversjonen)
