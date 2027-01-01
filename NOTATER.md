@@ -215,7 +215,7 @@ Ikke laget ennå:
 - Etter nytt oppsett (gjest, konto eller invitasjon) åpner **Min profil** seg med en velkomst og «Gå til appen». Velkomsten husker ikke fanen, så neste gang åpner nissehuset på Hjemmet.
 - Trykk på en nisse gir **nissekortet**: stort helfigurbilde (504×700 WebP), rolle og alder, tilnavn, hva nissen passer på i appen, en replikk, personlighet, særdrag og hva den elsker mest med jula. Piler, piltaster og sveip på bildet blar mellom alle seks. Ingenting lagres før «Velg».
 - Tekstene er forkortet fra «Karakterark-Nisseambassadorer-V1» i Drive. Nynorsken er skrevet for hånd i `PROFIL` i konto.js, ikke oversatt av omset().
-- **Levende nisser:** hver nisse har en egen bevegelse og et tegn (Signe vugger ❤, Olav nikker ✦, Ingrid hopper ✓, Henrik vinker ✦, Maya danser ♪, Leo hopper ★) og tre replikker. De spilles ved trykk, ved valg (jubel og «Nå er vi et lag») og av seg selv hvert 5.–12. sekund mens Min profil er åpen. Med **Rolig side** eller «reduser bevegelse» i systemet står nissen stille, og bare snakkeboblen vises.
+- **Levende nisser:** hver nisse har en egen bevegelse og et tegn (Sara vugger ❤, Johannes nikker ✦, Maria hopper ✓, Josef vinker ✦, Ruth danser ♪, Samuel hopper ★) og tre replikker. De spilles ved trykk, ved valg (jubel og «Nå er vi et lag») og av seg selv hvert 5.–12. sekund mens Min profil er åpen. Med **Rolig side** eller «reduser bevegelse» i systemet står nissen stille, og bare snakkeboblen vises.
 - Testene kan skru opp tempoet med `window.JP_NISSE_TEMPO`.
 
 ## Garderobe for nissene (laget 2027-01-01, bare nettversjonen)
@@ -225,14 +225,33 @@ I **Min profil › Garderoben** kan man kle opp nissen sin med tre enkle valg:
 | Valg | Alternativer | Slik er det laget |
 |---|---|---|
 | Luefarge | Rød (som på bildet), Grønn, Blå, Lilla, Gull | Én maske per nisse og bildestørrelse (`nisse-0X-…-lue-avatar.png` 192×192 og `-lue-helfigur.png` 504×700, til sammen cirka 53 kB). Masken farges med `mix-blend-mode: color`, så strikk, skygger og lys blir med. Gull har et ekstra lag med `screen` for å bli lysere. |
-| Briller | Ingen, Runde, Stjerner | SVG over bildet, plassert etter øynene til hver nisse (`ANKER` i konto.js). Signe har alltid brillene sine, så hun får ikke brillevalg. |
-| Skjerf | Ingen, Rødt, Grønt, Blått, Gult | SVG med bånd, knute, to haler med frynser og strikkeriller. Leo har alltid skjerfet sitt, så han får ikke skjerfvalg. |
+| Briller | Ingen, Runde, Stjerner | SVG over bildet, plassert etter øynene til hver nisse (`ANKER` i konto.js). Sara har alltid brillene sine, så hun får ikke brillevalg. |
+| Skjerf | Ingen, Rødt, Grønt, Blått, Gult | SVG med bånd, knute, to haler med frynser og strikkeriller. Samuel har alltid skjerfet sitt, så han får ikke skjerfvalg. |
 
 - **Lagring uten ny kolonne:** valget står bak nøkkelen i `profil.avatar`, for eksempel `henrik~423` (lue, briller, skjerf). Uten garderobe er verdien bare `henrik`, som før. Feltet tåler 24 tegn. Derfor følger garderoben kontoen på alle enheter, og resten av huset ser den samme nissen i kappleiken.
 - Garderoben vises i profilkortet, i kontodialogen, i menyen, i kappleiken og på nissekortet når det er din nisse. De andre nissene i kortet vises uten.
 - Nissen svarer når man bytter, for eksempel «Godt og varmt!». Med Rolig side vises bare snakkeboblen.
 - Maskene lages med `python3 verktoy/luemasker.py` ut fra fargen på lua (rød nyanse, høy metning). Skriptet luker bort ører, kinn og munn. Kjør det på nytt hvis bildene byttes.
 - **Senere:** votter eller lue-dusk, flere brillefasonger, og garderobe for nye nisser fra fase 17. Da trengs ankerpunkter og luemasker for de nye bildene.
+
+## Navn fra Bibelen (laget 2027-01-01, bare nettversjonen)
+
+Alle karakterene skal ha navn fra Bibelen. Hvert navn bygger på fortellingen om personen og det mest kjente bildet av personen. Skriftsteder og kilder står i Drive-dokumentet «Navn fra Bibelen: karaktergrunnlag for Christ-Mess?».
+
+| Nøkkel (lagret, endres aldri) | Navn i appen | Rolle | Egenskap |
+|---|---|---|---|
+| `signe` | Sara | Bestemor | Håp |
+| `olav` | Johannes (evangelisten, ikke døperen) | Bestefar | Vitnesbyrd |
+| `ingrid` | Maria | Mor | Omsorg |
+| `henrik` | Josef | Far | Gjestfrihet |
+| `maya` | Ruth | Tenåring | Trofasthet |
+| `leo` | Samuel | Barn | Lydhørhet |
+
+- **Bare navnet som vises, er nytt.** Nøkkelen ligger i `profil.avatar` og brukes i `PROFIL`, `ANKER`, bevegelsene og testene. Derfor trenger ingen profiler å flyttes.
+- **Navnelinja** («Navnet» nederst på nissekortet) sier hvem i Bibelen nissen er oppkalt etter. Den står i `navnet` i `PROFIL`, skrevet for hånd på begge mål og med egne ord, uten bibelsitat.
+- På mobil står nissene tre i bredden med 14 px navn, for «Johannes» fikk ikke plass med seks i bredden.
+- **Ikke endret:** Tommy Tomte og de tilfeldige kallenavnene i `JULENAVN`.
+- **Venter på godkjenning:** David, Elias og Isak til de tre nye karakterene i fase 17, og et tegn i bildet til hver nisse (for eksempel et kornaks til Ruth). Tegnene krever nye bilder.
 
 ## Sveip i hele appen (laget 2027-01-01)
 

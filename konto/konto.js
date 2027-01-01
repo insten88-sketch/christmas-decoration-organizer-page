@@ -11,17 +11,17 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const FEIL={captcha_failed:'Robot-sjekken feilet. Last siden på nytt og prøv igjen.',otp_expired:'Lenken er brukt eller utløpt. Be om en ny.',over_email_send_rate_limit:'Det er sendt for mange e-poster nå. Vent litt og prøv igjen.',over_request_rate_limit:'For mange forsøk. Vent litt og prøv igjen.',email_address_invalid:'E-postadressen ser ikke riktig ut.',signup_disabled:'Registrering er stengt akkurat nå.',anonymous_provider_disabled:'Gjeste-innlogging er ikke skrudd på ennå.',P0001:'Du kan være med i opptil tre hjem. Forlat ett først.',P0002:'Fant ingen hus med den koden. Sjekk at den er skrevet riktig.'};
 const feil=e=>FEIL[e?.code]||(e?.name==='AuthRetryableFetchError'?'Fikk ikke kontakt. Sjekk nettforbindelsen.':'Noe gikk galt. Prøv igjen.');
 // Nisse-avatarer: de seks nisseambassadørene (KI-genererte illustrasjoner). Bildene ligger i img/nisser i tre størrelser.
-// [id, navn, rolle, filnavn, kjønn (k/m)]
+// [id, navn, rolle, filnavn, kjønn (k/m)]. Id-en er lagret i profilene og skal aldri endres. Bare navnet vises, og det er alltid hentet fra Bibelen.
 const NISSER=[
- ['signe','Signe','Bestemor','nisse-01-bestemor','k'],
- ['olav','Olav','Bestefar','nisse-02-bestefar','m'],
- ['ingrid','Ingrid','Mor','nisse-03-mor','k'],
- ['henrik','Henrik','Far','nisse-04-far','m'],
- ['maya','Maya','Tenåring','nisse-05-tenaring','k'],
- ['leo','Leo','Barn','nisse-06-barn','m']];
+ ['signe','Sara','Bestemor','nisse-01-bestemor','k'],
+ ['olav','Johannes','Bestefar','nisse-02-bestefar','m'],
+ ['ingrid','Maria','Mor','nisse-03-mor','k'],
+ ['henrik','Josef','Far','nisse-04-far','m'],
+ ['maya','Ruth','Tenåring','nisse-05-tenaring','k'],
+ ['leo','Samuel','Barn','nisse-06-barn','m']];
 // Kjønn per nisse. Valgt kjønn løfter fram nissene som passer.
 const KJ=Object.fromEntries(NISSER.map(n=>[n[0],n[4]]));
-// Profilen til hver nisse, fra karakterarket (fase 5). Hvert felt er [bokmål, nynorsk]. Aksent = personlig farge.
+// Profilen til hver nisse, fra karakterarket (fase 5). Hvert felt er [bokmål, nynorsk]. «navnet» sier hvem i Bibelen nissen er oppkalt etter. Aksent = personlig farge.
 const PROFIL={
  signe:{alder:78,aksent:'#7A3548',tilnavn:['Hjertet','Hjartet'],
   app:['Ødelagt pynt og reparasjon','Øydelagd pynt og reparasjon'],
@@ -29,42 +29,48 @@ const PROFIL={
   saer:['Klarer aldri å kaste en knust julekule. Hun har en hel skuff med «kanskje-deler» – og glemmer hvor hun la dem.','Klarer aldri å kaste ei knust julekule. Ho har ei heil skuffe med «kanskje-delar» – og gløymer kvar ho la dei.'],
   elsker:['Kjøkkenbordet i desembermørket, med pepperkakedeig, varm kaffe og et barnebarn som hjelper henne å lime gammel pynt.','Kjøkenbordet i desembermørkret, med pepparkakedeig, varm kaffi og eit barnebarn som hjelper henne å lime gammal pynt.'],
   replikk:['Litt lim og litt tålmodighet, så er den finere enn ny.','Litt lim og litt tolmod, så er han finare enn ny.'],
-  alt:['Bestemor-nissen Signe i lusekofte og vevd forkle, med runde messingbriller og rød topplue, reparerer en gammel julekule. (KI-generert illustrasjon)','Bestemor-nissen Signe i lusekofte og vevd forkle, med runde messingbriller og raud topplue, reparerer ei gammal julekule. (KI-generert illustrasjon)']},
+  navnet:['Oppkalt etter Sara i 1. Mosebok. Hun bakte til uventede gjester og lo da hun fikk høre at det ikke var for sent.','Kalla opp etter Sara i 1. Mosebok. Ho baka til uventa gjester og lo då ho fekk høyre at det ikkje var for seint.'],
+  alt:['Bestemor-nissen Sara i lusekofte og vevd forkle, med runde messingbriller og rød topplue, reparerer en gammel julekule. (KI-generert illustrasjon)','Bestemor-nissen Sara i lusekofte og vevd forkle, med runde messingbriller og raud topplue, reparerer ei gammal julekule. (KI-generert illustrasjon)']},
  olav:{alder:80,aksent:'#C27D38',tilnavn:['Minnevokteren','Minnevaktaren'],
   app:['Samlingen','Samlinga'],
   trekk:['Lun, fortellerglad og observant.','Lun, forteljarglad og merksam.'],
   saer:['Begynner alltid å fortelle historien bak én julekule når alle skal pakke raskt. Blir stille om noen kaller gammel pynt «skrot».','Byrjar alltid å fortelje soga bak éi julekule når alle skal pakke fort. Blir stille om nokon kallar gammal pynt «skrot».'],
   elsker:['Når eskene åpnes på stuegulvet og barnebarna kjenner igjen pynten fra i fjor.','Når eskene blir opna på stovegolvet og barnebarna kjenner att pynten frå i fjor.'],
   replikk:['Denne kula har hengt på treet lenger enn pappaen din har levd.','Denne kula har hange på treet lenger enn pappaen din har levd.'],
-  alt:['Bestefar-nissen Olav i grønn strikkevest og topplue sitter i en rullestol av tre og messing med lyslenke, og holder en gammel glasskule. (KI-generert illustrasjon)','Bestefar-nissen Olav i grøn strikkevest og topplue sit i ein rullestol av tre og messing med lyslenkje, og held ei gammal glaskule. (KI-generert illustrasjon)']},
+  navnet:['Oppkalt etter Johannes, disippelen som i Bibelen skriver ned det han har sett, så andre kan få del i det.','Kalla opp etter Johannes, disippelen som i Bibelen skriv ned det han har sett, så andre kan få del i det.'],
+  alt:['Bestefar-nissen Johannes i grønn strikkevest og topplue sitter i en rullestol av tre og messing med lyslenke, og holder en gammel glasskule. (KI-generert illustrasjon)','Bestefar-nissen Johannes i grøn strikkevest og topplue sit i ein rullestol av tre og messing med lyslenkje, og held ei gammal glaskule. (KI-generert illustrasjon)']},
  ingrid:{alder:40,aksent:'#365B73',tilnavn:['Pakkemesteren','Pakkemeisteren'],
   app:['Esker og merkelapper','Esker og merkelappar'],
   trekk:['Handlekraftig, varm og praktisk.','Handlekraftig, varm og praktisk.'],
   saer:['Ser ut til å ha full kontroll, men leter ofte etter tusjen. Den sitter bak øret.','Ser ut til å ha full kontroll, men leitar ofte etter tusjen. Han sit bak øyret.'],
   elsker:['Det rolige kvarteret sent lille julaften, når siste eske er lukket og huset lukter granbar og klementiner.','Det rolege kvarteret seint veslejulaftan, når siste eska er lukka og huset luktar granbar og klementinar.'],
   replikk:['Skriv nummer på esken med én gang – ellers lover jeg at vi angrer i desember!','Skriv nummer på eska med éin gong – elles lovar eg at me angrar i desember!'],
-  alt:['Mor-nissen Ingrid i vinterblå strikkegenser og grønt arbeidsforkle, med tusj bak øret og en pappeske under armen. (KI-generert illustrasjon)','Mor-nissen Ingrid i vinterblå strikkegenser og grønt arbeidsforkle, med tusj bak øyret og ei pappeske under armen. (KI-generert illustrasjon)']},
+  navnet:['Oppkalt etter Maria, som svøpte det kjæreste hun hadde, la det i en krybbe og gjemte alt i hjertet.','Kalla opp etter Maria, som sveipte det kjæraste ho hadde, la det i ei krubbe og gøymde alt i hjartet.'],
+  alt:['Mor-nissen Maria i vinterblå strikkegenser og grønt arbeidsforkle, med tusj bak øret og en pappeske under armen. (KI-generert illustrasjon)','Mor-nissen Maria i vinterblå strikkegenser og grønt arbeidsforkle, med tusj bak øyret og ei pappeske under armen. (KI-generert illustrasjon)']},
  henrik:{alder:38,aksent:'#B85D3B',tilnavn:['Lysmesteren','Lysmeisteren'],
   app:['Deling og invitasjoner','Deling og invitasjonar'],
   trekk:['Optimistisk, gjestfri og smittende entusiastisk.','Optimistisk, gjestfri og smittande entusiastisk.'],
   saer:['Tror alltid at knuten på lyslenken er lett å løse – og ender viklet inn selv. Tåler ikke at noen blir sittende alene i jula.','Trur alltid at knuten på lyslenkja er lett å løyse – og endar sjølv innvikla. Toler ikkje at nokon blir sitjande åleine i jula.'],
   elsker:['Når ytterdøra går opp, skoene hoper seg opp i gangen og stua fylles av prat på tvers av generasjoner.','Når ytterdøra går opp, skorne hopar seg opp i gangen og stova blir fylt av prat på tvers av generasjonar.'],
   replikk:['Bare gi meg to minutter med denne ledningen, så blir det jul i hele gata!','Berre gjev meg to minutt med denne leidninga, så vert det jul i heile gata!'],
-  alt:['Far-nissen Henrik i kobberfarget strikkegenser og lang rød topplue, viklet inn i en lysende lyslenke, holder fram et støpsel. (KI-generert illustrasjon)','Far-nissen Henrik i koparfarga strikkegenser og lang raud topplue, innvikla i ei lysande lyslenkje, held fram eit støpsel. (KI-generert illustrasjon)']},
+  navnet:['Oppkalt etter Josef, som sto foran fulle hus i Betlehem. Derfor står døra hans alltid åpen.','Kalla opp etter Josef, som stod framfor fulle hus i Betlehem. Difor står døra hans alltid open.'],
+  alt:['Far-nissen Josef i kobberfarget strikkegenser og lang rød topplue, viklet inn i en lysende lyslenke, holder fram et støpsel. (KI-generert illustrasjon)','Far-nissen Josef i koparfarga strikkegenser og lang raud topplue, innvikla i ei lysande lyslenkje, held fram eit støpsel. (KI-generert illustrasjon)']},
  maya:{alder:15,aksent:'#6D5485',tilnavn:['Julelyd','Julelyd'],
   app:['Jukeboksen','Jukeboksen'],
   trekk:['Kreativ og lojal, med skarp og varm humor.','Kreativ og lojal, med skarp og varm humor.'],
   saer:['Later som hun er lei av julesanger, men bruker flest timer på den perfekte spillelista – så både bestemor og lillebror smiler.','Lèt som ho er lei av julesongar, men brukar flest timar på den perfekte spelelista – så både bestemor og veslebror smiler.'],
   elsker:['En gammel, knitrende juleplate i skumringen mens snøen faller.','Ei gammal, knitrande juleplate i skumringa medan snøen fell.'],
   replikk:['Jeg hører egentlig ikke på julemusikk – men akkurat denne plata er obligatorisk.','Eg høyrer eigentleg ikkje på julemusikk – men akkurat denne plata er obligatorisk.'],
-  alt:['Tenåringsnissen Maya i plommefarget strikkegenser, med fletter, rød topplue og messing-hodetelefoner, og en vinylplate under armen. (KI-generert illustrasjon)','Tenåringsnissen Maya i plommefarga strikkegenser, med fletter, raud topplue og messing-hovudtelefonar, og ei vinylplate under armen. (KI-generert illustrasjon)']},
+  navnet:['Oppkalt etter Ruth i Bibelen. Hun ville ikke forlate den hun var glad i, og sanket aks på åkeren til kvelden kom.','Kalla opp etter Ruth i Bibelen. Ho ville ikkje forlate den ho var glad i, og sanka aks på åkeren til kvelden kom.'],
+  alt:['Tenåringsnissen Ruth i plommefarget strikkegenser, med fletter, rød topplue og messing-hodetelefoner, og en vinylplate under armen. (KI-generert illustrasjon)','Tenåringsnissen Ruth i plommefarga strikkegenser, med fletter, raud topplue og messing-hovudtelefonar, og ei vinylplate under armen. (KI-generert illustrasjon)']},
  leo:{alder:6,aksent:'#E5A93C',tilnavn:['Oppdageren','Oppdagaren'],
   app:['Nedtellingen og Nisselinsa','Nedteljinga og Nisselinsa'],
   trekk:['Nysgjerrig, undrende og full av glede.','Nysgjerrig, undrande og full av glede.'],
   saer:['Synes venting er verdens vanskeligste jobb. Blir litt mørkredd på loftet, derfor har han alltid med seg messinglykta.','Synest venting er den vanskelegaste jobben i verda. Blir litt mørkredd på loftet, difor har han alltid med seg messinglykta.'],
   elsker:['Å lyse inn i mørke kroker på jakt etter glemte julekuler.','Å lyse inn i mørke krokar på jakt etter gløymde julekuler.'],
   replikk:['Se her! Lykten fant en kule som hadde gjemt seg helt bakerst!','Sjå her! Lykta fann ei kule som hadde gøymt seg heilt bakarst!'],
-  alt:['Barnenissen Leo i grønn selebukse, spiss rød og mintgrønn topplue og honninggult skjerf, holder en lysende messinglykt. (KI-generert illustrasjon)','Barnenissen Leo i grøn selebukse, spiss raud og mintgrøn topplue og honninggult skjerf, held ei lysande messinglykt. (KI-generert illustrasjon)']}};
+  navnet:['Oppkalt etter gutten Samuel, som våknet om natta mens lampa ennå brant, og svarte: Her er jeg.','Kalla opp etter guten Samuel, som vakna om natta medan lampa enno brann, og svara: Her er eg.'],
+  alt:['Barnenissen Samuel i grønn selebukse, spiss rød og mintgrønn topplue og honninggult skjerf, holder en lysende messinglykt. (KI-generert illustrasjon)','Barnenissen Samuel i grøn selebukse, spiss raud og mintgrøn topplue og honninggult skjerf, held ei lysande messinglykt. (KI-generert illustrasjon)']}};
 const nn=()=>window.JP?.inn?.sprak==='nn',L=p=>p[nn()?1:0];
 // De gamle, tegnede nissene peker på den nye nissen som ligner mest, så lagrede valg virker.
 const GAMLE={rod:'olav',gronn:'henrik',bla:'ingrid',rosa:'maya',gull:'leo',pepper:'signe',baby:'leo',ungdom:'maya',tante:'ingrid',onkel:'henrik'};
@@ -84,7 +90,7 @@ const LUER=[['',['Rød','Raud']],['#2f8a4c',['Grønn','Grøn']],['#2d63b8',['Bl�
 const BRILLER=[['',['Ingen','Ingen']],['runde',['Runde','Runde']],['stjerne',['Stjerner','Stjerner']]];
 const SKJERF=[['',['Ingen','Ingen']],['#c8322b',['Rødt','Raudt']],['#2f8a4c',['Grønt','Grønt']],['#2d63b8',['Blått','Blått']],['#e0a81e',['Gult','Gult']]];
 // Ankerpunkter i bildene: øynene (to punkter) og halsen (midtpunkt og bredde), for portrett (192×192) og helfigur (504×700).
-// Signe har alltid brillene sine på, og Leo har alltid skjerfet sitt.
+// Bestemor (signe) har alltid brillene sine på, og barnet (leo) har alltid skjerfet sitt.
 const ANKER={
  signe:{a:{s:[100,133,70]},h:{s:[258,222,80]}},
  olav:{a:{o:[[81,89],[112,92]],s:[98,150,80]},h:{o:[[237,126],[265,129]],s:[266,200,80]}},
@@ -361,7 +367,7 @@ function nkVis(k,d=0){
   $('nk-h').innerHTML=`${n[1]} <small>«${L(P.tilnavn)}»</small>`;
   $('nk-app').innerHTML=`${L(['Passer på i appen','Passar på i appen'])}: <b>${L(P.app)}</b>`;
   $('nk-sitat').textContent=`«${L(P.replikk)}»`;
-  $('nk-dl').innerHTML=[[['Personlighet','Personlegdom'],P.trekk],[['Særdrag','Særdrag'],P.saer],[['Elsker mest med jula','Elskar mest med jula'],P.elsker]].map(([t,v])=>`<dt>${L(t)}</dt><dd>${L(v)}</dd>`).join('');
+  $('nk-dl').innerHTML=[[['Personlighet','Personlegdom'],P.trekk],[['Særdrag','Særdrag'],P.saer],[['Elsker mest med jula','Elskar mest med jula'],P.elsker],[['Navnet','Namnet'],P.navnet]].map(([t,v])=>`<dt>${L(t)}</dt><dd>${L(v)}</dd>`).join('');
   $('nk-pos').textContent=`${i+1} av ${l.length}`;
   $('nk-forr').setAttribute('aria-label',L(['Forrige nisse','Førre nisse']));$('nk-neste').setAttribute('aria-label',L(['Neste nisse','Neste nisse']));$('nk-x').setAttribute('aria-label',L(['Lukk','Lukk']));$('nk-lukk').textContent=L(['Lukk','Lukk']);
   const min=minNisse(n[0]);$('nk-velg').disabled=min;$('nk-velg').textContent=min?`${n[1]} ${L(['er nissen din','er nissen din'])}`:L([`Velg ${n[1]} som nissen min`,`Vel ${n[1]} som nissen min`]);
