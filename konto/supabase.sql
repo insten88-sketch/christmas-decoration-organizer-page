@@ -215,8 +215,8 @@ create trigger meld_fra_sjekk before insert on public.meldinger for each row exe
 -- alter table public.pynt drop constraint pynt_samling_check;
 -- alter table public.pynt add constraint pynt_samling_check check (samling in ('items', 'boxes', 'shop', 'ordbok'));
 
--- ---- IKKE KJØRT ENNÅ (skrevet 2027-01-01, venter på godkjenning): personalia, enheter, stil på huset og ny invitasjonskode ----
--- Appen virker uten dette. Da ligger opplysningene bare i nettleseren på den ene enheten.
+-- ---- Endring 2027-01-01 (kjørt): personalia, enheter, stil på huset og ny invitasjonskode ----
+-- Mangler tabellene, virker appen likevel. Da ligger opplysningene bare i nettleseren på den ene enheten.
 
 -- Personalia: bare eieren av kontoen kan lese og endre. Skal ikke ligge i «profil», for den kan de andre i huset lese.
 create table public.privat (

@@ -19,7 +19,7 @@ Versjon: Kontoen har fire faner: Mitt hjem, Min nisse, Enheter og Konto. Nissen 
 - 🔧 **M (test, 320 px med 175 % tekst):** Nissekortene på landingssiden gikk utenfor kanten.
 - 🔧 **M (visuell sjekk, natt):** Egenskapen under nissene på landingssiden var nesten usynlig.
 - 🔧 **L (Bror):** Navnene i nissevelgeren var 12 px på nettbrett. Nå er de 14 px.
-- ⏳ **M:** Personalia og enhetslisten ligger bare i nettleseren til databaseendringen er godkjent og kjørt. Appen sier det selv.
+- ✅ **M:** Databasen er utvidet 2027-01-01, så personalia og enhetslisten følger kontoen. Ikke prøvd ennå: lagring med en ekte innlogget bruker.
 - ⏳ **L:** Gjenkjenning av modellen er testet med etterlignede nettlesere, ikke på en ekte S26 eller et ekte Lenovo-nettbrett.
 
 ## Runde 25 – 2027-01-01 (Huset: adresse, alle i huset og finere modeller – bare nettversjonen)
