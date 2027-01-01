@@ -3,6 +3,34 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 21 – 2027-01-01 (sveip i hele appen)
+Versjon: Sveip er på som standard og kan slås av under Hjelpemidler. Dra menyen fram fra venstre kant eller topplinja, og sveip den vekk mot venstre. Sveip en rad i Handlelista for «Kjøpt» eller «Ikke kjøp», med Angre. Sveip sidelengs i Samlingen, jukeboksen og verkstedet for neste kategori, sang eller lykt. Sveip ned lukker hjelp, nedteller og ordbok. Fire nye oppgaver: Tante, Bestefar, Bestemor og Søster.
+
+| Meny | Oppgaver | Steg i alt |
+|---|---|---|
+| Ny (standard) | 103 ✓ · 0 ✗ | 143 |
+| Ny med linse | 103 ✓ · 0 ✗ | 139 |
+| Som før (`MENY=gammel`) | 103 ✓ · 0 ✗ | 133 |
+| Krans (`MENY=krans`) | 103 ✓ · 0 ✗ | 135 |
+
+`npm test`: 450 ok, 0 feil (med den nye `tester/sveip.js`).
+
+### Funn
+- ✅ **Tante:** Menyen kommer fram med tommelen fra venstre kant og lukkes med et sveip mot venstre. Sveip mot høyre på en rad i Handlelista gir «… er kjøpt» med Angre.
+- ✅ **Bestefar:** Rulling langs kanten åpner ikke menyen ved et uhell. Med største skrift kommer menyen helt fram.
+- ✅ **Bestemor:** Sveip i Samlingen gir neste kategori (Alle → Juletrepynt). Med Rolig side glir ikke lista, den bare bytter.
+- ✅ **Søster:** Ett sveip på spilleren gir neste julesang.
+- 🔧 **H (alle, innlogging):** Trykk de første 0,45 sekundene etter at appen startet, ble slukt, fordi tiden for «siste sveip» startet på 0. Et trykk på Samling rett etter innlogging gjorde ingenting. Rettet.
+- 🔧 **M (Søster, Krans):** På liten iPhone ligger Tommys velkomstboble over spilleren i jukeboksen, og sveipet traff boblen i stedet for spilleren. Nå går sveipet gjennom boblen til det som ligger under. Ny sjekk i `tester/sveip.js`.
+- 🔧 **L (Tante, Søster, test):** Med den gamle menyen og kransen er sideovergangen tregere. Under overgangen treffer fingeren bare selve siden, så testens sveip rett etter et sidebytte ble ikke fanget. Testene venter nå til overgangen er ferdig.
+- 🔧 **L (test):** Testens sveip siktet midt på skjermen, der kransen ligger (en sveipefri sone). Nå sikter den over kransen og bunnmenyen.
+- 🔧 **L (Tante, test):** Testen ventet «Glitterlenke» øverst i Handlelista, men med den nye menyen står «Adventsstjerne» først. Testen leser nå navnet fra raden.
+- ⏳ **L (alle):** Et sveip i de første tiendelene av et sekund etter et sidebytte gjør ingenting. Bør prøves med ekte brukere.
+- ✅ **L (test):** «Allsangen kan vises i fullskjerm» feilet én gang med linsemenyen mens tre testløp gikk samtidig. Alene går den gjennom.
+
+### Gjenstår
+- ⏳ Føles sonene naturlige for ekte familier? Særlig: kolliderer menysveipet fra venstre kant med «tilbake»-sveipet i iPhone og Android?
+
 ## Runde 20 – 2026-12-31 (sammenlagt hovedmeny, kransmeny som valg)
 Versjon: Gruppene i hovedmenyen (☰) er lukket når den åpnes, og bare én er åpen om gangen. Kransmenyen er et nytt valg under Hovedmeny: en dreibar julekrans nederst på midten, med Innhold i midten.
 
