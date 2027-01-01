@@ -128,7 +128,7 @@ await køyr(Pr('mamma'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'
 await køyr(Pr('bror'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Bror');
  await tap(q,'#b-hm','Meny');await tap(q,'#b-konto','Min konto');await tap(q,'[data-fane=meg]','Nissen min');
  await tap(q,'#ko-avatarvalg [data-av=leo]','Samuel');await tap(q,'#nk-velg','Vel Samuel');await q.waitForSelector('#nissekort',{state:'hidden',timeout:3000});
- sjå(await q.isVisible('#pf-gard'),'garderoben står i «Min profil» med ein gong nissen er vald');
+ sjå(await q.isVisible('#pf-gard'),'garderoben står i «Min nisse» med ein gong nissen er vald');
  await tap(q,'#pf-gard input[name=gd-l][value="4"]','Gull');await tap(q,'#pf-gard input[name=gd-b][value="2"]','Stjerner');await q.evaluate(()=>document.getElementById('pf-topp').scrollIntoView());await mål(q,'garderoben');
  const lag=await q.evaluate(()=>!!document.querySelector('#pf-topp .nd-brille')&&document.querySelectorAll('#pf-topp .nd-lue').length===2);sjå(lag,'Samuel fekk gull lue og stjernebriller i profilen');
  const skjerf=/alltid skjerfet/.test(await q.innerText('#pf-gard'));sjå(skjerf,'Samuel har alltid skjerfet sitt, så skjerfvalet er ein merknad i staden for knappar');
@@ -246,6 +246,17 @@ await køyr(Pr('bestemor'),async({nett,tap,mål,sjå,r})=>{const q=await gjest(n
  sjå(alle.length===8&&hele,'alle åtte i familien står framfor huset: '+alle.join(', '));sjå(r.sider['hus-alle'].anim===0,'huset og nissane står i ro når ho har bede om mindre rørsle');
  await q.locator('#ko-hjem [data-hf="1"]').dispatchEvent('click');r.steg.push('Trykk på Bestefar');await q.waitForTimeout(200);const boble=await q.$eval('#ko-hjem .hf-boble',e=>e.hidden?'':e.textContent);sjå(/^Bestefar: «/.test(boble),'Bestefar helsar: '+boble);
  return alle.length===8&&hele&&/^Bestefar: «/.test(boble)},'Sjå kven som er i huset');
+
+// Runde 26: personalia og eining, karaktersida og universet.
+await køyr(Pr('mamma'),async({nett,tap,skriv,mål,sjå,r})=>{const q=await gjest(nett,'Mamma');await tap(q,'#b-hm','Meny');await tap(q,'#b-konto','Min konto');await tap(q,'[data-fane=konto]','Konto');
+ await skriv(q,'#kt-for','Mamma');await skriv(q,'#kt-mobil','12345678');await tap(q,'#kt-lagre','Lagre');await q.waitForTimeout(300);await mål(q,'personalia');const p=sjå(await q.inputValue('#kt-mobil')==='123 45 678'&&/Lagra/.test(await q.innerText('#ko-feil')),'mobilnummeret er lagra, og ho får beskjed');
+ await tap(q,'[data-fane=enhet]','Einingar');await mål(q,'einingar');const e=sjå(/iPhone|Mobil|Android|Samsung|Pixel/.test(await q.innerText('.en-kort')),'appen veit kva ho held i handa: '+(await q.innerText('.en-kort')).replace(/\s+/g,' '));
+ await skriv(q,'#en-ny-navn','Lenovo-nettbrett');await tap(q,'#en-ny button','Legg til');const n=sjå(/Lenovo-nettbrett/.test(await q.innerText('.en-liste')),'nettbrettet står i lista');return p&&e&&n},'Legg inn mobilnummer og nettbrettet');
+await køyr(Pr('bestemor'),async({nett,tap,mål,sjå,r})=>{const q=await gjest(nett,'Bestemor');await tap(q,'#b-hm','Meny');await tap(q,'#b-konto','Min konto');await tap(q,'[data-fane=meg]','Min nisse');
+ await tap(q,'#ko-avatarvalg [data-av=signe]','Sara');await q.waitForTimeout(300);await mål(q,'karaktersida');const s=sjå(/Sara/.test(await q.innerText('#nk-h'))&&await q.isVisible('#nk-velg'),'sida handlar om Sara, og «Vel» er synleg utan å rulle');sjå(r.sider.karaktersida.anim===0,'nissen står i ro når ho har bede om mindre rørsle');
+ await tap(q,'#nk-zoom','Sjå stort');await mål(q,'bildevisar');const z=sjå(await q.isVisible('#ns-naer'),'biletet fyller skjermen, med knappar for å zoome');await tap(q,'#ns-x','Lukk');return s&&z},'Les om Sara og sjå biletet stort');
+await køyr(Pr('soster'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Søster');await tap(q,'#b-hm','Meny');await tap(q,'#hm-univers','Nissefamilien og universet');await q.waitForTimeout(300);await mål(q,'universet');
+ await tap(q,'#univers [data-kar=maya]','Ruth');const k=sjå(/Ruth/.test(await q.innerText('#nk-h'))&&/Rut/.test(await q.innerText('#nk-sted')),'ho finn forteljinga bak Ruth, med skriftstad');await mål(q,'ruth');await tap(q,'#nk-go','Til det Ruth passar på');const j=sjå(await q.evaluate(()=>document.body.dataset.v)==='jukeboks','og hamnar rett i jukeboksen');return k&&j},'Finn ut kven Ruth er, og gå til jukeboksen');
 
 // Runde 21: sveip. Midtpunktet av eit element, men innanfor det synlege.
 // Vent til sideovergangen (view transition) er ferdig: under overgangen treffer fingeren bare <html>.
