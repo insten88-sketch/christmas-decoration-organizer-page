@@ -449,3 +449,15 @@ details.grpk:not([open])>summary h2::after{rotate:-45deg;translate:0 0}details.g
 :root.rolig #krans *{transition:none!important}
 /* Tommys hilsen legger seg over kransen, ikke oppå den */
 :root[data-meny=krans] .tm-hei,:root[data-meny=krans] #tommy.forste .tm-hei{right:0;bottom:calc(var(--krh) + 36px);max-width:min(250px,70vw)}
+
+/* Sveip (js/sveip.js): menyen følger fingeren, og raden i handlelista viser hva som skjer når du slipper. */
+#hm.meny.sv-dra[open]{animation:none}
+#hm.sv-dra::backdrop{opacity:var(--sv-p,1)}
+#shop{position:relative}
+#shop>li.sv-rad{position:relative;z-index:1}
+.sv-spor{position:absolute;left:0;right:0;z-index:0;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-radius:14px;font-weight:700;color:#fff;background:var(--mut);pointer-events:none}
+.sv-spor span{opacity:0;transition:transform .15s,opacity .15s}
+.sv-spor[data-side=v]{background:var(--ok)}.sv-spor[data-side=h]{background:var(--red)}
+.sv-spor[data-side=v] .sv-v,.sv-spor[data-side=h] .sv-h{opacity:.75}
+.sv-spor.klar[data-side=v] .sv-v,.sv-spor.klar[data-side=h] .sv-h{opacity:1;transform:scale(1.12)}
+.rolig .sv-spor span{transition:none}

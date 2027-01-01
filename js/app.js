@@ -407,7 +407,7 @@ function album(){
 // Fullskjermbilde av pynten. Trykk hvor som helst, × eller Escape lukker.
 const SB=$('storbilde');function storBilde(id){const i=D.items.get(id);if(!i||!src(i))return;$('sb-img').src=src(i);$('sb-img').alt=i.name;$('sb-h').textContent=i.name+qty(i);
   // Med stor tekst (zoom på hele siden) ville bildet blitt større enn skjermen. Vinduet får derfor vanlig skala, og teksten og knappen skaleres for seg.
-  const z=parseFloat(document.documentElement.style.zoom)||1;SB.style.zoom=z>1?1/z:'';SB.style.setProperty('--z',z);SB.showModal()}
+  const z=parseFloat(document.documentElement.style.zoom)||1;SB.style.zoom=z>1?1/z:'';SB.style.setProperty('--z',z);SB.dataset.id=id;if(!SB.open)SB.showModal()}
 SB.onclick=()=>SB.close();
 
 const words=i=>{const b=st(i)==='in'&&D.boxes.get(i.box);return[i.name,i.note,(i.serier||[]).join(' '),roomOf(i),IN[roomOf(i)],K[katOf(i)][2],b&&bn(b)+' '+b.name+' '+b.place].join(' ').toLowerCase()};
@@ -961,7 +961,7 @@ function les(t){if(!tale)return;tale.cancel();const u=new SpeechSynthesisUtteran
 // Meldingen under «Les opp» vises bare når noe mangler
 function stemmeInfo(){const li=$('hm-li');li.hidden=false;if(!tale){li.textContent='Nettleseren din kan ikke lese opp tekst.';$('hm-les').disabled=true;return}const v=tale.getVoices().find(x=>/^n[bon]/i.test(x.lang));li.hidden=!!v;li.textContent=v?'':'Fant ingen norsk stemme på enheten. Opplesingen kan høres utenlandsk ut.'}
 if(tale)tale.onvoiceschanged=stemmeInfo;
-function hmSync(){const I=window.JP?.inn||{};document.querySelectorAll('#hm-sprak [data-sprak]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sprak===(I.sprak||'nb')));document.querySelectorAll('#hm-tekst [data-tekst]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tekst===+(I.tekst||1)));document.querySelectorAll('#hm-meny [data-meny]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.meny===menyV()));$('hm-kontrast').checked=!!I.kontrast;$('hm-rolig').checked=!!I.rolig}
+function hmSync(){const I=window.JP?.inn||{};document.querySelectorAll('#hm-sprak [data-sprak]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sprak===(I.sprak||'nb')));document.querySelectorAll('#hm-tekst [data-tekst]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tekst===+(I.tekst||1)));document.querySelectorAll('#hm-meny [data-meny]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.meny===menyV()));$('hm-kontrast').checked=!!I.kontrast;$('hm-rolig').checked=!!I.rolig;$('hm-sveip').checked=I.sveip!==false}
 function visHm(){hmSync();stemmeInfo();const n=need().length+extra().length;$('hm-hn').hidden=!n;$('hm-hn').innerHTML=n+'<span class="vh"> å skaffe</span>';$('hm').showModal()}
 $('b-hm').onclick=visHm;$('hm-x').onclick=()=>$('hm').close();$('hm-nedt').onclick=()=>$('when').click();
 function visOrd(){const o=OB(),s=o.st;$('ord-treff').textContent=s.n?`Linsa traff riktig navn på ${s.rett} av ${s.n} ting (${Math.round(s.rett/s.n*100)}\u00a0%).${s.alt?` ${s.alt} til ble valgt blant forslagene hennes.`:''}`:'Ingen tall ennå. Godkjenn noen funn fra Nisselinsa, så ser du her hvor ofte linsa treffer.';
@@ -1000,7 +1000,7 @@ $('hm').addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.classList?.c
 $('hm').addEventListener('close',()=>$('hm').querySelectorAll('details[open]').forEach(o=>o.open=false));
 $('hm-kontrast').onchange=e=>window.JP?.sett('kontrast',e.target.checked);
 const snoNa=()=>snow(!document.documentElement.classList.contains('rolig')&&(LS.get('sno')?LS.get('sno')==='1':!calm()));
-$('hm-rolig').onchange=e=>{window.JP?.sett('rolig',e.target.checked);snoNa()};
+$('hm-rolig').onchange=e=>{window.JP?.sett('rolig',e.target.checked);snoNa()};$('hm-sveip').onchange=e=>window.JP?.sett('sveip',e.target.checked);
 $('hm-null').onclick=()=>{window.JP?.null();hmSync();snoNa()};
 $('hm-les').onclick=()=>les(document.querySelector('.view:not([hidden])')?.innerText||'');$('hm-stopp').onclick=()=>{tale?.cancel();$('hm-stopp').hidden=true};
 let tmRull;addEventListener('scroll',()=>{if(!tmP.hidden)return;tmB.classList.add('unna');clearTimeout(tmRull);tmRull=setTimeout(()=>tmB.classList.remove('unna'),900)},{passive:true});
