@@ -141,3 +141,44 @@ img.nisse-fig{border-radius:50%;box-shadow:0 0 0 1px #0f19171f;-webkit-user-drag
 #inst-ios p{margin:10px 0 6px;font-size:17px;line-height:1.45}
 #inst-ios ol{margin:0 0 18px;padding-left:1.4em;text-align:left;font-size:17px;line-height:1.5}
 #inst-ios form{margin:0}#inst-ios .go{width:100%}
+/* Min profil: min nisse øverst, velkomst etter nyoppretting */
+.pf-velk{background:var(--nisseL);border:1px solid var(--nisse);border-radius:16px;padding:12px 14px;margin:0 0 14px}#konto .pf-velk p{margin:0 0 10px}
+.pf-kort{--nk-a:var(--nisse);position:relative;display:flex;gap:14px;align-items:center;padding:12px;margin:30px 0 16px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--nk-a) 20%,var(--panel)),var(--panel) 70%);border:1px solid color-mix(in srgb,var(--nk-a) 45%,var(--line))}
+.pf-fig{flex:none;width:auto;min-height:0;border:0;padding:4px;border-radius:50%;background:#eef2f1;line-height:0;cursor:pointer;box-shadow:0 0 0 3px var(--nk-a)}
+.pf-fig .nisse-fig{width:96px;height:96px;border-radius:50%}
+.pf-info{display:grid;gap:3px;min-width:0}.pf-navn{font:400 22px/1.2 var(--ser);overflow-wrap:anywhere}.pf-info span{font-size:14px;color:var(--mut)}.pf-info span b{color:var(--ink)}
+.pf-se{justify-self:start;margin-top:6px;padding:6px 12px;min-height:40px;font-size:14px}
+.pf-hint{display:block;color:var(--mut);font-size:13px;margin:-6px 0 8px}
+.pf-tom{margin:8px 0 14px;padding:12px 14px;border:1px dashed var(--line);border-radius:16px}#konto .pf-tom p{margin:0}
+/* Nissekortet: stort bilde og hele profilen */
+#nissekort{--nk-a:var(--nisse);width:min(460px,calc(100% - 24px));max-height:calc(100svh - 24px);overflow:auto;overscroll-behavior:contain;margin:auto;padding:0;border:0;border-radius:24px;background:var(--panel);color:var(--ink)}
+#nissekort .ko-x{z-index:5;background:#ffffffd9;color:#0f1917}
+.nk-bilde{position:relative;overflow:hidden;text-align:center;line-height:0;touch-action:pan-y;background:radial-gradient(circle at 50% 40%,#fff,#eef2f1 58%,color-mix(in srgb,var(--nk-a) 28%,#eef2f1));border-bottom:4px solid var(--nk-a)}
+.nk-fig{display:inline-block;line-height:0;cursor:pointer;transform-origin:50% 92%}
+#nk-img{width:auto;height:min(50svh,420px);max-width:100%;aspect-ratio:504/700;object-fit:contain;user-select:none;-webkit-user-select:none}
+.nk-bytt #nk-img{animation:nk-inn .28s ease-out}@keyframes nk-inn{from{opacity:0;transform:translateX(var(--nk-dx,0))}}
+.nk-pil{position:absolute;top:50%;z-index:3;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;transform:translateY(-50%);background:#ffffffd9;color:#0f1917;font-size:28px;line-height:1;box-shadow:0 2px 8px #0002}.nk-pil.forr{left:10px}.nk-pil.neste{right:10px}
+#nk-pos{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:3px 10px;border-radius:99px;background:#0f1917b3;color:#fff;font-size:13px;line-height:1.4}
+.nk-tekst{padding:16px 22px 4px}#nissekort p{margin:0}
+.nk-rolle{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:color-mix(in srgb,var(--nk-a) 65%,var(--ink))}
+#nk-h{font:400 28px/1.15 var(--ser);margin:2px 0 6px;outline:0}#nk-h small{font-size:.6em;color:var(--mut)}
+#nissekort .nk-app{margin:0 0 12px}
+#nk-sitat{margin:0 0 12px;padding:10px 14px;border-left:4px solid var(--nk-a);border-radius:0 12px 12px 0;background:var(--soft);font-style:italic}
+#nk-dl{margin:0}#nk-dl dt{margin-top:10px;font-size:14px;font-weight:700}#nk-dl dd{margin:2px 0 0}
+.nk-acts{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;padding:12px 22px 18px;background:var(--panel);box-shadow:0 -8px 14px -10px #0004}.nk-acts .go{flex:1 1 auto}
+/* Levende nisser: bevegelser, drys og snakkebobler. «Rolig side» slår av alt som beveger seg. */
+.pf-fig{transform-origin:50% 92%}.pf-fig img{animation:nv-pust 4.5s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes nv-pust{0%,100%{transform:none}50%{transform:scale(1.025,1.035) translateY(-1%)}}
+.nv-hopp{animation:nv-hopp .8s cubic-bezier(.3,1.5,.5,1)}@keyframes nv-hopp{0%,100%{transform:none}30%{transform:translateY(-12%) scale(1.04,.98)}55%{transform:scale(1.05,.94)}75%{transform:translateY(-4%)}}
+.nv-vugg{animation:nv-vugg 1.1s ease-in-out}@keyframes nv-vugg{0%,100%{transform:none}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.nv-nikk{animation:nv-nikk .9s ease-in-out}@keyframes nv-nikk{0%,100%{transform:none}30%,70%{transform:rotate(3deg) translateY(2%)}50%{transform:none}}
+.nv-dans{animation:nv-dans 1.2s ease-in-out}@keyframes nv-dans{0%,100%{transform:none}20%,60%{transform:translateX(-5%) rotate(-4deg)}40%{transform:translateX(5%) translateY(-3%) rotate(4deg)}80%{transform:translateX(4%) translateY(-2%) rotate(3deg)}}
+.nv-vink{animation:nv-vink 1s ease-in-out}@keyframes nv-vink{0%,100%{transform:none}20%{transform:rotate(-6deg) scale(1.03)}40%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+.nv-drys{position:absolute;z-index:3;pointer-events:none;font-size:22px;line-height:1;color:var(--nk-a);text-shadow:0 1px 2px #0003;opacity:0;animation:nv-drys 1.3s ease-out forwards}
+@keyframes nv-drys{0%{opacity:0;transform:scale(.5)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-90px) rotate(var(--rot)) scale(1.1)}}
+.nv-boble{position:absolute;z-index:4;left:50%;top:14px;max-width:min(80%,300px);padding:8px 14px;border-radius:16px;background:#fff;color:#0f1917;font-size:15px;font-weight:600;line-height:1.3;text-align:center;box-shadow:0 4px 14px #0003;transform:translateX(-50%);animation:nv-boble .25s ease-out}
+.nv-boble::after{content:"";position:absolute;left:50%;bottom:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff;transform:translateX(-50%)}
+.nv-boble.ut{opacity:0;transition:opacity .3s}@keyframes nv-boble{from{opacity:0;transform:translate(-50%,6px) scale(.9)}}
+.pf-kort .nv-boble{left:84px;top:auto;bottom:calc(100% - 12px);max-width:calc(100% - 96px);text-align:left;transform:none;animation-name:nv-boble2}.pf-kort .nv-boble::after{left:22px}
+@keyframes nv-boble2{from{opacity:0;transform:translateY(6px) scale(.9)}}
+@media (prefers-reduced-motion:reduce){.pf-fig img,.nk-bytt #nk-img{animation:none}}

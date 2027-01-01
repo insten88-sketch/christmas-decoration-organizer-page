@@ -118,7 +118,7 @@ await køyr(Pr('mamma'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'
  await tap(q,'#b-hm','Meny');const iMeny=await q.isVisible('#b-konto');sjå(iMeny,'«Min konto» står øvst i menyen');
  await tap(q,'#b-konto','Min konto');await mål(q,'nissehuset');const fok=await q.evaluate(()=>document.activeElement?.tagName);
  sjå(fok!=='INPUT','tastaturet kjem ikkje opp av seg sjølv (fokus på '+fok+')');sjå(await q.getAttribute('[data-fane=hjem]','aria-selected')==='true','Nissehuset opnar på fana «Heimen»');
- await tap(q,'[data-fane=meg]','Nissen min');await tap(q,'#ko-avatarvalg [data-av=signe]','Signe');await q.waitForTimeout(300);
+ await tap(q,'[data-fane=meg]','Nissen min');await tap(q,'#ko-avatarvalg [data-av=signe]','Signe');await tap(q,'#nk-velg','Velg Signe');await q.waitForSelector('#nissekort',{state:'hidden',timeout:3000});
  sjå(!!await q.$('#b-konto-fig img.nisse-fig'),'nissen ho valde, står på «Min konto» i menyen');
  await tap(q,'[data-fane=konto]','Konto');const ut=await q.isVisible('#ko-ut');sjå(ut,'fana «Konto» har Logg ut');
  return iMeny&&fok!=='INPUT'&&ut},'Finn Min konto i menyen, vel nisse og finn Logg ut');

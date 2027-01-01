@@ -3,6 +3,29 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 22 – 2027-01-01 (Min profil, nissekortet og levende nisser – bare nettversjonen)
+Versjon: Etter nytt oppsett åpner Min profil med en velkomst. Trykk på en nisse gir et stort nissekort med helfigur, rolle, tilnavn, replikk og personlighet. Nissene beveger seg og snakker når man trykker, når man velger, og av seg selv mens profilen er åpen.
+
+| Test | Resultat |
+|---|---|
+| Innlogging og konto (`tester/innlogging.js`) | 141 ok · 0 feil |
+| `npm test` | 427 ok · 0 feil |
+| Brukertest, ny meny | 95 ✓ · 0 ✗ · 137 steg |
+
+### Funn
+- 🔧 **M (Mamma):** Etter at huset var laget, gikk appen rett til forsiden, og hun møtte aldri nissene. Nå åpner Min profil med «Velkommen, Mamma!» og «Gå til appen».
+- 🔧 **M (Mamma):** Et trykk på en nisse valgte den med en gang. Nå åpner trykket nissekortet, og ingenting lagres før «Velg Ingrid som nissen min».
+- 🔧 **L (Mamma):** Velkomsten husket fanen «Min profil», så neste gang åpnet nissehuset der i stedet for på Hjemmet. Nå glemmes fanen når velkomsten lukkes.
+- 🔧 **L (visuell sjekk, mobil):** På mobil lå «Velg» under bretten i nissekortet. Nå står knappene fast nederst, og kortet ruller opp til bildet når nissen jubler.
+- 🔧 **L (visuell sjekk):** Snakkeboblen på profilkortet dekket navnet. Nå står den over bildet.
+- 🔧 **L (Rolig side, test):** Med Rolig side står nissen stille, og bare snakkeboblen vises. En bevegelse som var i gang, stoppes også.
+- 🔧 **L (visuell sjekk, nynorsk):** Hjelpeteksten under nissene ble halvt oversatt («sjå den stort»). Nå er den skrevet for hånd på begge mål.
+- ✅ **L (Bestefar, test):** «Finn juleverkstedet» feilet én gang mens tre testløp gikk samtidig. Alene går den gjennom.
+
+### Gjenstår
+- ⏳ Føles nissene levende eller masete? Testes med ekte familier i januar. Rolig side skrur bevegelsen av.
+- 💬 Garderobe (briller, skjerf, luefarge): vurdert, ikke laget. Se NOTATER.md.
+
 ## Runde 20 – 2026-12-31 (sammenlagt hovedmeny, kransmeny som valg)
 Versjon: Gruppene i hovedmenyen (☰) er lukket når den åpnes, og bare én er åpen om gangen. Kransmenyen er et nytt valg under Hovedmeny: en dreibar julekrans nederst på midten, med Innhold i midten.
 

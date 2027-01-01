@@ -4,7 +4,8 @@ const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[
 const ok=(n,v)=>{console.log(v?'ok  ':'FEIL',n);if(!v)process.exitCode=1};
 // Felles nett-oppsett: lokal server med ekte sikkerhets-headere + falsk Supabase. Brukes av innlogging.js og familien/brukertest.js.
 // side({lp:true}) viser landingssiden først, som for en ny besøkende. Uten lp hopper testen rett til innloggingskortet.
-module.exports=async(port=8123)=>{await new Promise(f=>srv.listen(port,f));const b=await chromium.launch(),base=`http://localhost:${port}/`;
+module.exports=async(port=8123)=>{port=+process.env.NETT_PORT||port;// NETT_PORT lar to testløp gå samtidig
+await new Promise(f=>srv.listen(port,f));const b=await chromium.launch(),base=`http://localhost:${port}/`;
 const DB={users:{},homes:new Map,members:[],profiles:new Map,rows:new Map,files:new Map,akt:[],kapp:new Map,ext:{google:true,email:true},anon:true,nede:false,pending:null};let nr=0,hk=0;
 const b64=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
 const ses=u=>({access_token:b64({alg:'HS256',typ:'JWT'})+'.'+b64({sub:u.id,exp:Math.floor(Date.now()/1000)+3600,aud:'authenticated',role:'authenticated'})+'.c2ln',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+3600,refresh_token:'r'+u.id,user:{id:u.id,email:u.email||null,is_anonymous:!!u.anon,aud:'authenticated',app_metadata:{},user_metadata:{}}});
@@ -50,6 +51,7 @@ if(m==='DELETE'&&p==='/storage/v1/object/bilder'){const d=body.prefixes.filter(x
 if(m==='POST'&&p.startsWith('/storage/v1/object/bilder/')){DB.files.set(p.slice(26),1);return J(200,{Key:p,Id:'1'})}
 console.log('UKJENT',m,p);J(404,{})};
 const side=async(opt={},url='',c)=>{const{sprak,lp,meny,...o2}=opt;c??=await b.newContext({viewport:{width:1280,height:800},colorScheme:'dark',acceptDownloads:true,...o2});if(!c.jpSp){c.jpSp=1;await c.addInitScript(([l,hopp,m])=>{window.JP_STD=m==='std'?{sprak:l}:{sprak:l,meny:m};if(hopp)try{sessionStorage.setItem('jp-lp','1')}catch{}},[sprak||'nb',!lp,meny??''])}await c.route('https://demo.supabase.co/**',api);for(const f in LIB)await c.route('**/'+f,r=>r.fulfill({path:path.join(__dirname,'../node_modules',LIB[f]),contentType:'text/javascript'}));const p=await c.newPage();p.setDefaultTimeout(7000);p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>/Content Security|undefined/i.test(m.text())&&console.log('KONSOLL',m.text().slice(0,200)));await p.goto(base+url);await p.waitForTimeout(500);p.c=c;return p};
-const inne=p=>p.waitForFunction(()=>!document.body.classList.contains('ute')).then(()=>true,()=>false);
+// Etter nytt oppsett åpner profilen seg. inne(p) lukker den med «Gå til appen», inne(p,true) lar den stå.
+const inne=(p,behold)=>p.waitForFunction(()=>!document.body.classList.contains('ute')).then(async()=>{if(!behold&&await p.isVisible('#pf-gaa').catch(()=>false))await p.click('#pf-gaa');return true},()=>false);
 const lenke=async p=>{await p.goto(base+'?code=abc');await p.waitForTimeout(400)};
 return{b,base,DB,side,inne,lenke,ok,o,homesOf,erMed,ny,P,close:async()=>{await b.close();srv.close()}}};
