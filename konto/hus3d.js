@@ -7,6 +7,7 @@ const sno=k=>bland([168,193,224],[246,250,254],kl(.3+.84*k)); // snø: blå i sk
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],kryss=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
 const prikk=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],lerp=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),midt=P=>P.reduce((s,p)=>s.map((v,i)=>v+p[i]),[0,0,0]).map(v=>v/P.length);
 const tf=i=>{const v=Math.sin(i*127.1+3.7)*43758.5453;return v-Math.floor(v)}; // faste «tilfeldige» tall, så snø og istapper ligger likt i hvert bilde
+const PAL={varm:['#ffd98a','#ffe9b8','#ffd27a','#fff3c4'],raud:['#ff6a5e','#8ccfb0','#ff847b','#5fbf8f']};
 const LF=['#ff847b','#f0bf6d','#8ccfb0','#fff3c4'],HV='#fbfaf6';
 // ---- Deler. Flate: {p:[punkter], f:farge eller 'sno', d:[dekor], ramme:[nede venstre, nede høyre, oppe venstre], A:mønehøyde}
 const del=(pts,flater)=>({pts,flater});
@@ -184,7 +185,7 @@ const LAG={},lagd=(n,f)=>LAG[n]??=(()=>{const c=document.createElement('canvas')
 const glo=f=>lagd('g'+f,g=>{const q=g.createRadialGradient(32,32,0,32,32,32),s=rgb(f).join();q.addColorStop(0,`rgba(${s},.95)`);q.addColorStop(.3,`rgba(${s},.42)`);q.addColorStop(1,`rgba(${s},0)`);g.fillStyle=q;g.fillRect(0,0,64,64)});
 const kul=f=>lagd('k'+f,g=>{const q=g.createRadialGradient(23,20,3,30,30,34),b=f==='sno'?null:rgb(f);q.addColorStop(0,b?mix(b,1.3):'#ffffff');q.addColorStop(.55,b?mix(b,1):'#eef4fb');q.addColorStop(1,b?mix(b,.62):'#a9c0dc');g.fillStyle=q;g.beginPath();g.arc(32,32,31.5,0,7);g.fill()});
 const LYS=nrm([-.55,.75,.55]);
-// ---- Tegning. o.hoyde = kameravinkel, o.nr = husnummer til skiltet ved døra, o.roeyk=false slår av røyken.
+// ---- Tegning. o.hoyde = kameravinkel, o.nr = husnummer til skiltet ved døra, o.roeyk=false slår av røyken, o.lys = fargene på lyslenkene (varm/raud), o.sno = snøfall.
 function tegn(cv,id,vinkel,t=0,o={}){
   const g=cv.getContext('2d'),W=cv.width,H=cv.height,M=modell(id),el=o.hoyde??.35,ce=Math.cos(el),se=Math.sin(el),co=Math.cos(vinkel),si=Math.sin(vinkel),Dk=M.r*6;
   const[bx,y0,y1]=passe(M,el),sk=Math.min(W*.985/(2*bx),H*.985/(y1-y0)),cx=W/2,cy=H/2+(y1+y0)/2*sk;
@@ -199,7 +200,7 @@ function tegn(cv,id,vinkel,t=0,o={}){
     strek(a,b,d,e){const p=c.pt(a,b),q=c.pt(d,e);g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1])},
     ramme(u,v,r){const m=c.pt(u,v),a=c.pt(u+r,v),b=c.pt(u,v+r*c.fl.bu/c.fl.bv);g.transform(a[0]-m[0],a[1]-m[1],b[0]-m[0],b[1]-m[1],m[0],m[1])}, // enhetssirkel i flatens plan
     glo:(p,f,r,a)=>{const q=vis(p);flekk(q,r*q[2],f,a)},
-    pktS(p,f,k,r=.07){const R=Math.max(.9,r*sk);flekk(p,R*(3+k*1.6),f,.35+.5*k);g.fillStyle=f;g.beginPath();g.arc(p[0],p[1],R,0,7);g.fill()},
+    pktS(p,f,k,r=.07){const li=o.lys&&PAL[o.lys]?LF.indexOf(f):-1;if(li>=0)f=PAL[o.lys][li];const R=Math.max(.9,r*sk);flekk(p,R*(3+k*1.6),f,.35+.5*k);g.fillStyle=f;g.beginPath();g.arc(p[0],p[1],R,0,7);g.fill()},
     pkt:(p,f,k,r)=>c.pktS(vis(p),f,k,r),
     stjerne(p,r){const q=vis(p),R=r*q[2];flekk(q,R*2.8,'#ffd77a',.85);stj(q,R,'#ffd05c');stj(q,R*.5,'#fff3c4')},
     lenke(a,b,n,s){const P=[...Array(n+1).keys()].map(i=>{const f=i/n,p=lerp(a,b,f);p[1]-=.07*Math.abs(Math.sin(f*n*1.57));return vis(p)});if(c.fin){g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.strokeStyle='rgba(28,42,38,.7)';g.lineWidth=Math.max(.6,sk*.016);g.stroke()}P.forEach((p,i)=>c.pktS(p,LF[i%4],.5+.5*Math.sin(t*3+i*1.7+s),.062))}};
@@ -228,6 +229,7 @@ function tegn(cv,id,vinkel,t=0,o={}){
     const naer=T.inntil.filter(i=>foran(i.fot,T.fot,K)>0);T.under.forEach(tegnDel);T.inntil.filter(i=>!naer.includes(i)).forEach(i=>i.deler.forEach(tegnDel));T.kropp.forEach(tegnDel);rekke(naer,K).forEach(i=>i.deler.forEach(tegnDel));for(const s of K[2]>T.z?'bf':'fb')T.tak[s].forEach(tegnDel);T.topp.forEach(tegnDel);
     if(T.roeyk&&o.roeyk!==false){const s0=vis(T.roeyk);for(let i=0;i<7;i++){const f=(t*.22+i/7)%1;flekk([s0[0]+(Math.sin(t+i*2)*.14*f+f*.55)*sk,s0[1]-f*sk*1.15],sk*(.2+f*.42),'#c3ccd6',.5*(1-f)*Math.min(1,f*6))}}
   }
+  if(o.sno)for(let i=0;i<46;i++){const f=(t*(.07+.05*tf(i+9))+tf(i))%1,x=W*(.12+.76*tf(i+60))+Math.sin(t*.9+i)*W*.012,y=H*(.04+.84*f);g.globalAlpha=.9*Math.min(1,f*8,(1-f)*8);g.fillStyle='#ffffff';g.strokeStyle='#9fb9d6';g.lineWidth=W*.0012;g.beginPath();g.arc(x,y,W*(.0035+.0035*tf(i+30)),0,7);g.fill();g.stroke();g.globalAlpha=1}
 }
 let antall=0;
 window.HUS3D={liste:Object.entries(HUS).map(([id,h])=>({id,navn:h.navn})),tegn,

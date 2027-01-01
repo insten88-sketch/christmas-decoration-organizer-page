@@ -3,6 +3,25 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 26 – 2027-01-01 (Kontoen, enhetene, Min nisse og universet – bare nettversjonen)
+Versjon: Kontoen har fire faner: Mitt hjem, Min nisse, Enheter og Konto. Nissen står stort på en valgfri bakgrunn, hver karakter har sin egen side, og universet er samlet på én side.
+
+| Test | Resultat |
+|---|---|
+| `npm test` | 557 ok · 0 feil |
+| Brukertest, ny meny | 120 ✓ · 0 ✗ · 177 steg |
+
+### Funn
+- ✅ **Mamma:** La inn mobilnummeret og nettbrettet sitt og fikk beskjed om at det er lagret.
+- ✅ **Bestemor (iPad, stor tekst):** «Velg» på karaktersiden er synlig uten å rulle, og nissen står i ro når hun har bedt om mindre bevegelse.
+- ✅ **Søster:** Fant fortellingen bak Ruth fra menyen og kom rett til jukeboksen med ett trykk.
+- 🔧 **M (visuell sjekk, nettbrett):** Nissevelgeren var for trang med seks i bredden, og lukkeknappen skjøv innholdet til siden.
+- 🔧 **M (test, 320 px med 175 % tekst):** Nissekortene på landingssiden gikk utenfor kanten.
+- 🔧 **M (visuell sjekk, natt):** Egenskapen under nissene på landingssiden var nesten usynlig.
+- 🔧 **L (Bror):** Navnene i nissevelgeren var 12 px på nettbrett. Nå er de 14 px.
+- ✅ **M:** Databasen er utvidet 2027-01-01, så personalia og enhetslisten følger kontoen. Ikke prøvd ennå: lagring med en ekte innlogget bruker.
+- ⏳ **L:** Gjenkjenning av modellen er testet med etterlignede nettlesere, ikke på en ekte S26 eller et ekte Lenovo-nettbrett.
+
 ## Runde 25 – 2027-01-01 (Huset: adresse, alle i huset og finere modeller – bare nettversjonen)
 Versjon: Eieren kan rette navn og adresse på huset, og appen kan foreslå gate og nummer ut fra posisjonen. Huset viser alle som er med, som nisser i snøen foran. De seks husmodellene har fått flere detaljer og husnummer på et skilt ved døra.
 

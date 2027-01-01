@@ -210,17 +210,21 @@ Ikke laget ennå:
 - **E. Varsel om mørkt eller uskarpt bilde.**
 - **F. Gjenkjenning på nett:** kostnadsmodul, med betaling per bilde.
 
-## Min profil og nissekortet (laget 2027-01-01, bare nettversjonen)
+## Min nisse og karaktersiden (laget 2027-01-01, bare nettversjonen)
 
-- Etter nytt oppsett (gjest, konto eller invitasjon) åpner **Min profil** seg med en velkomst og «Gå til appen». Velkomsten husker ikke fanen, så neste gang åpner nissehuset på Hjemmet.
-- Trykk på en nisse gir **nissekortet**: stort helfigurbilde (504×700 WebP), rolle og alder, tilnavn, hva nissen passer på i appen, en replikk, personlighet, særdrag og hva den elsker mest med jula. Piler, piltaster og sveip på bildet blar mellom alle seks. Ingenting lagres før «Velg».
+- Etter nytt oppsett (gjest, konto eller invitasjon) åpner **Min nisse** seg med en velkomst og «Gå til appen». Velkomsten husker ikke fanen, så neste gang åpner kontoen på Mitt hjem.
+- **Scenen:** nissen står stort og frilagt foran en bakgrunn man velger selv: Snø, Stua, Nordlys eller Loftet (`konto/scener/*.svg`, egne tegninger). «Nær» viser ansiktet. På mobil følger scenen med mens man velger klær.
+- **Karaktersiden** (`#nissekort`): én side om én nisse, uten blaing. Den har helfiguren, rolle, alder, egenskap, sitat, hverdagen, hva nissen passer på med en knapp dit, personlighet, fortellingen bak navnet med skriftsted, kjennetegnet og folkene rundt. Ingenting lagres før «Velg». Tekstene som ikke står i `PROFIL`, står i `konto/univers.js`.
+- **Bildeviseren** (`#nissestor`): hele skjermen, knip, hjul, dobbelttrykk, knapper og piltaster.
+- **Væremåte:** Står i ro, Vanlig eller Livlig, og om nissen skal snakke av seg selv. Lagres per enhet i `jp-nisse`.
+- Kjennetegnene er omtalt i tekst. De fleste er ikke i bildene ennå (venter på nye bilder).
 - Tekstene er forkortet fra «Karakterark-Nisseambassadorer-V1» i Drive. Nynorsken er skrevet for hånd i `PROFIL` i konto.js, ikke oversatt av omset().
-- **Levende nisser:** hver nisse har en egen bevegelse og et tegn (Sara vugger ❤, Johannes nikker ✦, Maria hopper ✓, Josef vinker ✦, Ruth danser ♪, Samuel hopper ★) og tre replikker. De spilles ved trykk, ved valg (jubel og «Nå er vi et lag») og av seg selv hvert 5.–12. sekund mens Min profil er åpen. Med **Rolig side** eller «reduser bevegelse» i systemet står nissen stille, og bare snakkeboblen vises.
+- **Levende nisser:** hver nisse har en egen bevegelse og et tegn (Sara vugger ❤, Johannes nikker ✦, Maria hopper ✓, Josef vinker ✦, Ruth danser ♪, Samuel hopper ★) og tre replikker. De spilles ved trykk, ved valg (jubel og «Nå er vi et lag») og av seg selv hvert 5.–12. sekund mens Min nisse er åpen. Med **Rolig side** eller «reduser bevegelse» i systemet står nissen stille, og bare snakkeboblen vises.
 - Testene kan skru opp tempoet med `window.JP_NISSE_TEMPO`.
 
 ## Garderobe for nissene (laget 2027-01-01, bare nettversjonen)
 
-I **Min profil › Garderoben** kan man kle opp nissen sin med tre enkle valg:
+I **Min nisse › Garderoben** kan man kle opp nissen sin. «Overrask meg» velger tilfeldig, og «Ta av alt» nullstiller. Bakgrunnen er fjerde siffer i koden (`henrik~4232`) og skrives bare når den ikke er snø.
 
 | Valg | Alternativer | Slik er det laget |
 |---|---|---|
@@ -229,7 +233,7 @@ I **Min profil › Garderoben** kan man kle opp nissen sin med tre enkle valg:
 | Skjerf | Ingen, Rødt, Grønt, Blått, Gult | SVG med bånd, knute, to haler med frynser og strikkeriller. Samuel har alltid skjerfet sitt, så han får ikke skjerfvalg. |
 
 - **Lagring uten ny kolonne:** valget står bak nøkkelen i `profil.avatar`, for eksempel `henrik~423` (lue, briller, skjerf). Uten garderobe er verdien bare `henrik`, som før. Feltet tåler 24 tegn. Derfor følger garderoben kontoen på alle enheter, og resten av huset ser den samme nissen i kappleiken.
-- Garderoben vises i profilkortet, i kontodialogen, i menyen, i kappleiken og på nissekortet når det er din nisse. De andre nissene i kortet vises uten.
+- Garderoben vises i profilkortet, i kontodialogen, i menyen, i kappleiken og på karaktersiden når det er din nisse. De andre nissene vises uten.
 - Nissen svarer når man bytter, for eksempel «Godt og varmt!». Med Rolig side vises bare snakkeboblen.
 - Maskene lages med `python3 verktoy/luemasker.py` ut fra fargen på lua (rød nyanse, høy metning). Skriptet luker bort ører, kinn og munn. Kjør det på nytt hvis bildene byttes.
 - **Senere:** votter eller lue-dusk, flere brillefasonger, og garderobe for nye nisser fra fase 17. Da trengs ankerpunkter og luemasker for de nye bildene.
@@ -248,14 +252,14 @@ Alle karakterene skal ha navn fra Bibelen. Hvert navn bygger på fortellingen om
 | `leo` | Samuel | Barn | Lydhørhet |
 
 - **Bare navnet som vises, er nytt.** Nøkkelen ligger i `profil.avatar` og brukes i `PROFIL`, `ANKER`, bevegelsene og testene. Derfor trenger ingen profiler å flyttes.
-- **Navnelinja** («Navnet» nederst på nissekortet) sier hvem i Bibelen nissen er oppkalt etter. Den står i `navnet` i `PROFIL`, skrevet for hånd på begge mål og med egne ord, uten bibelsitat.
+- **Navnelinja** («Navnet» på karaktersiden) sier hvem i Bibelen nissen er oppkalt etter. Den står i `navnet` i `PROFIL`, skrevet for hånd på begge mål og med egne ord, uten bibelsitat.
 - På mobil står nissene tre i bredden med 14 px navn, for «Johannes» fikk ikke plass med seks i bredden.
 - **Ikke endret:** Tommy Tomte og de tilfeldige kallenavnene i `JULENAVN`.
-- **Venter på godkjenning:** David, Elias og Isak til de tre nye karakterene i fase 17, og et tegn i bildet til hver nisse (for eksempel et kornaks til Ruth). Tegnene krever nye bilder.
+- **Vedtatt 2027-01-01:** de tre nye karakterene heter David, Elias og Isak, Tommy beholder navnet sitt, og hver nisse får et kjennetegn fra fortellingen sin. Bildene er bestilt (fase 17) og ikke levert ennå. De tre nye står som «Flytter inn snart».
 
 ## Huset: adresse, alle i huset og finere modeller (laget 2027-01-01, bare nettversjonen)
 
-Alt ligger under **Min konto › Hjemmet**.
+Alt ligger under **Min konto › Mitt hjem** (Min heim på nynorsk).
 
 - **Adresse fra posisjon:** knappen «Finn adressen» står både når et hus legges til og når det redigeres. Den bruker den åpne adressetjenesten til Kartverket (`ws.geonorge.no/adresser/v1/punktsok`, gratis, uten nøkkel, lisens CC BY 4.0). Bare gate og nummer vises, aldri postnummer og sted. Under feltet kan man velge mellom de fem nærmeste adressene, for telefonen treffer ofte naboen.
   - Feltet fylles bare inn når posisjonen er bedre enn cirka 150 meter og adressen er nær nok. Ellers må man velge selv.
@@ -263,10 +267,25 @@ Alt ligger under **Min konto › Hjemmet**.
   - Er man fortsatt hjemme når man lager hus nummer to, foreslår appen ikke hjemmeadressen på det nye huset.
   - Bare punktet (fem desimaler) og søkeavstanden sendes. Posisjonen lagres ikke. Det står i personvernerklæringen.
 - **Rediger huset:** eieren kan endre navn og adresse. Husnummeret kommer fram på et skilt ved døra. Databasen ble åpnet for det 2027-01-01 («Endring 2027-01-01» i `konto/supabase.sql`).
+- **Slik ser huset ut:** lysfarge (fargerike, varmhvite, rødt og grønt), snøfall, husnummer på skiltet og om huset skal stå i ro. Lagres i `hjem.stil` når databasen har kolonnen, ellers i nettleseren. Eieren kan da også bytte invitasjonskode.
 - **Alle i huset:** alle medlemmene står som frilagte helfigurnisser i snøen foran huset, med garderoben på, eieren først. Trykk på en, så beveger den seg og sier noe. Den som ikke har valgt nisse, står som en silhuett. Andre hjem viser små portretter. Det samme vises når huset åpnes stort.
 - **Modellene** (`konto/hus3d.js`): kledning, grunnmur og hjørnebord, tykke tak med snø, istapper og lyslenker, pipe med røyk, sprosser og skodder i vinduene, takark, gjenstander rundt huset (julenek, ski, lykter, snømann) og myk skygge. Hvert bilde tegnes på 1–10 millisekunder, og bare mens huset er synlig.
 - Bildene `nisse-0X-…-fri-252x350.webp` er helfigurene uten bakgrunn (til sammen 108 kB). De vises alltid på lys snø.
 - **Senere:** appen lagrer bare eier og medlem. Den vet derfor ikke hvem som bor i huset, og hvem som bare er knyttet til det. Et valg som «Bor her» eller «Knyttet til huset» trenger en ny kolonne i `medlem`.
+
+## Kontoen: faner, personalia og enheter (laget 2027-01-01, bare nettversjonen)
+
+Kontoen har fire faner: **Mitt hjem, Min nisse, Enheter og Konto**. På mobil fyller den skjermen, og på nettbrett og PC står fanene til venstre.
+
+- **Konto:** personalia (fornavn, etternavn, mobilnummer, kallenavn, e-post), visning (språk, dag/natt, tekststørrelse, kontrast, rolig side), logg ut her eller andre steder, last ned opplysningene og slett kontoen.
+- **Enheter** (`konto/enhet.js`): appen finner type, modell, system og nettleser. Modellnavn som Samsung Galaxy S26 og Lenovo Tab kommer bare fram i Chrome på Android. Andre nettlesere skjuler modellen, og da brukes skjermstørrelsen, og man kan skrive navnet selv. Typen kan overstyres, og tettheten kan være Luftig, Vanlig eller Tett.
+- Visningen styres av `data-enhet` (mobil, nettbrett, pc) og `data-tett` på `<html>`. Nettbrett får bredere sider, flere ruter og trykkflater på 48 px. Fast sidemeny på nettbrett og PC er ikke laget. Det er et eget steg som må godkjennes.
+- **Databasen ble utvidet 2027-01-01:** tabellene `privat` og `enhet`, kolonnen `hjem.stil` og funksjonen `ny_kode` (nederst i `konto/supabase.sql`). Bare eieren ser sine egne rader, gjester uten innlogging kommer ikke til, og alt slettes med kontoen. Opplysninger som lå i nettleseren, flyttes til kontoen av seg selv ved neste innlogging.
+- Mobilnummer og etternavn skal aldri inn i `profil`, for den kan de andre i huset lese.
+
+## Universet (laget 2027-01-01, bare nettversjonen)
+
+Én side som samler merkevaren: ideen og navnet, Tommy, de seks nissene, de tre som flytter inn snart, de sju rommene og verdiene. Den åpnes fra hovedmenyen, kontoen og karaktersidene. Nissene står også på landingssiden, så de kan utforskes før innlogging. Alt innholdet står i `konto/univers.js`.
 
 ## Sveip i hele appen (laget 2027-01-01)
 

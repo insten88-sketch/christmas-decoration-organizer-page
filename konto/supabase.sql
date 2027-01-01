@@ -214,3 +214,64 @@ create trigger meld_fra_sjekk before insert on public.meldinger for each row exe
 -- 2026-12-30: Linsas ordbok (samling 'ordbok', ett dokument per hjem). For en database som finnes fra før:
 -- alter table public.pynt drop constraint pynt_samling_check;
 -- alter table public.pynt add constraint pynt_samling_check check (samling in ('items', 'boxes', 'shop', 'ordbok'));
+
+-- ---- Endring 2027-01-01 (kjørt): personalia, enheter, stil på huset og ny invitasjonskode ----
+-- Mangler tabellene, virker appen likevel. Da ligger opplysningene bare i nettleseren på den ene enheten.
+
+-- Personalia: bare eieren av kontoen kan lese og endre. Skal ikke ligge i «profil», for den kan de andre i huset lese.
+create table public.privat (
+  user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  fornavn text check (char_length(fornavn) <= 60),
+  etternavn text check (char_length(etternavn) <= 60),
+  mobil text check (mobil ~ '^\+?[0-9]{5,15}$'),
+  endret timestamptz not null default now()
+);
+alter table public.privat enable row level security;
+revoke all on public.privat from anon, authenticated;
+grant select, insert, update, delete on public.privat to authenticated;
+create policy "egne personalia" on public.privat for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+-- Enhetene du bruker: bare du ser dem. «id» lages i nettleseren.
+create table public.enhet (
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  id uuid not null,
+  navn text not null check (char_length(navn) between 1 and 60),
+  type text not null check (type in ('mobil','nettbrett','pc')),
+  info text check (char_length(info) <= 120),
+  sist timestamptz not null default now(),
+  primary key (user_id, id)
+);
+alter table public.enhet enable row level security;
+revoke all on public.enhet from anon, authenticated;
+grant select, insert, update, delete on public.enhet to authenticated;
+create policy "egne enheter" on public.enhet for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+-- Høyst 12 enheter per konto: den som er brukt for lengst siden, går ut. Kjører som brukeren selv, så radreglene gjelder.
+create function public.enhet_rydd() returns trigger language plpgsql security invoker set search_path = '' as $$
+begin
+  delete from public.enhet e where e.user_id = new.user_id and e.id in
+    (select x.id from public.enhet x where x.user_id = new.user_id order by x.sist desc, x.id offset 12);
+  return null;
+end $$;
+revoke execute on function public.enhet_rydd() from public, anon, authenticated;
+create trigger enhet_rydd after insert on public.enhet for each row execute function public.enhet_rydd();
+
+-- Hvordan huset vises (lysfarge, snø, husnummer, ro). Eieren endrer, alle i huset ser det samme.
+alter table public.hjem add column stil jsonb check (jsonb_typeof(stil) = 'object' and octet_length(stil::text) <= 300);
+grant update (stil) on public.hjem to authenticated;
+
+-- Ny invitasjonskode: eieren bytter koden, og den gamle slutter å virke. De som alt er med, blir værende.
+create function public.ny_kode(p_hjem uuid) returns text
+  language plpgsql security definer set search_path = '' as $$
+  declare k text;
+  begin
+    if not exists (select 1 from public.hjem where id = p_hjem and laget_av = auth.uid()) then
+      raise exception 'bare eieren' using errcode = '42501'; end if;
+    loop k := upper(substr(translate(replace(gen_random_uuid()::text,'-',''),'o0il','ABCD'),1,6));
+      exit when not exists (select 1 from public.hjem where kode = k); end loop;
+    update public.hjem set kode = k where id = p_hjem;
+    return k;
+  end $$;
+revoke execute on function public.ny_kode(uuid) from public, anon;
+grant execute on function public.ny_kode(uuid) to authenticated;

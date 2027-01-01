@@ -304,3 +304,8 @@ body:has(#lp-demo[open]){overflow:hidden}
 #lp .lp-tools button.lp-dl{gap:.45em;min-height:44px;padding:.55em 1.05em;border-radius:30px;background:color-mix(in srgb,currentColor 9%,transparent);font-size:1rem;display:inline-flex;align-items:center;white-space:nowrap}
 #lp .lp-dl-rad{margin-top:12px}
 @media(max-width:610px){#lp .lp-tools button.lp-dl{min-width:44px;padding:.5em;justify-content:center}#lp .lp-dl-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+/* Nissefamilien på landingssiden */
+#lp .lp-fam{padding-block:64px 24px}#lp .lp-center .lp-kicker{justify-content:center}#lp .lp-fam .lp-center{text-align:center}#lp .lp-fam .lp-center p{margin:12px auto 0;max-width:46ch}#lp .lp-fam .un-fam{margin:30px 0}
+#lp .un-n{border:1px solid var(--line);border-bottom:4px solid var(--nk-a);background:var(--lift);padding:0 0 14px;font-weight:400}#lp .un-n b{font:400 1.25rem/1.2 var(--ser)}#lp .un-n small{font-size:.9rem}
+#lp .un-n em{color:color-mix(in srgb,var(--nk-a) 40%,var(--fg));font-size:.9rem}#lp #lp-nisser{text-align:center}
+#lp .lp-fam .lp-center .lp-btn{display:inline-flex}
