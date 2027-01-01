@@ -218,11 +218,22 @@ Ikke laget ennå:
 - **Levende nisser:** hver nisse har en egen bevegelse og et tegn (Signe vugger ❤, Olav nikker ✦, Ingrid hopper ✓, Henrik vinker ✦, Maya danser ♪, Leo hopper ★) og tre replikker. De spilles ved trykk, ved valg (jubel og «Nå er vi et lag») og av seg selv hvert 5.–12. sekund mens Min profil er åpen. Med **Rolig side** eller «reduser bevegelse» i systemet står nissen stille, og bare snakkeboblen vises.
 - Testene kan skru opp tempoet med `window.JP_NISSE_TEMPO`.
 
-## Senere: garderobe for nissene (vurdert 2027-01-01, ikke laget)
+## Garderobe for nissene (laget 2027-01-01, bare nettversjonen)
 
-- **Enkel versjon:** 3–5 tilbehør (briller, skjerf, luefarge, votter) som gjennomsiktige PNG-lag i samme 3D-stil, med festepunkt per nisse. Valget lagres i `profil`. Omtrent én arbeidsøkt her og én leveranse fra AURORA.
-- **Vanskelig:** nissene står i seks ulike positurer, så hvert plagg må tegnes per nisse. Signe har allerede briller.
-- **Full klesbytte** krever nye bilder per kombinasjon eller masker for omfarging. Det er dyrt og bør vente.
+I **Min profil › Garderoben** kan man kle opp nissen sin med tre enkle valg:
+
+| Valg | Alternativer | Slik er det laget |
+|---|---|---|
+| Luefarge | Rød (som på bildet), Grønn, Blå, Lilla, Gull | Én maske per nisse og bildestørrelse (`nisse-0X-…-lue-avatar.png` 192×192 og `-lue-helfigur.png` 504×700, til sammen cirka 53 kB). Masken farges med `mix-blend-mode: color`, så strikk, skygger og lys blir med. Gull har et ekstra lag med `screen` for å bli lysere. |
+| Briller | Ingen, Runde, Stjerner | SVG over bildet, plassert etter øynene til hver nisse (`ANKER` i konto.js). Signe har alltid brillene sine, så hun får ikke brillevalg. |
+| Skjerf | Ingen, Rødt, Grønt, Blått, Gult | SVG med bånd, knute, to haler med frynser og strikkeriller. Leo har alltid skjerfet sitt, så han får ikke skjerfvalg. |
+
+- **Lagring uten ny kolonne:** valget står bak nøkkelen i `profil.avatar`, for eksempel `henrik~423` (lue, briller, skjerf). Uten garderobe er verdien bare `henrik`, som før. Feltet tåler 24 tegn. Derfor følger garderoben kontoen på alle enheter, og resten av huset ser den samme nissen i kappleiken.
+- Garderoben vises i profilkortet, i kontodialogen, i menyen, i kappleiken og på nissekortet når det er din nisse. De andre nissene i kortet vises uten.
+- Nissen svarer når man bytter, for eksempel «Godt og varmt!». Med Rolig side vises bare snakkeboblen.
+- Maskene lages med `python3 verktoy/luemasker.py` ut fra fargen på lua (rød nyanse, høy metning). Skriptet luker bort ører, kinn og munn. Kjør det på nytt hvis bildene byttes.
+- **Senere:** votter eller lue-dusk, flere brillefasonger, og garderobe for nye nisser fra fase 17. Da trengs ankerpunkter og luemasker for de nye bildene.
+
 ## Sveip i hele appen (laget 2027-01-01)
 
 Sveip er på som standard og kan slås av under **Hjelpemidler › Sveip**. Reglene gjelder i denne rekkefølgen:

@@ -125,6 +125,16 @@ await køyr(Pr('mamma'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'
  await tap(q,'[data-fane=konto]','Konto');const ut=await q.isVisible('#ko-ut');sjå(ut,'fana «Konto» har Logg ut');
  return iMeny&&fok!=='INPUT'&&ut},'Finn Min konto i menyen, vel nisse og finn Logg ut');
 
+await køyr(Pr('bror'),async({nett,tap,mål,sjå})=>{const q=await gjest(nett,'Bror');
+ await tap(q,'#b-hm','Meny');await tap(q,'#b-konto','Min konto');await tap(q,'[data-fane=meg]','Nissen min');
+ await tap(q,'#ko-avatarvalg [data-av=leo]','Leo');await tap(q,'#nk-velg','Vel Leo');await q.waitForSelector('#nissekort',{state:'hidden',timeout:3000});
+ sjå(await q.isVisible('#pf-gard'),'garderoben står i «Min profil» med ein gong nissen er vald');
+ await tap(q,'#pf-gard input[name=gd-l][value="4"]','Gull');await tap(q,'#pf-gard input[name=gd-b][value="2"]','Stjerner');await q.evaluate(()=>document.getElementById('pf-topp').scrollIntoView());await mål(q,'garderoben');
+ const lag=await q.evaluate(()=>!!document.querySelector('#pf-topp .nd-brille')&&document.querySelectorAll('#pf-topp .nd-lue').length===2);sjå(lag,'Leo fekk gull lue og stjernebriller i profilen');
+ const skjerf=/alltid skjerfet/.test(await q.innerText('#pf-gard'));sjå(skjerf,'Leo har alltid skjerfet sitt, så skjerfvalet er ein merknad i staden for knappar');
+ const meny=await q.evaluate(()=>!!document.querySelector('#b-konto-fig .nd-brille'));sjå(meny,'stjernebrillene står òg på «Min konto» i menyen');
+ return lag&&skjerf&&meny},'Kle opp nissen: gull lue og stjernebriller');
+
 await køyr(Pr('pappa'),async({app,tap,mål,sjå,r})=>{const p=await app();const spel=()=>p.evaluate(()=>!document.getElementById('aud').paused);
  await tap(p,'#b-mus','Musikk');const open=await p.isVisible('#jbm');await mål(p,'minispelar');
  sjå(open&&await p.isVisible('#jbm-pp')&&await p.isVisible('#jbm-neste')&&await p.isVisible('#jbm-vol'),'eitt trykk opnar minispelaren med alt synleg (spel, neste, lydstyrke)');

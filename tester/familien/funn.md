@@ -3,6 +3,26 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 23 – 2027-01-01 (Garderoben – bare nettversjonen)
+Versjon: Under Min profil kan man kle opp nissen sin med fem luefarger, to par briller og fire skjerf. Valget følger kontoen og vises i profilen, på kontoen, i topplinja, på nissekortet og for de andre i huset.
+
+| Test | Resultat |
+|---|---|
+| `npm test` (med innlogging og konto) | 476 ok · 0 feil |
+| Brukertest, ny meny | 107 ✓ · 0 ✗ · 151 steg |
+
+### Funn
+- ✅ **Bror:** Kledde opp nissen med gull lue og stjernebriller på sju steg, uten hjelp.
+- 🔧 **M (visuell sjekk):** Den første masken farget også ørene, og gull lue ble olivengrønn. Nå følger masken lua alene, og gull har et eget lyst lag.
+- 🔧 **L (visuell sjekk):** Skjerfet så ut som et slips. Nå går det rundt halsen med knute og to ender med frynser.
+- 🔧 **L (visuell sjekk):** Valget «Ingen» under Skjerf hadde en fargeprikk. Den er borte.
+- ✅ **L (visuell sjekk):** Signe har briller og Leo har skjerf i selve bildet. De får en kort forklaring i stedet for valget.
+- 🔧 **L (test, ikke appen):** Sveiptesten «raskt kort sveip lukker menyen» feilet også på main. Testen ventet på svar for hvert punkt, så sveipet ble for sakte til å telle som raskt. Med ekte fart ble 18 av 18 sveip kjent igjen på en mobil som var fire ganger tregere. Bare testen er endret.
+
+### Gjenstår
+- ⏳ **L (Bror):** Navnene under nissene er 11 px, og «Sjå heile profilen» (40 px høy) og «Personvern» (18 px høy) er små å treffe.
+- 💬 Votter, flere briller og sesongplagg kan komme senere, se NOTATER.md.
+
 ## Runde 22 – 2027-01-01 (Min profil, nissekortet og levende nisser – bare nettversjonen)
 Versjon: Etter nytt oppsett åpner Min profil med en velkomst. Trykk på en nisse gir et stort nissekort med helfigur, rolle, tilnavn, replikk og personlighet. Nissene beveger seg og snakker når man trykker, når man velger, og av seg selv mens profilen er åpen.
 
@@ -24,7 +44,7 @@ Versjon: Etter nytt oppsett åpner Min profil med en velkomst. Trykk på en niss
 
 ### Gjenstår
 - ⏳ Føles nissene levende eller masete? Testes med ekte familier i januar. Rolig side skrur bevegelsen av.
-- 💬 Garderobe (briller, skjerf, luefarge): vurdert, ikke laget. Se NOTATER.md.
+- ✅ Garderobe (briller, skjerf, luefarge): laget i runde 23.
 ## Runde 21 – 2027-01-01 (sveip i hele appen)
 Versjon: Sveip er på som standard og kan slås av under Hjelpemidler. Dra menyen fram fra venstre kant eller topplinja, og sveip den vekk mot venstre. Sveip en rad i Handlelista for «Kjøpt» eller «Ikke kjøp», med Angre. Sveip sidelengs i Samlingen, jukeboksen og verkstedet for neste kategori, sang eller lykt. Sveip ned lukker hjelp, nedteller og ordbok. Fire nye oppgaver: Tante, Bestefar, Bestemor og Søster.
 

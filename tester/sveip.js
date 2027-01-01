@@ -4,6 +4,9 @@ const data={...data0};for(const k of['items/i0','items/i3','items/i8'])data[k]={
 const mob={viewport:{width:390,height:844},hasTouch:true,isMobile:true};
 // Én finger fra (x0,y0) til (x1,y1) i n steg med ms mellom hvert. hold: pause før slipp (gir lav fart). midt: kalles før slipp.
 const sv=async(p,x0,y0,x1,y1,o={})=>{const{n=14,ms=16,hold=0,midt}=o,c=await p.context().newCDPSession(p),T=(type,pt)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:pt?[pt]:[]});
+ // Flikk: ett punkt hvert 16. ms uten å vente på svar. Svaret kan ta 50–70 ms per punkt, og da blir et «raskt» sveip sakte.
+ if(o.flikk){const k=[T('touchStart',{x:x0,y:y0})];for(let i=1;i<=n;i++){await new Promise(r=>setTimeout(r,16));k.push(T('touchMove',{x:x0+(x1-x0)*i/n,y:y0+(y1-y0)*i/n}))}
+  k.push(T('touchEnd'));await Promise.all(k);await c.detach();await W(p,400);return}
  await T('touchStart',{x:x0,y:y0});for(let i=1;i<=n;i++){await T('touchMove',{x:x0+(x1-x0)*i/n,y:y0+(y1-y0)*i/n});await W(p,ms)}
  if(hold)await W(p,hold);const r=midt?await midt():undefined;await T('touchEnd');await c.detach();await W(p,400);return r};
 const trykk=async(p,x,y)=>{const c=await p.context().newCDPSession(p);await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();await W(p,400)};
@@ -25,8 +28,8 @@ await lukkHm(p);await W(p,200);
 await sv(p,8,420,260,420,{n:14,hold:250});ok('dra langt fra venstre kant: menyen blir åpen',await hm(p));
 ok('menyen står helt inne etter slipp',await S(p,()=>{const d=document.getElementById('hm');return Math.abs(d.getBoundingClientRect().left)<1&&!d.style.transform&&!d.classList.contains('sv-dra')}));
 await sv(p,300,420,60,424,{n:12});ok('sveip mot venstre lukker menyen',!await hm(p));
-await sv(p,10,500,130,500,{n:3,ms:0});ok('et raskt kort sveip fra kanten åpner menyen (flikk under 40 %)',await hm(p));
-await sv(p,250,300,150,300,{n:2,ms:0});ok('et raskt kort sveip mot venstre lukker den (flikk under 35 %)',!await hm(p));
+await sv(p,10,500,110,500,{n:6,flikk:true});ok('et raskt kort sveip fra kanten åpner menyen (flikk under 40 %)',await hm(p));
+await sv(p,250,300,150,300,{n:6,flikk:true});ok('et raskt kort sveip mot venstre lukker den (flikk under 35 %)',!await hm(p));
 await sv(p,200,60,330,62,{n:10,hold:200});ok('sveip mot høyre langs topplinja åpner menyen',await hm(p));await lukkHm(p);await W(p,200);
 await sv(p,200,420,380,420,{n:12});ok('sveip mot høyre midt på Hjem åpner ikke menyen',!await hm(p));
 {await S(p,()=>scrollTo(0,0));await sv(p,12,650,14,250,{n:14});ok('loddrett fra kanten ruller siden i stedet for å åpne menyen',!await hm(p)&&await S(p,()=>scrollY>100))}
