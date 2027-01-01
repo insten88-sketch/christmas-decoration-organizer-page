@@ -71,11 +71,58 @@ const GAMLE={rod:'olav',gronn:'henrik',bla:'ingrid',rosa:'maya',gull:'leo',peppe
 // Tomt kallenavn: registrerte får et tilfeldig julenavn, gjester får «Gjest» og tre sifre
 const JULENAVN=['Rudolf','Komet','Kupido','Danser','Lyn','Torden','Grinchen','Miss Sophie','Hovmester James','Admiral von Schneider','Sir Toby','Mr. Pommeroy','Mr. Winterbottom','Snekker Andersen','Askepott','Prinsesse Gulltopp','Nøtteknekkeren','Julebukken','Marsipangrisen','Mandelvinneren','Stjernegutten','Lucia','Grautnissen','Pepperkakebakeren','Lussekatten','Pinnekjøttprinsen','Ribbedronninga','Kransekaka','Gløggmesteren','Snøengelen'];
 const trekk=ikke=>{let n;do n=JULENAVN[Math.floor(Math.random()*JULENAVN.length)];while(n===ikke);return n},gjestNavn=()=>'Gjest'+(100+Math.floor(Math.random()*900));
-const nisseAv=a=>NISSER.find(x=>x[0]===(GAMLE[a]||a))||NISSER[0];
+const nokkel=a=>String(a||'').split('~')[0]; // garderoben står bak nøkkelen: «henrik~213»
+const nisseAv=a=>{const k=nokkel(a);return NISSER.find(x=>x[0]===(GAMLE[k]||k))||NISSER[0]};
 function figur(id,s=60){
   if(!id)return `<svg class="nisse-fig tom" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${IKO.lue}</svg>`; // ingen nisse valgt ennå
-  const f='img/nisser/'+nisseAv(id)[3]+'-avatar-';
-  return `<img class="nisse-fig" src="${f}96x96.png" srcset="${f}48x48.png 48w,${f}96x96.png 96w,${f}192x192.png 192w" sizes="${s}px" width="${s}" height="${s}" alt="" decoding="async" draggable="false">`;
+  const n=nisseAv(id),f='img/nisser/'+n[3]+'-avatar-',D=draktAv(id),lag=D.l||D.b||D.s?draktLag(n,D,'a'):'';
+  const img=`<img class="nisse-fig" src="${f}96x96.png" srcset="${f}48x48.png 48w,${f}96x96.png 96w,${f}192x192.png 192w" sizes="${s}px" width="${s}" height="${s}" alt="" decoding="async" draggable="false">`;
+  return lag?`<span class="nisse-drakt" style="width:${s}px;height:${s}px">${img}${lag}</span>`:img;
+}
+// ---- Garderobe: luefarge, briller og skjerf. Lagres bak nøkkelen i avatar-feltet («henrik~213»), så den følger kontoen og vises for huset.
+const LUER=[['',['Rød','Raud']],['#2f8a4c',['Grønn','Grøn']],['#2d63b8',['Blå','Blå']],['#8048b0',['Lilla','Lilla']],['#e0a81e',['Gull','Gull']]];
+const BRILLER=[['',['Ingen','Ingen']],['runde',['Runde','Runde']],['stjerne',['Stjerner','Stjerner']]];
+const SKJERF=[['',['Ingen','Ingen']],['#c8322b',['Rødt','Raudt']],['#2f8a4c',['Grønt','Grønt']],['#2d63b8',['Blått','Blått']],['#e0a81e',['Gult','Gult']]];
+// Ankerpunkter i bildene: øynene (to punkter) og halsen (midtpunkt og bredde), for portrett (192×192) og helfigur (504×700).
+// Signe har alltid brillene sine på, og Leo har alltid skjerfet sitt.
+const ANKER={
+ signe:{a:{s:[100,133,70]},h:{s:[258,222,80]}},
+ olav:{a:{o:[[81,89],[112,92]],s:[98,150,80]},h:{o:[[237,126],[265,129]],s:[266,200,80]}},
+ ingrid:{a:{o:[[77,90],[108,90]],s:[93,139,62]},h:{o:[[216,136],[258,132]],s:[248,191,70]}},
+ henrik:{a:{o:[[89,86.5],[111.5,86]],s:[100,133,64]},h:{o:[[234,112],[265,108]],s:[242,176,74]}},
+ maya:{a:{o:[[73,90],[106,88]],s:[90,141,60]},h:{o:[[226,124],[265,120]],s:[245,184,68]}},
+ leo:{a:{o:[[79.5,91.6],[112,91.8]]},h:{o:[[223,201],[280,201]]}}};
+const draktAv=a=>{const k=String(a||'').split('~')[1]||'',t=i=>+k[i]||0;return{l:t(0)%LUER.length,b:t(1)%BRILLER.length,s:t(2)%SKJERF.length}};
+const draktKode=D=>D.l||D.b||D.s?`~${D.l}${D.b}${D.s}`:'';
+const r1=n=>Math.round(n*10)/10;
+function mork(hex,f=.62){const v=parseInt(hex.slice(1),16);return'#'+[16,8,0].map(s=>Math.round(((v>>s)&255)*f).toString(16).padStart(2,'0')).join('')}
+function brilleSvg(stil,[[x1,y1],[x2,y2]]){
+  const d=Math.hypot(x2-x1,y2-y1),h=d/2,r=d*.43,w=Math.max(1,d*.062),a=r1(Math.atan2(y2-y1,x2-x1)*57.2958);
+  const arm=`M${r1(-h-r)} ${r1(-r*.1)}l${r1(-r*.75)} ${r1(-r*.25)}M${r1(h+r)} ${r1(-r*.1)}l${r1(r*.75)} ${r1(-r*.25)}`;
+  let g;
+  if(stil==='runde')g=`<g fill="#ffffff30" stroke="#2b211c"><circle cx="${r1(-h)}" r="${r1(r)}"/><circle cx="${r1(h)}" r="${r1(r)}"/></g><path fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${r1(w*.7)}" d="M${r1(-h-r*.55)} ${r1(-r*.35)}q${r1(r*.25)} ${r1(-r*.35)} ${r1(r*.65)} ${r1(-r*.4)}M${r1(h-r*.55)} ${r1(-r*.35)}q${r1(r*.25)} ${r1(-r*.35)} ${r1(r*.65)} ${r1(-r*.4)}"/><path fill="none" stroke="#2b211c" d="M${r1(-h+r)} ${r1(-r*.2)}Q0 ${r1(-r*.6)} ${r1(h-r)} ${r1(-r*.2)}${arm}"/>`;
+  else{const st=cx=>{let p=[];for(let i=0;i<10;i++){const R=i%2?r*.6:r*1.28,v=Math.PI*(i/5-.5);p.push(r1(cx+R*Math.cos(v))+','+r1(R*Math.sin(v)))}return`<polygon points="${p.join(' ')}"/>`};
+    g=`<g fill="#ffe07a3a" stroke="#c98f12">${st(-h)}${st(h)}</g><path fill="none" stroke="#c98f12" d="M${r1(-h+r*.7)} ${r1(-r*.15)}Q0 ${r1(-r*.5)} ${r1(h-r*.7)} ${r1(-r*.15)}${arm}"/>`}
+  return`<g class="nd-brille" transform="translate(${r1((x1+x2)/2)} ${r1((y1+y2)/2)}) rotate(${a})" stroke-width="${r1(w)}" stroke-linejoin="round" stroke-linecap="round">${g}</g>`;
+}
+function skjerfSvg(farge,[cx,cy,w]){
+  // Et tykt strikkeskjerf: bånd rundt halsen, knute og to haler med frynser. Skygge og lys med halvgjennomsiktige lag, så det ikke trengs id-er.
+  const h=w*.3,m=mork(farge),sw=r1(Math.max(.7,w*.016)),P=(x,y)=>r1(cx+x*w)+' '+r1(cy+y*w);
+  const band=`M${P(-.5,-.09)}Q${P(0,.2)} ${P(.5,-.09)}Q${P(.53,.06)} ${P(.46,.2)}Q${P(0,.5)} ${P(-.46,.2)}Q${P(-.53,.06)} ${P(-.5,-.09)}Z`;
+  const lys=`M${P(-.44,-.04)}Q${P(0,.24)} ${P(.44,-.04)}Q${P(0,.33)} ${P(-.44,-.04)}Z`;
+  const skygge=`M${P(-.44,.19)}Q${P(0,.47)} ${P(.44,.19)}Q${P(0,.53)} ${P(-.44,.19)}Z`;
+  const hale=(x,y,l,b,v)=>{const c=Math.cos(v),s=Math.sin(v),Q=(u,t)=>P(x+u*c-t*s,y+u*s+t*c);
+    let fr='';for(let i=0;i<5;i++){const u=-b/2+b*(i+.5)/5;fr+=`M${Q(u,l-.005)}L${Q(u,l+.07)}`}
+    return`<path d="M${Q(-b/2,0)}L${Q(b/2,0)}L${Q(b*.56,l)}L${Q(-b*.56,l)}Z" fill="${farge}" stroke="${m}" stroke-width="${sw}"/><path d="M${Q(-b*.55,l*.72)}L${Q(b*.55,l*.72)}M${Q(-b*.56,l*.86)}L${Q(b*.56,l*.86)}" stroke="#fff8ec" stroke-width="${r1(w*.045)}" opacity=".9"/><path d="M${Q(0,.01)}L${Q(0,l*.66)}" stroke="#000" stroke-opacity=".15" stroke-width="${r1(b*w*.85)}" stroke-dasharray="${r1(w*.011)} ${r1(w*.02)}"/><path d="${fr}" stroke="${farge}" stroke-width="${r1(w*.028)}" stroke-linecap="round"/>`};
+  return`<g class="nd-skjerf" stroke-linejoin="round">${hale(.12,.3,.5,.19,.06)}<g opacity=".85">${hale(.26,.27,.42,.17,-.14)}</g><path d="${band}" fill="${farge}" stroke="${m}" stroke-width="${sw}"/><path d="${lys}" fill="#fff" opacity=".13"/><path d="${skygge}" fill="#000" opacity=".18"/><path d="M${P(-.47,.05)}Q${P(0,.35)} ${P(.47,.05)}" fill="none" stroke="#000" stroke-opacity=".17" stroke-width="${r1(w*.2)}" stroke-dasharray="${r1(w*.011)} ${r1(w*.02)}"/><path d="M${P(-.45,.17)}Q${P(0,.47)} ${P(.45,.17)}" fill="none" stroke="#fff8ec" stroke-width="${r1(w*.028)}" opacity=".8"/><ellipse cx="${r1(cx+w*.19)}" cy="${r1(cy+w*.29)}" rx="${r1(w*.12)}" ry="${r1(w*.09)}" fill="${farge}" stroke="${m}" stroke-width="${sw}"/><ellipse cx="${r1(cx+w*.17)}" cy="${r1(cy+w*.27)}" rx="${r1(w*.06)}" ry="${r1(w*.035)}" fill="#fff" opacity=".25"/></g>`;
+}
+// Lagene over bildet: farget lue (maske og fargeblanding), og briller og skjerf som tegning i bildets egne koordinater
+function draktLag(n,D,t){
+  const A=ANKER[n[0]]?.[t]||{},v=t==='a'?'0 0 192 192':'0 0 504 700';let s='',o='';
+  if(D.l){const u=`img/nisser/${n[3]}-lue-${t==='a'?'avatar':'helfigur'}.png`;const mk=`-webkit-mask-image:url(${u});mask-image:url(${u})`;o+=`<span class="nd-lue" style="background:${LUER[D.l][0]};${mk}"></span>`+(D.l===4?`<span class="nd-lue lys" style="${mk}"></span>`:'')}
+  if(D.s&&A.s)s+=skjerfSvg(SKJERF[D.s][0],A.s);
+  if(D.b&&A.o)s+=brilleSvg(BRILLER[D.b][0],A.o);
+  return o+(s?`<svg class="nd-svg" viewBox="${v}" aria-hidden="true">${s}</svg>`:'');
 }
 // Bilde av hovedhjemmet: rødt trehus i snø med lys i vinduene, krans på døra og lysslynge under taket.
 const HUSBILDE=`<svg class="hj-bilde" viewBox="0 0 160 120" role="img" aria-label="Bilde av hjemmet"><defs><linearGradient id="hb-h" y2="1"><stop offset="0" stop-color="#10261f"/><stop offset="1" stop-color="#2d5249"/></linearGradient><radialGradient id="hb-g"><stop offset="0" stop-color="#ffd77a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd77a" stop-opacity="0"/></radialGradient><clipPath id="hb-k"><rect width="160" height="120" rx="14"/></clipPath></defs><g clip-path="url(#hb-k)">
@@ -164,7 +211,8 @@ $('kf').onsubmit=async e=>{
   vis('post',`Vi har sendt en lenke til ${email}. Trykk på den for å ${s==='ny'?'fullføre nissekontoen':'logge inn'}. Lenken virker en liten stund.`);
 };
 // ---- Hjem: last profil + medlemskap, og vis oppsett hvis det trengs
-let valgtAvatar=null,valgtNavn='',valgtKjonn=null,forslag='';
+let valgtAvatar=null,valgtNavn='',valgtKjonn=null,forslag='',valgtDrakt=draktAv('');
+const meg=()=>valgtAvatar?valgtAvatar+draktKode(valgtDrakt):null; // min nisse med garderoben
 const SLAG={ned:['Pakket ned','📦'],opp:['Funnet fram','🎄'],scan:['Scannet','📸'],lagt:['Lagt til','✨']};
 const KLASS=(o,n)=>{if(!o)return n.photo?'scan':'lagt';if(n.photo&&n.photo!==o.photo)return'scan';if(n.out===false&&n.box&&(o.out!==false||o.box!==n.box))return'ned';if(n.out===true&&o.out!==true)return'opp';return null};
 async function lastHjem(){
@@ -172,7 +220,7 @@ async function lastHjem(){
   const[{data:pr},{data:ms}]=await Promise.all([
     sb.from('profil').select('avatar,navn,aktivt_hjem,kjonn').eq('user_id',uid).maybeSingle(),
     sb.from('medlem').select('rolle,hjem:hjem_id(id,navn,adresse,kode,hus)').eq('user_id',uid)]);
-  hjem=(ms||[]).map(m=>({...m.hjem,rolle:m.rolle})).filter(h=>h.id);valgtAvatar=GAMLE[pr?.avatar]||pr?.avatar||null;valgtNavn=pr?.navn||'';valgtKjonn=pr?.kjonn||null;
+  hjem=(ms||[]).map(m=>({...m.hjem,rolle:m.rolle})).filter(h=>h.id);{const k=nokkel(pr?.avatar);valgtAvatar=GAMLE[k]||k||null;valgtDrakt=draktAv(pr?.avatar)}valgtNavn=pr?.navn||'';valgtKjonn=pr?.kjonn||null;
   aktivt=hjem.find(h=>h.id===pr?.aktivt_hjem)?.id||hjem[0]?.id||null;
 }
 const rekke=()=>{const kj=valgtKjonn,pass=k=>!kj||!KJ[k]||KJ[k]===kj;return[...NISSER].sort((a,b)=>pass(b[0])-pass(a[0]))};
@@ -193,7 +241,7 @@ $('o-kallenavn')?.addEventListener('input',forslagVis);
 $('o-trekk')?.addEventListener('click',()=>{forslag=trekk(forslag);$('o-kallenavn').placeholder=forslag;forslagVis()});
 for(const i of['o-kallenavn','o-kode'])$(i)?.addEventListener('keydown',e=>{if(e.key==='Enter')$('o-start').click()});
 $('ko-kallenavn')?.addEventListener('change',async e=>{valgtNavn=e.target.value.trim().slice(0,40);navnTopp();await lagreAvatar()});
-async function lagreAvatar(){try{await sb.from('profil').upsert({user_id:bruker.id,avatar:valgtAvatar,navn:valgtNavn||null,kjonn:valgtKjonn})}catch{}}
+async function lagreAvatar(){try{await sb.from('profil').upsert({user_id:bruker.id,avatar:meg(),navn:valgtNavn||null,kjonn:valgtKjonn})}catch{}}
 $('o-start')?.addEventListener('click',async()=>{
   const reg=!bruker.is_anonymous,kode=$('o-kode').value.trim();valgtNavn=$('o-kallenavn').value.trim().slice(0,40)||forslag;
   $('o-start').disabled=true;$('o-feil').textContent='';await lagreAvatar();
@@ -246,14 +294,14 @@ function startApp(){
   window.claude=sky(aktivt,bruker.id);
   const m=lagret(sessionStorage,'mål');lagret(sessionStorage,'mål',null);if(m)history.replaceState(null,'','/'+m);else if(location.search)history.replaceState(null,'','/'+location.hash);
   lastApp();
-  $('b-konto').hidden=false;$('b-kapp').hidden=false;visKonto();$('b-konto-fig').innerHTML=figur(valgtAvatar,30);
+  $('b-konto').hidden=false;$('b-kapp').hidden=false;visKonto();$('b-konto-fig').innerHTML=figur(meg(),30);
   if(INV()){if(hjem.some(h=>h.kode===INV()))invFerdig();else setTimeout(()=>{$('b-konto').click();$('ko-legg').click();$('kn-kode').value=INV();$('ko-feil').textContent='Du er invitert til et hus. Trykk «Bli med».'},300)}
 }
 // ---- Kontodialog: avatar, hjem, invitasjonskode, bytte/forlate, logg ut, slett
 // Kallenavnet står under nissen i topplinja
 const navnTopp=()=>{$('b-konto-navn').textContent=tt('Min konto');$('b-konto').setAttribute('aria-label',tt('Min konto')+(valgtNavn?': '+valgtNavn:''))};
 function visKonto(){navnTopp();visProfil();
-  $('ko-avatar').innerHTML=figur(valgtAvatar,76);$('b-konto-fig').innerHTML=figur(valgtAvatar,30);
+  $('ko-avatar').innerHTML=figur(meg(),76);$('b-konto-fig').innerHTML=figur(meg(),30);
   $('ko-e').textContent=bruker.email||(bruker.is_anonymous?'Gjest':'Innlogget');$('ko-hvem').textContent=bruker.is_anonymous?'Du er gjest. Registrer deg øverst for å beholde pynten.':bruker.email?'Innlogget med '+bruker.email+'.':'Innlogget.';
   $('ko-gjest').hidden=!bruker.is_anonymous;
   // Hovedhjemmet (det aktive) får et stort bilde, de andre et lite husikon foran navnet
@@ -299,15 +347,16 @@ const helfig=k=>'img/nisser/'+nisseAv(k)[3]+'-helfigur-504x700.webp';
 const minNisse=k=>!!valgtAvatar&&nisseAv(valgtAvatar)[0]===nisseAv(k)[0];
 function visProfil(){
   const p=$('pf-topp');if(!p)return;$('pf-hint').textContent=L(['Trykk på en nisse for å se den stort og bli kjent med den.','Trykk på ein nisse for å sjå han stort og bli kjend med han.']);
+  visGard();
   if(!valgtAvatar){p.innerHTML=`<div class="pf-tom"><p>${L(['Du har ikke valgt nisse ennå. Trykk på en nisse under for å se den stort og bli kjent med den.','Du har ikkje valt nisse enno. Trykk på ein nisse under for å sjå han stort og bli kjend med han.'])}</p></div>`;return}
   const n=nisseAv(valgtAvatar),P=PROFIL[n[0]];
-  p.innerHTML=`<div class="pf-kort" style="--nk-a:${P.aksent}"><button type="button" class="pf-fig" data-nk="${n[0]}" aria-label="${esc(L(['Se profilen til ','Sjå profilen til '])+n[1])}">${figur(n[0],96)}</button><div class="pf-info"><b class="pf-navn">${esc(valgtNavn||L(['Deg','Deg']))}</b><span>${L(['Nissen din','Nissen din'])}: <b>${n[1]}</b>, «${L(P.tilnavn)}»</span><span>${L(['Passer på','Passar på'])}: ${L(P.app)}</span><button type="button" class="pf-se" data-nk="${n[0]}">${L(['Se hele profilen','Sjå heile profilen'])}</button></div><span class="nv-boble" id="pf-boble" aria-live="polite" hidden></span></div>`;
+  p.innerHTML=`<div class="pf-kort" style="--nk-a:${P.aksent}"><button type="button" class="pf-fig" data-nk="${n[0]}" aria-label="${esc(L(['Se profilen til ','Sjå profilen til '])+n[1])}">${figur(meg(),96)}</button><div class="pf-info"><b class="pf-navn">${esc(valgtNavn||L(['Deg','Deg']))}</b><span>${L(['Nissen din','Nissen din'])}: <b>${n[1]}</b>, «${L(P.tilnavn)}»</span><span>${L(['Passer på','Passar på'])}: ${L(P.app)}</span><button type="button" class="pf-se" data-nk="${n[0]}">${L(['Se hele profilen','Sjå heile profilen'])}</button></div><span class="nv-boble" id="pf-boble" aria-live="polite" hidden></span></div>`;
 }
 let nkK='';
 function nkVis(k,d=0){
   nkK=k;const n=nisseAv(k),P=PROFIL[n[0]],l=rekke(),i=l.findIndex(x=>x[0]===n[0]),D=$('nissekort'),b=$('nk-img');
   D.style.setProperty('--nk-a',P.aksent);D.style.setProperty('--nk-dx',d*40+'px');
-  b.src=helfig(n[0]);b.alt=L(P.alt);D.classList.remove('nk-bytt');if(d){void D.offsetWidth;D.classList.add('nk-bytt')}
+  b.src=helfig(n[0]);b.alt=L(P.alt);$('nk-drakt').innerHTML=minNisse(n[0])?draktLag(n,valgtDrakt,'h'):'';D.classList.remove('nk-bytt');if(d){void D.offsetWidth;D.classList.add('nk-bytt')}
   $('nk-rolle').textContent=`${n[2]} · ${P.alder} år`;
   $('nk-h').innerHTML=`${n[1]} <small>«${L(P.tilnavn)}»</small>`;
   $('nk-app').innerHTML=`${L(['Passer på i appen','Passar på i appen'])}: <b>${L(P.app)}</b>`;
@@ -329,10 +378,25 @@ $('nissekort').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='A
 // Sveip sidelengs på bildet for neste eller forrige nisse
 {let x0=0,y0=0;const B=document.querySelector('#nissekort .nk-bilde');B.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});B.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))nkGaa(dx<0?1:-1)},{passive:true})}
 $('nk-velg').onclick=()=>{const k=nisseAv(nkK)[0];$('nissekort').scrollTo({top:0,behavior:stille()?'instant':'smooth'}); // jubelen vises øverst på bildet
-  valgtAvatar=k;visAvatarvalg($('ko-avatarvalg'),k);$('ko-avatar').innerHTML=figur(k,76);$('b-konto-fig').innerHTML=figur(k,30);visProfil();nkVis(k);lagreAvatar();
+  valgtAvatar=k;visAvatarvalg($('ko-avatarvalg'),k);$('ko-avatar').innerHTML=figur(meg(),76);$('b-konto-fig').innerHTML=figur(meg(),30);visProfil();nkVis(k);lagreAvatar();
   uttrykk(k,$('nk-fig'),$('nk-boble'),{bev:'hopp',tegn:9,linje:L([`Hei${valgtNavn?', '+valgtNavn:''}! Nå er vi et lag.`,`Hei${valgtNavn?', '+valgtNavn:''}! No er me eit lag.`])});
   setTimeout(()=>{if(!$('nissekort').open||nisseAv(nkK)[0]!==k)return;$('nissekort').close();const f=document.querySelector('#pf-topp .pf-fig');f?.focus();uttrykk(k,f,null,{bev:'hopp',tegn:5,linje:false})},1400)};
 $('nk-fig').onclick=()=>uttrykk(nkK,$('nk-fig'),$('nk-boble'));
+// ---- Garderoben i «Min profil»: lue, briller og skjerf. Valget lagres med nissen, og nissen svarer.
+function visGard(){
+  const g=$('pf-gard');if(!g)return;g.hidden=!valgtAvatar;if(!valgtAvatar)return;
+  const n=nisseAv(valgtAvatar),A=ANKER[n[0]].a,D=valgtDrakt,navn=n[1];
+  const rad=(f,t,liste,farge,merk)=>`<fieldset class="kj gd-rad"><legend class="o-merk">${L(t)}</legend>${merk?`<p class="gd-merk">${L(merk)}</p>`:liste.map(([c,v],i)=>`<label><input type="radio" name="gd-${f}" value="${i}"${i===D[f]?' checked':''}><span>${farge&&(c||f==='l')?`<i class="gd-prikk" style="background:${c||'#c8322b'}"></i>`:''}${L(v)}</span></label>`).join('')}</fieldset>`;
+  g.innerHTML=`<h3 class="gd-h">${L(['Garderoben','Garderoben'])}</h3><p class="pf-hint">${L([`Kle opp ${navn}. Alle i huset ser det samme.`,`Kle opp ${navn}. Alle i huset ser det same.`])}</p>`
+   +rad('l',['Luefarge','Luefarge'],LUER,true)
+   +rad('b',['Briller','Briller'],BRILLER,false,A.o?null:[`${navn} har alltid brillene sine på.`,`${navn} har alltid brillene sine på.`])
+   +rad('s',['Skjerf','Skjerf'],SKJERF,true,A.s?null:[`${navn} har alltid skjerfet sitt på.`,`${navn} har alltid skjerfet sitt på.`]);
+}
+$('pf-gard').addEventListener('change',e=>{const f=e.target.name?.slice(3);if(!e.target.name?.startsWith('gd-')||!valgtAvatar)return;
+  valgtDrakt={...valgtDrakt,[f]:+e.target.value};
+  const fig=document.querySelector('#pf-topp .pf-fig');if(fig)fig.innerHTML=figur(meg(),96);$('ko-avatar').innerHTML=figur(meg(),76);$('b-konto-fig').innerHTML=figur(meg(),30);lagreAvatar();
+  const lin={l:['Passer fargen meg?','Passar fargen meg?'],b:['Nå ser jeg alt!','No ser eg alt!'],s:['Godt og varmt!','Godt og varmt!']}[f];
+  uttrykk(valgtAvatar,fig,$('pf-boble'),{bev:'hopp',tegn:4,linje:+e.target.value?L(lin):L(['Sånn, ja.','Sånn, ja.'])})});
 // ---- Levende nisser: små bevegelser, drys og snakkebobler ved trykk, valg og av seg selv i profilen. «Rolig side» gir bare snakkeboblen.
 const UTTRYKK={
  signe:{gang:'vugg',tegn:'❤',linjer:[['Den kan limes!','Han kan limast!'],['Har du sett brillene mine?','Har du sett brillene mine?'],['Kaffe og pepperkaker?','Kaffi og pepparkaker?']]},
