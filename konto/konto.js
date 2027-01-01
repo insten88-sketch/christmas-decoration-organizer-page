@@ -151,19 +151,24 @@ ${[[46,59,'#ff847b'],[54,53,'#f0bf6d'],[62,47,'#8ccfb0'],[70,41,'#ff847b'],[80,3
 const HUSID=['bolig1','bolig2','hytte1','hytte2','smaa1','smaa2'],husAv=h=>HUSID.includes(h?.hus)?h.hus:'bolig1';
 const husNavn=id=>window.HUS3D?.liste.find(x=>x.id===id)?.navn||'Julehus';
 const kanVelgeHus=h=>h.rolle==='eier'&&!!window.HUS3D;
-const husBilde=h=>window.HUS3D?`<canvas class="hj-bilde hj-3d" width="280" height="210" data-hus="${husAv(h)}" role="img" aria-label="${esc(husNavn(husAv(h)))} i julepynt"></canvas>`:HUSBILDE;
+// Adressen vises kort: bare gate og nummer, uten postnummer og sted. Husnummeret står på skiltet ved døra.
+const kortAdr=a=>String(a||'').replace(/\s+\d{4}\s+\D.*$/,'').split(',').map(x=>x.trim()).filter((x,i)=>x&&(!i||/^\D.*\d/.test(x))).join(', ');
+const husNr=a=>{const m=kortAdr(a).match(/\D\s*(\d{1,4})\s?([a-zæøå])?$/i);return m?m[1]+(m[2]||'').toUpperCase():''};
+const husBilde=h=>window.HUS3D?`<canvas class="hj-bilde hj-3d" width="640" height="480" data-hus="${husAv(h)}" data-nr="${husNr(h.adresse)}" role="img" aria-label="${esc(husNavn(husAv(h)))} i julepynt"></canvas>`:HUSBILDE;
 let snurrer=[];
 const roligSide=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('rolig');
 const tt=x=>window.JP?JP.t(x):x;
+const skarp=cv=>{const w=Math.round(Math.min(2,(window.devicePixelRatio||1)*(parseFloat(getComputedStyle(document.documentElement).zoom)||1))*cv.clientWidth);if(w&&Math.abs(cv.width-w)>2){cv.width=w;cv.height=Math.round(w*.75)}}; // like mange piksler som skjermen viser
 function husSnurr(stopp){snurrer.forEach(s=>s.stopp());snurrer=[];if(stopp||!window.HUS3D)return;
-  document.querySelectorAll('#konto canvas[data-hus]').forEach(cv=>{if(cv.offsetParent)snurrer.push(HUS3D.snurr(cv,cv.dataset.hus,{fart:cv.closest('#ko-husvalg')?.15:.2,rolig:roligSide()}))})}
-function visHusvalg(){const h=hjem.find(x=>x.id===aktivt),boks=$('ko-husvalg'),apen=boks.hidden;boks.hidden=!apen;document.querySelector('[data-husvalg]')?.setAttribute('aria-expanded',String(apen));
+  document.querySelectorAll('#konto canvas[data-hus]').forEach(cv=>{if(!cv.offsetParent)return;if(cv.dataset.nr!==undefined)skarp(cv);snurrer.push(HUS3D.snurr(cv,cv.dataset.hus,{fart:cv.closest('#ko-husvalg')?.15:.2,rolig:roligSide(),nr:cv.dataset.nr}))})}
+const lukkHusvalg=()=>{$('ko-husvalg').hidden=true;$('hv-liste').innerHTML='';document.querySelector('[data-husvalg]')?.setAttribute('aria-expanded','false')};
+function visHusvalg(){const h=hjem.find(x=>x.id===aktivt),boks=$('ko-husvalg'),apen=boks.hidden;lukkRediger();if(!apen)lukkHusvalg();else{boks.hidden=false;document.querySelector('[data-husvalg]')?.setAttribute('aria-expanded','true')}
   if(apen){const v=husAv(h);$('hv-liste').innerHTML=HUS3D.liste.map(x=>`<button type="button" class="hv-knapp${x.id===v?' valgt':''}" data-hus-id="${x.id}" aria-pressed="${x.id===v}"><canvas width="240" height="180" data-hus="${x.id}" aria-hidden="true"></canvas><small>${esc(x.navn)}</small></button>`).join('')}
   husSnurr();if(apen)boks.scrollIntoView({block:'nearest',behavior:'smooth'})}
 $('ko-husvalg').addEventListener('click',async e=>{const id=e.target.closest('[data-hus-id]')?.dataset.husId;if(!id)return;const h=hjem.find(x=>x.id===aktivt);if(!h||id===husAv(h))return;
   const{error}=await sb.from('hjem').update({hus:id}).eq('id',h.id);if(error){$('ko-feil').textContent=feil(error);return}h.hus=id;visKonto();$('ko-feil').textContent=window.JP?JP.t('Huset er byttet.'):'Huset er byttet.'});
 // Ikon i same stil som merkevarepakken (strek, 24 × 24, raud detalj i class="a")
-const IKO={lue:'<path d="M5 17C6 10 10 5 15 3C17 2.4 19.5 3 20 5.5C18 5.5 16.8 6.6 17 8.5C17.6 11.5 18.6 14.5 19 17"/><circle cx="20" cy="5.5" r="1.7"/><path class="a" d="M3 17H21V21H3Z"/>',rediger:'<path d="M3 21L4 15L17 2L22 7L9 20Z"/><path class="a" d="M14 5L19 10"/>',nissehus:'<path d="M4 11V21H20V11L12 4Z"/><path class="a" d="M2 12L12 3L22 12"/><circle cx="12" cy="12" r="2.2"/><path d="M8 21V20A4 4 0 0 1 16 20V21Z"/>',kopier:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5A2 2 0 0 0 14 3H6A2 2 0 0 0 4 5V15A2 2 0 0 0 6 17H8"/><path class="a" d="M11 13H17M11 17H15"/>',del:'<path d="M8 10.5L15 6.5M8 13.5L15 17.5"/><circle cx="5.5" cy="12" r="3"/><circle class="a" cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/>',heim:'<path d="M2 11L12 3L22 11H20V21H4V11Z"/><path class="a" d="M9 21V14H15V21"/>',forlat:'<path d="M4 11V21H14"/><path d="M2 12L12 3L18 8.5"/><path class="a" d="M15 17H23M20 14L23 17L20 20"/>',leggtil:'<circle cx="12" cy="12" r="9"/><path class="a" d="M7.5 12H16.5M12 7.5V16.5"/>',loggut:'<path d="M10 4H5V20H10"/><path class="a" d="M10 12H21M17 8L21 12L17 16"/>',lukk:'<circle cx="12" cy="12" r="9"/><path class="a" d="M8.5 8.5L15.5 15.5M15.5 8.5L8.5 15.5"/>',slett:'<path d="M5 7H19L18 21H6Z"/><path class="a" d="M9 6V3H15V6M3 7H21"/><path d="M10 11V17M14 11V17"/>'};
+const IKO={sted:'<path d="M12 21C7 15.5 5 12.5 5 9.5A7 7 0 0 1 19 9.5C19 12.5 17 15.5 12 21Z"/><circle class="a" cx="12" cy="9.5" r="2.6"/>',lue:'<path d="M5 17C6 10 10 5 15 3C17 2.4 19.5 3 20 5.5C18 5.5 16.8 6.6 17 8.5C17.6 11.5 18.6 14.5 19 17"/><circle cx="20" cy="5.5" r="1.7"/><path class="a" d="M3 17H21V21H3Z"/>',rediger:'<path d="M3 21L4 15L17 2L22 7L9 20Z"/><path class="a" d="M14 5L19 10"/>',nissehus:'<path d="M4 11V21H20V11L12 4Z"/><path class="a" d="M2 12L12 3L22 12"/><circle cx="12" cy="12" r="2.2"/><path d="M8 21V20A4 4 0 0 1 16 20V21Z"/>',kopier:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5A2 2 0 0 0 14 3H6A2 2 0 0 0 4 5V15A2 2 0 0 0 6 17H8"/><path class="a" d="M11 13H17M11 17H15"/>',del:'<path d="M8 10.5L15 6.5M8 13.5L15 17.5"/><circle cx="5.5" cy="12" r="3"/><circle class="a" cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/>',heim:'<path d="M2 11L12 3L22 11H20V21H4V11Z"/><path class="a" d="M9 21V14H15V21"/>',forlat:'<path d="M4 11V21H14"/><path d="M2 12L12 3L18 8.5"/><path class="a" d="M15 17H23M20 14L23 17L20 20"/>',leggtil:'<circle cx="12" cy="12" r="9"/><path class="a" d="M7.5 12H16.5M12 7.5V16.5"/>',loggut:'<path d="M10 4H5V20H10"/><path class="a" d="M10 12H21M17 8L21 12L17 16"/>',lukk:'<circle cx="12" cy="12" r="9"/><path class="a" d="M8.5 8.5L15.5 15.5M15.5 8.5L8.5 15.5"/>',slett:'<path d="M5 7H19L18 21H6Z"/><path class="a" d="M9 6V3H15V6M3 7H21"/><path d="M10 11V17M14 11V17"/>'};
 const ik=n=>`<svg class="ko-ik" viewBox="0 0 24 24" aria-hidden="true">${IKO[n]}</svg>`;
 document.querySelectorAll('[data-kik]').forEach(e=>e.insertAdjacentHTML('afterbegin',ik(e.dataset.kik)));
 // steg: [overskrift, tekst, knapp, felt]
@@ -310,23 +315,27 @@ function visKonto(){navnTopp();visProfil();
   $('ko-avatar').innerHTML=figur(meg(),76);$('b-konto-fig').innerHTML=figur(meg(),30);
   $('ko-e').textContent=bruker.email||(bruker.is_anonymous?'Gjest':'Innlogget');$('ko-hvem').textContent=bruker.is_anonymous?'Du er gjest. Registrer deg øverst for å beholde pynten.':bruker.email?'Innlogget med '+bruker.email+'.':'Innlogget.';
   $('ko-gjest').hidden=!bruker.is_anonymous;
-  // Hovedhjemmet (det aktive) får et stort bilde, de andre et lite husikon foran navnet
-  $('ko-hjem').innerHTML=hjem.map(h=>{const na=h.id===aktivt,info=`<b translate="no">${na?'':ik('nissehus')}${esc(h.navn)}</b>${h.adresse?`<small>${esc(h.adresse)}</small>`:''}<span class="kode">Kode: <b translate="no">${esc(h.kode)}</b></span>`,del=`<span class="hj-del"><button data-kopi="${esc(h.kode)}">${ik('kopier')}Kopier</button><button data-del="${esc(h.kode)}" data-navn="${esc(h.navn)}">${ik('del')}Del invitasjon</button></span>`;
-    return na?`<div class="hj-rad na"><div class="hj-info">${info}</div><div class="hj-bildeboks"><button type="button" class="hj-stor" data-stor aria-label="${esc(tt('Se huset større'))}">${husBilde(h)}</button><span class="namerke">Aktivt</span>${kanVelgeHus(h)?`<button class="hj-velg" data-husvalg aria-expanded="false" aria-controls="ko-husvalg">${ik('nissehus')}Velg hus</button>`:''}</div>${del}${hjem.length>1?`<button class="plain hj-forlat" data-forlat="${h.id}">${ik('forlat')}Forlat</button>`:''}</div>`
-      :`<div class="hj-rad"><div>${info}${del}</div><div class="hj-akt"><button data-bytt="${h.id}">${ik('heim')}Bytt hit</button><button class="plain" data-forlat="${h.id}">${ik('forlat')}Forlat</button></div></div>`}).join('')||'<p class="pk-tips">Du har ingen hjem ennå.</p>';
-  $('ko-legg').hidden=hjem.length>=3;$('ko-husvalg').hidden=true;
+  // Hovedhjemmet (det aktive) står øverst med et stort hus og alle i huset foran. De andre hjemmene er rader med små portretter.
+  const kode=h=>`<span class="kode">Kode: <b translate="no">${esc(h.kode)}</b></span>`,del=h=>`<span class="hj-del"><button data-kopi="${esc(h.kode)}">${ik('kopier')}Kopier</button><button data-del="${esc(h.kode)}" data-navn="${esc(h.navn)}">${ik('del')}Del invitasjon</button></span>`;
+  const adr=h=>kortAdr(h.adresse)?`<small class="hj-adr" translate="no">${esc(kortAdr(h.adresse))}</small>`:'';
+  const kort=[...hjem].sort((a,b)=>(b.id===aktivt)-(a.id===aktivt)).map(h=>h.id===aktivt
+    ?`<div class="hj-rad na"><div class="hj-info"><b translate="no">${esc(h.navn)}</b>${hjem.length>1?'<span class="namerke">Aktivt</span>':''}</div>${h.rolle==='eier'?`<button type="button" class="hj-red" data-rediger aria-expanded="false" aria-controls="ko-rediger" translate="no">${ik('rediger')}${L(['Rediger','Rediger'])}</button>`:''}${adr(h)}<div class="hj-scene"><button type="button" class="hj-stor" data-stor aria-label="${esc(tt('Se huset større'))}">${husBilde(h)}</button><div class="hj-tun" data-folk="${h.id}" translate="no"></div></div>${kanVelgeHus(h)?`<button type="button" class="hj-velg" data-husvalg aria-expanded="false" aria-controls="ko-husvalg">${ik('nissehus')}Velg hus</button>`:''}${kode(h)}${del(h)}${hjem.length>1?`<button class="plain hj-forlat" data-forlat="${h.id}">${ik('forlat')}Forlat</button>`:''}</div>`
+    :`<div class="hj-rad"><div><b translate="no">${ik('nissehus')}${esc(h.navn)}</b>${adr(h)}<span class="hf-sma" data-folk="${h.id}" data-liten translate="no"></span>${kode(h)}${del(h)}</div><div class="hj-akt"><button data-bytt="${h.id}">${ik('heim')}Bytt hit</button><button class="plain" data-forlat="${h.id}">${ik('forlat')}Forlat</button></div></div>`);
+  {const red=$('ko-rediger'),hv=$('ko-husvalg'),H=$('ko-hjem');H.after(red,hv);H.innerHTML=kort.join('')||'<p class="pk-tips">Du har ingen hjem ennå.</p>';H.querySelector('.hj-scene')?.before(red);H.querySelector('[data-husvalg]')?.after(hv)} // redigeringen og husvelgeren åpner seg inne i kortet, rett under knappen
+  lukkRediger();visFolk();
+  $('ko-legg').hidden=hjem.length>=3;lukkHusvalg();
   if($('konto').open)husSnurr();
 }
 $('b-konto').onclick=()=>{
   // Gjester kan velge nisse, kjønn og hus, men lager ikke nye hjem. De kan bli med i et hus med kode.
   const reg=!bruker.is_anonymous;$('kn-lagboks').hidden=!reg;$('ko-oppgr-boks').hidden=true;$('ko-oppgr').setAttribute('aria-expanded','false');fane(lagret(sessionStorage,'jp-fane')||'hjem');$('ko-legg').lastChild.textContent=reg?'Legg til et hjem':'Bli med i et hus';
   document.querySelectorAll('#ko-kjonn input').forEach(r=>r.checked=r.value===(valgtKjonn||''));$('ko-husvalg').hidden=true;
-  $('ko-sl').hidden=true;$('ko-ny').hidden=true;$('ko-feil').textContent='';$('ko-kallenavn').value=valgtNavn;visAvatarvalg($('ko-avatarvalg'),valgtAvatar);visKonto();$('konto').showModal();$('ko-h').focus();husSnurr()};
+  $('ko-sl').hidden=true;$('ko-ny').hidden=true;$('ko-feil').textContent='';$('ko-kallenavn').value=valgtNavn;visAvatarvalg($('ko-avatarvalg'),valgtAvatar);visKonto();$('konto').showModal();$('ko-h').focus();husSnurr();hentFolk()};
 $('konto').addEventListener('close',()=>husSnurr(true));
 $('ko-kjonn').addEventListener('change',async e=>{valgtKjonn=e.target.value||null;visAvatarvalg($('ko-avatarvalg'),valgtAvatar);await lagreAvatar()});
 $('ko-lukk').onclick=$('ko-x').onclick=()=>$('konto').close();
 // Faner: Nissen min, Hjemmet og Konto. Piltastene flytter mellom fanene.
-function fane(n){if(!['meg','hjem','konto'].includes(n))n='hjem';document.querySelectorAll('#konto [role=tab]').forEach(b=>{const p=b.dataset.fane===n;b.setAttribute('aria-selected',p);b.tabIndex=p?0:-1;$('kp-'+b.dataset.fane).hidden=!p});lagret(sessionStorage,'jp-fane',n);$('ko-feil').textContent='';if($('konto').open)husSnurr()}
+function fane(n){if(!['meg','hjem','konto'].includes(n))n='hjem';document.querySelectorAll('#konto [role=tab]').forEach(b=>{const p=b.dataset.fane===n;b.setAttribute('aria-selected',p);b.tabIndex=p?0:-1;$('kp-'+b.dataset.fane).hidden=!p});lagret(sessionStorage,'jp-fane',n);$('ko-feil').textContent='';if($('konto').open){visFolk();husSnurr()}}
 document.querySelector('#konto .ko-faner').addEventListener('click',e=>{const n=e.target.closest('[data-fane]')?.dataset.fane;if(n)fane(n)});
 document.querySelector('#konto .ko-faner').addEventListener('keydown',e=>{const l=[...document.querySelectorAll('#konto [role=tab]')],i=l.indexOf(document.activeElement);if(i<0||!['ArrowLeft','ArrowRight'].includes(e.key))return;const n=l[(i+(e.key==='ArrowRight'?1:l.length-1))%l.length];fane(n.dataset.fane);n.focus()});
 // Gjest -> nissekonto: samme bruker, så pynten, hjemmet og nissen blir med
@@ -339,11 +348,94 @@ $('ko-oppgr-f').onsubmit=async e=>{e.preventDefault();const email=$('ko-oppgr-e'
   let r;try{r=await sb.auth.updateUser({email},{emailRedirectTo:location.origin+'/'})}catch(x){r={error:x}}$('ko-oppgr-ok').disabled=false;
   if(r.error)return void($('ko-feil').textContent=tt(r.error.code==='email_exists'?'Denne e-posten har allerede en nissekonto. Logg ut og logg inn med den. Pynten fra gjestekontoen blir ikke med.':feil(r.error)));
   $('ko-oppgr-boks').hidden=true;$('ko-feil').classList.add('ok');$('ko-feil').textContent=tt('Sjekk e-posten. Trykk på lenken vi sendte til '+email+', så blir gjestekontoen din en nissekonto.')};
+// ---- Alle i huset: frilagte nisser for alle som bor der eller er med i huset, samlet i snøen foran huset. Eieren står først, så i den rekkefølgen de ble med.
+let folk={};
+async function hentFolk(){
+  const ids=hjem.map(h=>h.id);if(!ids.length)return;
+  try{
+    const{data:ms,error}=await sb.from('medlem').select('hjem_id,user_id,rolle,blitt').in('hjem_id',ids);if(error)throw error;
+    const r=await sb.from('profil').select('user_id,avatar,navn').in('user_id',[...new Set(ms.map(m=>m.user_id))]);if(r.error)throw r.error;
+    const P=Object.fromEntries(r.data.map(p=>[p.user_id,p])),tid=m=>m.rolle==='eier'?'':String(m.blitt||'~');folk={};
+    for(const m of ms.sort((a,b)=>tid(a)<tid(b)?-1:tid(a)>tid(b)?1:0))(folk[m.hjem_id]??=[]).push({id:m.user_id,eier:m.rolle==='eier',avatar:P[m.user_id]?.avatar||null,navn:P[m.user_id]?.navn||'Nisse'});
+  }catch{for(const i of ids)folk[i]??=null}
+  visFolk();
+}
+const folkAv=h=>folk[h]?.map(p=>p.id===bruker.id?{...p,navn:valgtNavn||L(['Deg','Deg']),avatar:meg(),deg:true}:p); // mitt eget valg vises med en gang
+const TOMNISSE='<svg class="hf-tom" viewBox="0 0 72 100" aria-hidden="true"><path d="M37 14C29 26 24.5 35 23 46H49C47.5 35 44 26 37 14Z"/><circle cx="36" cy="53" r="10.5"/><path d="M19 94C19 74 25 63 36 63S53 74 53 94Z"/></svg>';
+const helNisse=a=>{if(!a)return TOMNISSE;const n=nisseAv(a);return`<span class="nk-lag"><img src="${helfig(a).replace('helfigur-504x700','fri-252x350')}" alt="" width="252" height="350" decoding="async" draggable="false">${draktLag(n,draktAv(a),'h')}</span>`};
+function folkHtml(id,liten){
+  const l=folkAv(id);if(!l)return folk[id]===null&&!liten?`<p class="hf-tekst">${L(['Fikk ikke hentet hvem som er i huset. Prøv igjen senere.','Fekk ikkje henta kven som er i huset. Prøv igjen seinare.'])}</p>`:'';
+  const antall=l.length+' '+L(['i huset','i huset']);
+  if(liten)return`${l.slice(0,5).map(p=>figur(p.avatar,30)).join('')}<span>${antall}</span>`;
+  const k=l.length<4?l.length:[5,6,9].includes(l.length)?3:4; // jevne rekker: 3+2, 3+3, 4+3, 4+4, 3+3+3
+  const m=document.createElement('canvas').getContext('2d');m.font='700 14.5px '+getComputedStyle(document.body).fontFamily;const ord=Math.max(...l.flatMap(p=>p.navn.split(/\s/).map(o=>m.measureText(o).width))); // plassen er minst så bred at det lengste navnet ikke deles
+  return`<ul class="hf-rad" style="--k:${k};--min:${Math.min(130,Math.max(62,Math.ceil(ord)-8))}px" aria-label="${L(['Alle i huset','Alle i huset'])}">${l.map((p,i)=>{const rolle=[p.deg&&valgtNavn?L(['deg','deg']):'',p.eier?L(['eier','eigar']):''].filter(Boolean).join(', ');
+    return`<li><button type="button" class="hf" data-hf="${i}" aria-label="${esc([p.navn,rolle,p.avatar?L(['nissen ','nissen '])+nisseAv(p.avatar)[1]:L(['har ikke valgt nisse','har ikkje valt nisse'])].filter(Boolean).join(', '))}"><span class="hf-fig">${helNisse(p.avatar)}</span><b>${esc(p.navn)}</b>${rolle?`<small>${rolle}</small>`:''}</button></li>`}).join('')}</ul><span class="nv-boble hf-boble" aria-live="polite" hidden></span><p class="hf-tekst">${l.length>1?antall:L(['Bare deg her ennå. Send koden til familien, så kommer de også.','Berre deg her enno. Send koden til familien, så kjem dei òg.'])}</p>`;
+}
+function visFolk(){document.querySelectorAll('[data-folk]').forEach(e=>{e.innerHTML=folkHtml(e.dataset.folk,e.dataset.liten!==undefined)})}
+// Trykk på en i huset: nissen hilser, og boblen sier hvem det er
+function hilsFolk(b){const tun=b.closest('[data-folk]'),p=folkAv(tun.dataset.folk)?.[b.dataset.hf];if(!p)return;
+  const bo=tun.querySelector('.hf-boble');
+  if(p.avatar)uttrykk(p.avatar,b.querySelector('.hf-fig'),bo,{tegn:false,linje:`${p.navn}: «${L(tilf(UTTRYKK[nisseAv(p.avatar)[0]].linjer))}»`});
+  else snakk(bo,L([`${p.navn} har ikke valgt nisse ennå.`,`${p.navn} har ikkje valt nisse enno.`]));
+  // boblen står rett over hodet, holder seg innenfor tunet, og pila peker på den som snakker
+  const x=b.offsetLeft+b.offsetWidth/2,w=bo.offsetWidth/2,v=Math.min(Math.max(x,w),tun.offsetWidth-w);bo.style.left=v+'px';bo.style.top=b.offsetTop-bo.offsetHeight-4+'px';bo.style.setProperty('--pil',Math.min(Math.max(x-v+w,18),2*w-18)+'px')}
+for(const d of['ko-hjem','hs-folk'])$(d).addEventListener('click',e=>{const x=e.target.closest('[data-hf]');if(x)hilsFolk(x)});
+// ---- Adresse fra posisjon, når et hus legges til eller redigeres. Posisjonen går bare til Kartverkets åpne adressetjeneste og lagres ikke.
+async function adrNaer({latitude,longitude,accuracy}){
+  const sok=async r=>{const u=new URL('https://ws.geonorge.no/adresser/v1/punktsok');for(const[k,v]of Object.entries({lat:latitude.toFixed(5),lon:longitude.toFixed(5),radius:Math.round(r),utkoordsys:4258,treffPerSide:50}))u.searchParams.set(k,v);
+    const s=await fetch(u,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout?.(10000)});if(!s.ok)throw 0;const sett=new Set;
+    return((await s.json()).adresser||[]).filter(a=>a.objtype==='Vegadresse'&&a.adressenavn&&a.nummer).map(a=>({t:`${a.adressenavn} ${a.nummer}${a.bokstav||''}`,m:a.meterDistanseTilPunkt||0})).sort((a,b)=>a.m-b.m).filter(a=>!sett.has(a.t)&&sett.add(a.t))};
+  const r=Math.min(500,Math.max(60,accuracy*1.5||60));let l=await sok(r);if(!l.length)l=await sok(Math.max(500,r)+250);return l;
+}
+function adrHjelp(felt,boks,id){
+  if(!navigator.geolocation){boks.hidden=true;return}
+  boks.innerHTML=`<button type="button" class="adr-finn">${ik('sted')}<span>${L(['Finn adressen','Finn adressa'])}</span></button><p class="adr-sv" role="status"></p><div class="adr-valg" hidden></div><small>${L(['Virker best når du er ved huset. Posisjonen brukes bare til å slå opp adressen hos Kartverket, og den lagres ikke.','Verkar best når du er ved huset. Posisjonen blir berre brukt til å slå opp adressa hos Kartverket, og han blir ikkje lagra.'])}</small>`;
+  const kn=boks.querySelector('.adr-finn'),sv=boks.querySelector('.adr-sv'),vl=boks.querySelector('.adr-valg'),si=p=>{sv.textContent=L(p)};
+  const merk=()=>vl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.adr===felt.value.trim()));
+  vl.onclick=e=>{const a=e.target.closest('[data-adr]')?.dataset.adr;if(a){felt.value=a;merk();si([`Valgt: ${a}.`,`Vald: ${a}.`])}};felt.oninput=merk;
+  async function finn(selv){
+    if(kn.getAttribute('aria-busy')==='true')return;kn.setAttribute('aria-busy','true');vl.hidden=true;si(['Finner adressen …','Finn adressa …']);const for0=felt.value;
+    try{
+      const pos=await new Promise((f,n)=>navigator.geolocation.getCurrentPosition(f,n,{enableHighAccuracy:true,timeout:15000,maximumAge:selv?60000:0}));
+      const l=await adrNaer(pos.coords),n=pos.coords.accuracy||0,hit=l[0];if(!boks.isConnected)return;
+      if(!hit)si(['Fant ingen gateadresse her. Skriv den selv, eller la feltet stå tomt.','Fann inga gateadresse her. Skriv ho sjølv, eller lat feltet stå tomt.']);
+      else{
+        // Fyller bare inn når posisjonen er nøyaktig nok, og aldri et annet av husene dine (da er du nok ikke ved det nye huset)
+        const annet=hjem.find(h=>h.id!==id&&kortAdr(h.adresse).toLowerCase()===hit.t.toLowerCase()),sikker=!annet&&n<=150&&hit.m<=Math.max(80,n*1.2)&&felt.value===for0;
+        vl.innerHTML=l.slice(0,5).map(a=>`<button type="button" data-adr="${esc(a.t)}" aria-pressed="false">${esc(a.t)}</button>`).join('');vl.hidden=sikker&&l.length===1;
+        if(sikker)felt.value=hit.t;merk();
+        if(annet)si([`Du er ved ${annet.navn} nå. Skriv adressen til dette huset selv, eller prøv igjen når du er der.`,`Du er ved ${annet.navn} no. Skriv adressa til dette huset sjølv, eller prøv igjen når du er der.`]);
+        else if(!sikker)si(['Posisjonen er litt upresis. Hvilken adresse er riktig?','Posisjonen er litt upresis. Kva adresse er rett?']);
+        else si(l.length>1?[`Fant ${hit.t}. Feil hus? Velg riktig under.`,`Fann ${hit.t}. Feil hus? Vel rett under.`]:[`Fant ${hit.t}.`,`Fann ${hit.t}.`]);
+      }
+    }catch(x){si(x?.code===1?['Appen får ikke bruke posisjonen din. Tillat det i nettleseren, eller skriv adressen selv.','Appen får ikkje bruke posisjonen din. Tillat det i nettlesaren, eller skriv adressa sjølv.']
+      :x?.code?['Fant ikke posisjonen din. Prøv igjen, eller skriv adressen selv.','Fann ikkje posisjonen din. Prøv igjen, eller skriv adressa sjølv.']
+      :['Fikk ikke kontakt med Kartverket. Prøv igjen, eller skriv adressen selv.','Fekk ikkje kontakt med Kartverket. Prøv igjen, eller skriv adressa sjølv.'])}
+    kn.removeAttribute('aria-busy');
+  }
+  kn.onclick=()=>finn(); // et trykk henter alltid en fersk posisjon, så «prøv igjen» kan gi et bedre svar
+  // Har du alt sagt ja til posisjon, finner appen adressen av seg selv når feltet er tomt. Ellers spør nettleseren først når du trykker.
+  if(!felt.value.trim())navigator.permissions?.query({name:'geolocation'}).then(p=>{if(p.state==='granted'&&!felt.value.trim()&&boks.offsetParent)finn(true)},()=>{});
+}
+// ---- Rediger huset: eieren kan endre navn og adresse
+function lukkRediger(){const f=$('ko-rediger');f.hidden=true;f.innerHTML='';document.querySelector('[data-rediger]')?.setAttribute('aria-expanded','false')}
+function visRediger(){const h=hjem.find(x=>x.id===aktivt),f=$('ko-rediger');if(!h||h.rolle!=='eier')return;if(!f.hidden){lukkRediger();return}
+  lukkHusvalg();f.hidden=false;document.querySelector('[data-rediger]').setAttribute('aria-expanded','true');
+  f.setAttribute('aria-label',L(['Rediger huset','Rediger huset']));
+  f.innerHTML=`<label class="f">${L(['Navn på huset','Namn på huset'])}<input id="kr-navn" maxlength="60" required value="${esc(h.navn)}"></label><label class="f">${L(['Adresse (valgfritt)','Adresse (valfritt)'])}<input id="kr-adresse" maxlength="200" autocomplete="street-address" value="${esc(h.adresse||'')}"></label><div class="adr" id="kr-adr"></div><div class="acts"><button class="go" id="kr-lagre">${L(['Lagre','Lagre'])}</button><button type="button" id="kr-avbryt">${L(['Avbryt','Avbryt'])}</button></div>`;
+  $('kr-avbryt').onclick=()=>{lukkRediger();document.querySelector('[data-rediger]')?.focus()};
+  adrHjelp($('kr-adresse'),$('kr-adr'),h.id);husSnurr();f.scrollIntoView({block:'nearest',behavior:roligSide()?'instant':'smooth'});f.focus({preventScroll:true})} // fokus på skjemaet, så tastaturet ikke dekker det med en gang
+$('ko-rediger').addEventListener('submit',async e=>{e.preventDefault();const h=hjem.find(x=>x.id===aktivt),navn=$('kr-navn').value.trim(),adresse=$('kr-adresse').value.trim()||null,F=$('ko-feil');if(!h)return;F.classList.remove('ok');
+  if(!navn)return void(F.textContent=L(['Gi huset et navn.','Gi huset eit namn.']));
+  $('kr-lagre').disabled=true;let r;try{r=await sb.from('hjem').update({navn,adresse}).eq('id',h.id)}catch(x){r={error:x}}
+  if(r.error){$('kr-lagre').disabled=false;return void(F.textContent=feil(r.error))}
+  h.navn=navn;h.adresse=adresse;visKonto();document.querySelector('[data-rediger]')?.focus();sagt(L(['Huset er lagret.','Huset er lagra.']))});
 // Stort hus: trykk på huset for å se det større, og dra for å snu det
 let stort=null;
-function visStort(){const h=hjem.find(x=>x.id===aktivt);if(!h||!window.HUS3D)return;const id=husAv(h),cv=$('hs-cv');cv.dataset.hus=id;cv.setAttribute('aria-label',tt(husNavn(id)+' i julepynt'));$('hs-h').textContent=h.navn;$('husstor').showModal();
+function visStort(){const h=hjem.find(x=>x.id===aktivt);if(!h||!window.HUS3D)return;const id=husAv(h),cv=$('hs-cv');cv.dataset.hus=id;cv.setAttribute('aria-label',tt(husNavn(id)+' i julepynt'));$('hs-h').textContent=h.navn;$('hs-adr').textContent=kortAdr(h.adresse);$('hs-adr').hidden=!$('hs-adr').textContent;$('hs-folk').dataset.folk=h.id;visFolk();$('husstor').showModal();skarp(cv);const nr=husNr(h.adresse);
   let v=-.6,t0=performance.now(),sist=t0,dra=null,pause=0;const rolig=roligSide();
-  const steg=n=>{if(!stort)return;const dt=(n-sist)/1000;sist=n;if(!dra&&!rolig&&n>pause)v+=dt*.15;HUS3D.tegn(cv,id,v,rolig?0:(n-t0)/1000,{});stort.rf=requestAnimationFrame(steg)};
+  const steg=n=>{if(!stort)return;const dt=(n-sist)/1000;sist=n;if(!dra&&!rolig&&n>pause)v+=dt*.15;HUS3D.tegn(cv,id,v,rolig?0:(n-t0)/1000,{nr});stort.rf=requestAnimationFrame(steg)};
   stort={rf:requestAnimationFrame(steg)};
   cv.onpointerdown=e=>{dra=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(dra===null)return;v+=(e.clientX-dra)*.012;dra=e.clientX};cv.onpointerup=cv.onpointercancel=()=>{dra=null;pause=performance.now()+2500}}
 $('husstor').addEventListener('close',()=>{if(stort)cancelAnimationFrame(stort.rf);stort=null});
@@ -427,17 +519,18 @@ const velkVis=()=>{const v=$('pf-velkommen');if(v.hidden)return;v.innerHTML=`<p>
 function forstProfil(){$('b-konto').click();fane('meg');$('pf-velkommen').hidden=false;velkVis();$('ko-h').focus()}
 $('pf-velkommen').addEventListener('click',e=>{if(e.target.closest('#pf-gaa'))$('konto').close()});
 $('konto').addEventListener('close',()=>{if(!$('pf-velkommen').hidden)lagret(sessionStorage,'jp-fane',null);$('pf-velkommen').hidden=true;clearTimeout(spontT)}); // velkomsten husker ikke fanen: neste gang åpner Hjemmet
+const sagt=t=>{const f=$('ko-feil');f.textContent=window.JP?JP.t(t):t;f.classList.add('ok');clearTimeout(f.tid);f.tid=setTimeout(()=>{f.classList.remove('ok');f.textContent=''},5000)};
 $('ko-hjem').addEventListener('click',async e=>{
   const bytt=e.target.closest('[data-bytt]')?.dataset.bytt,forlat=e.target.closest('[data-forlat]')?.dataset.forlat,kopi=e.target.closest('[data-kopi]')?.dataset.kopi,dl=e.target.closest('[data-del]');
   if(e.target.closest('[data-husvalg]')){visHusvalg();return}
+  if(e.target.closest('[data-rediger]')){visRediger();return}
   if(e.target.closest('[data-stor]')){visStort();return}
-  const sagt=t=>{const f=$('ko-feil');f.textContent=window.JP?JP.t(t):t;f.classList.add('ok');clearTimeout(f.tid);f.tid=setTimeout(()=>{f.classList.remove('ok');f.textContent=''},5000)};
   if(kopi){try{await navigator.clipboard.writeText(kopi);sagt('Koden er kopiert.')}catch{sagt('Klarte ikke å kopiere. Skriv koden av.')}return}
   if(dl){await del(`Bli med i nissehuset «${dl.dataset.navn}» i Christ-Mess?, så har vi oversikt over julepynten sammen. Koden er ${dl.dataset.del}.`,location.origin+'/?kode='+encodeURIComponent(dl.dataset.del),sagt);return}
   if(bytt){e.target.disabled=true;await sb.from('profil').upsert({user_id:bruker.id,aktivt_hjem:bytt});location.reload()}
   if(forlat){if(!confirm(tt('Vil du forlate hjemmet? Du mister tilgang til pynten der.')))return;const{error}=await sb.rpc('forlat',{p_hjem:forlat});if(error){$('ko-feil').textContent=feil(error);return}location.reload()}
 });
-$('ko-legg').onclick=()=>{$('ko-ny').hidden=false;$('ko-feil').textContent='';(bruker.is_anonymous?$('kn-kode'):$('kn-navn')).focus()};
+$('ko-legg').onclick=()=>{$('ko-ny').hidden=false;$('ko-feil').textContent='';if(!bruker.is_anonymous)adrHjelp($('kn-adresse'),$('kn-adr'),null);(bruker.is_anonymous?$('kn-kode'):$('kn-navn')).focus()};
 $('kn-lag').onclick=async()=>{const navn=$('kn-navn').value.trim();if(!navn)return void($('ko-feil').textContent='Gi huset et navn.');$('kn-lag').disabled=true;const{data,error}=await sb.rpc('lag_hjem',{p_navn:navn,p_adresse:$('kn-adresse').value.trim()});$('kn-lag').disabled=false;if(error)return void($('ko-feil').textContent=feil(error));await sb.from('profil').upsert({user_id:bruker.id,aktivt_hjem:data});location.reload()};
 $('kn-bli').onclick=async()=>{const kode=$('kn-kode').value.trim();if(!kode)return void($('ko-feil').textContent='Skriv koden.');$('kn-bli').disabled=true;const{data,error}=await sb.rpc('bli_med',{p_kode:kode});$('kn-bli').disabled=false;if(error)return void($('ko-feil').textContent=feil(error));invFerdig();
   // En gjest som blir med i familiens hus, trenger ikke det tomme gjestehuset lenger

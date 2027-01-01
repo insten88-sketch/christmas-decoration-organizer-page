@@ -55,7 +55,7 @@ revoke all on public.profil, public.hjem, public.medlem, public.pynt from anon, 
 grant select, insert, update, delete on public.pynt to authenticated;
 grant select, insert, update on public.profil to authenticated;
 grant select on public.hjem, public.medlem to authenticated;
-grant update (hus) on public.hjem to authenticated; -- bare husmodellen, og bare eieren (regelen «endre hjem»)
+grant update (hus, navn, adresse) on public.hjem to authenticated; -- bare disse tre feltene, og bare eieren (regelen «endre hjem»)
 grant delete on public.medlem to authenticated;
 
 -- Profil: egen profil, og medlemmer i samme hus kan se hverandres avatar og navn
@@ -176,6 +176,9 @@ create policy "hjemmets kappleik" on public.kappleik for all to authenticated
 -- Endring 2026-12-27: eieren kan velge julehus for hjemmet (kjørt som migrering)
 -- alter table public.hjem add column if not exists hus text check (hus in ('bolig1','bolig2','hytte1','hytte2','smaa1','smaa2'));
 -- grant update (hus) on public.hjem to authenticated;
+
+-- Endring 2027-01-01: eieren kan rette navnet og adressen på hjemmet (kjørt som migrering)
+-- grant update (navn, adresse) on public.hjem to authenticated;
 
 -- ---- Meld fra (runde 11, kjørt som migrering 2026-12-29): feil, avvik, forslag og annet fra hovedmenyen ----
 -- Hver innlogget bruker (også gjest) kan sende. Ingen kan lese meldingene gjennom appen; prosjekteieren leser dem i Supabase.

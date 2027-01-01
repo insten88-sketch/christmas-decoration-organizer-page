@@ -253,6 +253,21 @@ Alle karakterene skal ha navn fra Bibelen. Hvert navn bygger på fortellingen om
 - **Ikke endret:** Tommy Tomte og de tilfeldige kallenavnene i `JULENAVN`.
 - **Venter på godkjenning:** David, Elias og Isak til de tre nye karakterene i fase 17, og et tegn i bildet til hver nisse (for eksempel et kornaks til Ruth). Tegnene krever nye bilder.
 
+## Huset: adresse, alle i huset og finere modeller (laget 2027-01-01, bare nettversjonen)
+
+Alt ligger under **Min konto › Hjemmet**.
+
+- **Adresse fra posisjon:** knappen «Finn adressen» står både når et hus legges til og når det redigeres. Den bruker den åpne adressetjenesten til Kartverket (`ws.geonorge.no/adresser/v1/punktsok`, gratis, uten nøkkel, lisens CC BY 4.0). Bare gate og nummer vises, aldri postnummer og sted. Under feltet kan man velge mellom de fem nærmeste adressene, for telefonen treffer ofte naboen.
+  - Feltet fylles bare inn når posisjonen er bedre enn cirka 150 meter og adressen er nær nok. Ellers må man velge selv.
+  - Nettleseren spør om lov første gang. Har man alt sagt ja og feltet er tomt, leter appen av seg selv.
+  - Er man fortsatt hjemme når man lager hus nummer to, foreslår appen ikke hjemmeadressen på det nye huset.
+  - Bare punktet (fem desimaler) og søkeavstanden sendes. Posisjonen lagres ikke. Det står i personvernerklæringen.
+- **Rediger huset:** eieren kan endre navn og adresse. Husnummeret kommer fram på et skilt ved døra. Databasen ble åpnet for det 2027-01-01 («Endring 2027-01-01» i `konto/supabase.sql`).
+- **Alle i huset:** alle medlemmene står som frilagte helfigurnisser i snøen foran huset, med garderoben på, eieren først. Trykk på en, så beveger den seg og sier noe. Den som ikke har valgt nisse, står som en silhuett. Andre hjem viser små portretter. Det samme vises når huset åpnes stort.
+- **Modellene** (`konto/hus3d.js`): kledning, grunnmur og hjørnebord, tykke tak med snø, istapper og lyslenker, pipe med røyk, sprosser og skodder i vinduene, takark, gjenstander rundt huset (julenek, ski, lykter, snømann) og myk skygge. Hvert bilde tegnes på 1–10 millisekunder, og bare mens huset er synlig.
+- Bildene `nisse-0X-…-fri-252x350.webp` er helfigurene uten bakgrunn (til sammen 108 kB). De vises alltid på lys snø.
+- **Senere:** appen lagrer bare eier og medlem. Den vet derfor ikke hvem som bor i huset, og hvem som bare er knyttet til det. Et valg som «Bor her» eller «Knyttet til huset» trenger en ny kolonne i `medlem`.
+
 ## Sveip i hele appen (laget 2027-01-01)
 
 Sveip er på som standard og kan slås av under **Hjelpemidler › Sveip**. Reglene gjelder i denne rekkefølgen:

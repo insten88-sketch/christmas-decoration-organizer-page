@@ -68,11 +68,10 @@
 .ko-ik{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:7px}.ko-ik .a{stroke:var(--ika,var(--nisse))}.go .ko-ik .a{stroke:currentColor}
 .o-merk .ko-ik,.f>span .ko-ik{color:var(--ink)}
 .hj-rad b .ko-ik{width:18px;height:18px;margin-right:5px}
-.hj-rad.na{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:start}
-.hj-rad.na .hj-del{grid-column:1/-1;margin-top:0}
-.hj-bildeboks{position:relative;width:min(140px,36vw)}
+.hj-rad.na{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:start;padding:12px}
+.hj-rad.na>.hj-scene,.hj-rad.na>.hj-skjema,.hj-rad.na>#ko-husvalg,.hj-rad.na>.hj-velg,.hj-rad.na>.kode,.hj-rad.na>.hj-del{grid-column:1/-1;margin-top:0}
 .hj-bilde{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 3px 10px #0003}
-.hj-bildeboks .namerke{position:absolute;top:6px;left:6px;background:#0f1917d9;color:#8ccfb0;padding:2px 8px;border-radius:99px;font-size:14px}
+.hj-info .namerke{display:inline-block;margin-top:6px;background:#0f1917d9;color:#8ccfb0;padding:2px 10px;border-radius:99px;font-size:14px}
 .hj-forlat{grid-column:1/-1;justify-self:end;font-size:14px;padding:4px 8px}
 #konto .acts #ko-slett{flex-basis:100%;flex-grow:0;margin-top:4px}
 
@@ -90,17 +89,41 @@
 #kikkd{width:min(420px,calc(100% - 32px));margin:auto;border-radius:24px;padding:24px 22px 20px;box-shadow:0 30px 80px #0006}#kikkd[open]{animation:inn2 .45s cubic-bezier(.2,1.1,.4,1)}#kikkd h2{font:400 26px/1.2 var(--ser);margin:0}#kikkd p{margin:10px 0 18px;font-size:17px;line-height:1.45}#kikkd .acts{display:grid;gap:10px;margin:0}#kikkd .acts button{width:100%;min-height:52px;justify-content:center}
 /* Julehus i 3D: uten bakgrunn, snurrer rolig. Velgeren viser alle seks. */
 .hj-bilde.hj-3d{box-shadow:none;border-radius:0;aspect-ratio:4/3;width:100%;height:auto}
-.hj-velg{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:4px;font-size:14px;padding:5px 8px}
-#ko-husvalg{margin-top:10px;background:var(--soft);border-radius:14px;padding:10px 12px}
+.hj-velg,.hj-red{display:flex;align-items:center;justify-content:center;gap:4px;font-size:15px;padding:6px 12px}.hj-velg{width:100%}
+/* Alle i huset: frilagte nisser samlet i snøen foran huset. Snøen er lys også i nattmodus, så navnene er alltid mørke. */
+.hj-info{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px}.hj-info b{font-size:19px;line-height:1.25;overflow-wrap:anywhere}#konto .hj-rad .hj-adr{font-size:16px;color:var(--ink);margin-top:0;overflow-wrap:anywhere}.hj-rad.na>.hj-adr{grid-column:1/-1;margin-top:-8px!important}
+.hj-scene{--hb:440px;position:relative;isolation:isolate}#husstor .hj-scene{--hb:100%}.hj-scene .hj-stor{max-width:440px;margin:0 auto}
+.hj-scene::before{content:"";position:absolute;inset:0;margin-top:calc(min(100%,var(--hb))*.58);z-index:-1;background:linear-gradient(#f6fafe,#dce7f4);border-radius:50% 50% 16px 16px/34px 34px 16px 16px;box-shadow:inset 0 2px 0 #fff,0 1px 6px #1d2b2714}
+[data-t=natt] .hj-scene::before{background:linear-gradient(#e3ecf6,#bccbdf)}
+.hj-tun{position:relative;z-index:1;margin-top:-10px;min-height:18px}
+.hf-rad{list-style:none;margin:0 auto;max-width:calc(var(--k)*max(var(--min),100px) + 24px);padding:0 10px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px}
+.hf-rad li{flex:0 0 max(var(--min),calc((100% - (var(--k) - 1)*4px)/var(--k)));max-width:max(var(--min),104px)}.hf-rad li .hf-fig{max-width:127px}
+.hf{display:block;width:100%;min-height:0;padding:0 0 6px;border:0;background:none;color:#1d2b27;text-align:center;border-radius:12px;font-weight:600}
+.hf:hover{background:none}.hf:focus-visible{outline:3px solid #b3261e;outline-offset:-1px}
+.hf-fig{position:relative;display:block;width:122%;margin:0 -11%;line-height:0;transform-origin:50% 96%}
+.hf-fig .nk-lag{width:100%}.hf-fig img{width:100%;height:auto}.hf-tom{width:100%;height:auto;fill:#a3b4c9}
+.hf b,.hf small{display:block;margin:0 -5px;overflow-wrap:anywhere;line-height:1.2}.hf b{font-size:14.5px;font-weight:700;margin-top:2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.hf small{font-size:13.5px;font-weight:500;color:#465a63}
+#konto .hf-tekst,#husstor .hf-tekst{margin:0;padding:6px 12px 10px;text-align:center;font-size:14.5px;line-height:1.35;color:#3a4d55}
+.nv-boble.hf-boble{max-width:min(86%,290px);width:max-content}.nv-boble.hf-boble::after{left:var(--pil,50%)}
+.hf-sma{display:flex;flex-wrap:wrap;align-items:center;margin-top:5px}.hf-sma:empty{display:none}.hf-sma>*{margin-left:-7px}.hf-sma>:first-child{margin-left:0}.hf-sma>span:last-child{margin:0 0 0 8px;white-space:nowrap;font-size:14px;color:var(--mut)}.hf-sma .nisse-fig{box-shadow:0 0 0 2px var(--soft)}
+/* Adressen fra posisjonen, og skjemaet for å redigere huset */
+.hj-skjema{background:var(--panel);border-radius:14px;padding:12px}.hj-skjema:focus{outline:none}.hj-skjema .f{display:block;margin-bottom:10px}.hj-skjema input{width:100%}
+#konto .hj-skjema .acts{margin:14px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.hj-skjema .acts button{min-height:48px}
+.adr{margin:8px 0 4px}.adr:empty{display:none}#konto .adr .adr-finn{width:100%;min-height:46px;margin:0}.adr-finn .ko-ik{margin:0}.adr-finn[aria-busy=true]{opacity:.65}
+#konto .adr .adr-sv{margin:8px 2px 0;font-weight:600;font-size:15px;line-height:1.35}.adr .adr-sv:empty{display:none}
+.adr-valg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.adr-valg[hidden]{display:none}#konto .adr-valg button{width:auto;min-height:44px;margin:0;padding:6px 14px;border-radius:999px;font-size:15px}.adr-valg [aria-pressed=true]{background:var(--nisseL);border-color:var(--nisse);color:var(--nisseM)}[data-t=natt] .adr-valg [aria-pressed=true]{color:var(--nisse)}
+.adr>small{display:block;margin:8px 2px 0;color:var(--mut);font-size:13.5px;line-height:1.35}
+#ko-feil:not(:empty){position:sticky;bottom:0;z-index:5;margin:12px -4px 0;padding:10px 12px;border-radius:12px;background:var(--panel);box-shadow:0 0 0 1px var(--line),0 6px 20px #0003}
+#hs-adr{margin:-4px 0 6px;color:var(--mut);font-size:16px}#husstor{max-height:calc(100svh - 24px);overflow:auto}
+#ko-husvalg{background:var(--panel);border-radius:14px;padding:10px}
 #hv-liste{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .hv-knapp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 4px 6px;border-radius:12px;background:transparent;border:2px solid transparent}
 .hv-knapp canvas{width:100%;height:auto;aspect-ratio:4/3}
-.hv-knapp small{font-size:12px;line-height:1.2;text-align:center}
-.hv-knapp.valgt{border-color:var(--nisse);background:var(--panel)}
+.hv-knapp small{font-size:13.5px;line-height:1.2;text-align:center}
+.hv-knapp.valgt{border-color:var(--nisse);background:var(--soft)}
 .hv-knapp:focus-visible{outline:3px solid var(--nisse);outline-offset:2px}
 @media (max-width:420px){#hv-liste{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.hj-bildeboks:has(.hj-3d){width:min(180px,42vw)}
-.hv-merk{display:block;margin-top:6px;color:var(--mut);font-size:12.5px}
+.hv-merk{display:block;margin-top:6px;color:var(--mut);font-size:13.5px}
 /* Nisseambassadørene: runde bilder med lys bakgrunn, tynn kant så sirkelen synes på lys flate */
 img.nisse-fig{border-radius:50%;box-shadow:0 0 0 1px #0f19171f;-webkit-user-drag:none}#b-konto img.nisse-fig{width:30px;height:30px}
 /* Nissehuset med faner: Nissen min, Hjemmet og Konto */
