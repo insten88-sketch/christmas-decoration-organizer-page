@@ -259,7 +259,7 @@ Alle karakterene skal ha navn fra Bibelen. Hvert navn bygger på fortellingen om
 
 ## Huset: adresse, alle i huset og finere modeller (laget 2027-01-01, bare nettversjonen)
 
-Alt ligger under **Min konto › Mitt hjem** (Min heim på nynorsk).
+Alt ligger under **Min konto › Nissehuset**. Endringer gjøres med **Rediger**: da kommer en verktøylinje som rullegardin til høyre for huset, også på mobil, med Hus, Lys og snø, Navn og adresse og Ny kode. Ett ark er åpent om gangen, og huset blir stående mens arket ruller, så endringen synes med en gang. Nissene foran huset skjules imens. Uten Rediger vises ingen verktøy, og medlemmer som ikke eier huset, ser ikke knappen.
 
 - **Adresse fra posisjon:** knappen «Finn adressen» står både når et hus legges til og når det redigeres. Den bruker den åpne adressetjenesten til Kartverket (`ws.geonorge.no/adresser/v1/punktsok`, gratis, uten nøkkel, lisens CC BY 4.0). Bare gate og nummer vises, aldri postnummer og sted. Under feltet kan man velge mellom de fem nærmeste adressene, for telefonen treffer ofte naboen.
   - Feltet fylles bare inn når posisjonen er bedre enn cirka 150 meter og adressen er nær nok. Ellers må man velge selv.
@@ -267,7 +267,7 @@ Alt ligger under **Min konto › Mitt hjem** (Min heim på nynorsk).
   - Er man fortsatt hjemme når man lager hus nummer to, foreslår appen ikke hjemmeadressen på det nye huset.
   - Bare punktet (fem desimaler) og søkeavstanden sendes. Posisjonen lagres ikke. Det står i personvernerklæringen.
 - **Rediger huset:** eieren kan endre navn og adresse. Husnummeret kommer fram på et skilt ved døra. Databasen ble åpnet for det 2027-01-01 («Endring 2027-01-01» i `konto/supabase.sql`).
-- **Slik ser huset ut:** lysfarge (fargerike, varmhvite, rødt og grønt), snøfall, husnummer på skiltet og om huset skal stå i ro. Lagres i `hjem.stil` når databasen har kolonnen, ellers i nettleseren. Eieren kan da også bytte invitasjonskode.
+- **Lys og snø:** lysfarge (fargerike, varmhvite, rødt og grønt), snøfall, husnummer på skiltet og om huset skal stå i ro. Lagres i `hjem.stil` når databasen har kolonnen, ellers i nettleseren. Eieren kan da også bytte invitasjonskode.
 - **Alle i huset:** alle medlemmene står som frilagte helfigurnisser i snøen foran huset, med garderoben på, eieren først. Trykk på en, så beveger den seg og sier noe. Den som ikke har valgt nisse, står som en silhuett. Andre hjem viser små portretter. Det samme vises når huset åpnes stort.
 - **Modellene** (`konto/hus3d.js`): kledning, grunnmur og hjørnebord, tykke tak med snø, istapper og lyslenker, pipe med røyk, sprosser og skodder i vinduene, takark, gjenstander rundt huset (julenek, ski, lykter, snømann) og myk skygge. Hvert bilde tegnes på 1–10 millisekunder, og bare mens huset er synlig.
 - Bildene `nisse-0X-…-fri-252x350.webp` er helfigurene uten bakgrunn (til sammen 108 kB). De vises alltid på lys snø.
@@ -275,10 +275,10 @@ Alt ligger under **Min konto › Mitt hjem** (Min heim på nynorsk).
 
 ## Kontoen: faner, personalia og enheter (laget 2027-01-01, bare nettversjonen)
 
-Kontoen har fire faner: **Mitt hjem, Min nisse, Enheter og Konto**. På mobil fyller den skjermen, og på nettbrett og PC står fanene til venstre.
+Kontoen har tre faner: **Profil, Min nisse og Nissehuset** (fra 2027-01-01, før var det fire). I koden heter de fortsatt `konto`, `meg` og `hjem`. På mobil fyller den skjermen, og på nettbrett og PC står fanene til venstre.
 
-- **Konto:** personalia (fornavn, etternavn, mobilnummer, kallenavn, e-post), visning (språk, dag/natt, tekststørrelse, kontrast, rolig side), logg ut her eller andre steder, last ned opplysningene og slett kontoen.
-- **Enheter** (`konto/enhet.js`): appen finner type, modell, system og nettleser. Modellnavn som Samsung Galaxy S26 og Lenovo Tab kommer bare fram i Chrome på Android. Andre nettlesere skjuler modellen, og da brukes skjermstørrelsen, og man kan skrive navnet selv. Typen kan overstyres, og tettheten kan være Luftig, Vanlig eller Tett.
+- **Profil:** personalia (fornavn, etternavn, mobilnummer, kallenavn, e-post), visning (språk, dag/natt, tekststørrelse, kontrast, rolig side), logg ut her eller andre steder, last ned opplysningene og slett kontoen.
+- **Enheter** (`konto/enhet.js`) står rett under mobilnummeret: én linje for denne enheten, med valgene bak Endre, og en kort liste over de andre. De andre dukker opp når kontoen åpnes på dem. Appen finner type, modell, system og nettleser. Modellnavn som OnePlus 11, Samsung Galaxy S26 og Lenovo Tab kommer bare fram i Chrome på Android. Andre nettlesere skjuler modellen, og da brukes skjermstørrelsen, og man kan skrive navnet selv. Typen kan overstyres, og tettheten kan være Luftig, Vanlig eller Tett.
 - Visningen styres av `data-enhet` (mobil, nettbrett, pc) og `data-tett` på `<html>`. Nettbrett får bredere sider, flere ruter og trykkflater på 48 px. Fast sidemeny på nettbrett og PC er ikke laget. Det er et eget steg som må godkjennes.
 - **Databasen ble utvidet 2027-01-01:** tabellene `privat` og `enhet`, kolonnen `hjem.stil` og funksjonen `ny_kode` (nederst i `konto/supabase.sql`). Bare eieren ser sine egne rader, gjester uten innlogging kommer ikke til, og alt slettes med kontoen. Opplysninger som lå i nettleseren, flyttes til kontoen av seg selv ved neste innlogging.
 - Mobilnummer og etternavn skal aldri inn i `profil`, for den kan de andre i huset lese.
