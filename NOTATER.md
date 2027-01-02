@@ -187,7 +187,17 @@ Prosjekteier ba om en ikonpakke for rom og lagringsplasser, et utvalg av esketyp
   - Linsa er bedt om aldri å gjette merke ut fra formen alene.
 - Ikke målt ennå: hvor godt linsa kjenner igjen bestikk og glass på ekte bilder.
 
-**Kostnadsmodul: fjerne bakgrunnen.** Krever en egen bildemodell på flere MB, eller en betalt tjeneste. Settes ikke i gang før prosjekteieren har godkjent kostnaden.
+**Fjerne bakgrunnen:** løst gratis på enheten for de fleste faste gjenstander, se «Produktbilde» under. En egen bildemodell på flere MB eller en betalt tjeneste er fortsatt en kostnadsmodul, og settes ikke i gang før prosjekteieren har godkjent kostnaden.
+
+## Produktbilde av hver ting fra Nisselinsa (laget 2027-01-02)
+
+- Når linsa finner en ting, klipper appen den ut av bildet og setter den på en lys bakgrunn med skygge (`js/produktbilde.js`). Alt skjer på enheten, uten KI-tjeneste og uten kostnad.
+- Ingenting tegnes eller diktes opp. Pikslene er brukerens egne, bare lyset er justert.
+- Utklippet bruker to fargemodeller og en minste-kutt langs kantene (som GrabCut). Glass, duker, ting som er kuttet av bildekanten og utklipp som ser utrygge ut, får en hvit ramme i stedet.
+- **Produktbilde** på kortet og **Vis bildet** i skjemaet bytter til eget bilde. Tingen har feltene `pb` (bildet) og `pbv` (vises).
+- Opplastede bilder leses på nytt i inntil 3200 piksler, så små ting blir skarpere.
+- **Rettet samtidig:** linsa svarte av og til med piksler i stedet for 0–1000, og da viste utsnittet feil sted. Nå ber teksten om riktig skala, og svar med tall over 1000 regnes om. Ligger alle tingene til venstre i et bilde, kan et pikselsvar fortsatt slippe gjennom.
+- Bilder som var lagret fra før, får ikke produktbilde.
 
 ## Bedre gjenkjenning i Nisselinsa (laget 2026-12-30)
 

@@ -580,3 +580,8 @@ Ikoner, farger og Tommy-positurer fra merkevarepakken er bygget inn. Den automat
 - ✅ **Søster og Bror:** de seks flisene på forsiden er nå flate ikoner i stedet for 3D-bilder. I nattmodus står de på en lys plate, slik at den mørke konturen synes.
 - ⏳ **Alle:** femsekunderstesten med ekte mennesker gjenstår (plan fra Gemini, fase 4): vis ikonene uten tekst i fem sekunder og tell riktige svar før og etter. Den testen kan ikke profilene gjøre for oss.
 - ⏳ **Bestemor og Bestefar:** den knuste kula (Handlelista) kan ligne en stoppeklokke ved 24–48 px. Venter på rettet ikon fra ChatGPT.
+
+### Produktbilde fra Nisselinsa – 2027-01-02
+- ✅ **Søster:** ser produktbildet på kortet med en gang, og bytter til sitt eget bilde med ett trykk.
+- ⏳ **Alle:** må prøves med ekte bilder på telefon. Testen bruker et tegnet rom.
+- ⏳ **Søster (liten iPhone, 320×568):** topplinja i linsa dekker øvre halvdel av «1 forslag», «Finn flere» og «Legg til» i bildestripa. «Se over» virker. Feilen er eldre enn produktbildene, og er ikke rettet.
