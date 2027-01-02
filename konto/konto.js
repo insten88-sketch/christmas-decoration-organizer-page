@@ -280,7 +280,7 @@ function sky(hjemId,uid){
   const si=c=>{if(ko[c])return;ko[c]=1;setTimeout(()=>{ko[c]=0;const s={metadata:{fromCache:false},docs:[...M[c]].map(([id,d])=>({id,data:()=>d}))};subs[c]?.forEach(f=>f(s))})};
   async function lenker(m){
     if(Date.now()-signert>432e5){urls.clear();signert=Date.now()}
-    const n=[...m.values()].flatMap(d=>[d.photo,d.alt]).filter(p=>p&&!urls.has(p)); // alt = originalen før bildeforbedring
+    const n=[...m.values()].flatMap(d=>[d.photo,d.alt,d.pb]).filter(p=>p&&!urls.has(p)); // alt = originalen før bildeforbedring
     for(let i=0;i<n.length;i+=200){const{data}=await sb.storage.from('bilder').createSignedUrls(n.slice(i,i+200).map(p=>hjemId+'/'+p),86400);data?.forEach(x=>{if(x.signedUrl)urls.set(x.path.split('/')[1],x.signedUrl)})}
   }
   async function hent(c){

@@ -36,13 +36,13 @@ const IN={Spisestue:'i spisestua',Barnerom:'på barnerommet',Kontor:'på kontore
 const chain={};
 function write(c,id,o){
   const old=D[c].get(id),k=c+'/'+id;o?D[c].set(id,{...o,id}):D[c].delete(id);
-  const keep=new Set([o?.photo,o?.alt].filter(Boolean));for(const p of[old?.photo,old?.alt])if(p&&!keep.has(p))gone.push(p); // originalen (alt) beholdes så lenge tingen har den
+  const keep=new Set([o?.photo,o?.alt,o?.pb].filter(Boolean));for(const p of[old?.photo,old?.alt,old?.pb])if(p&&!keep.has(p))gone.push(p); // originalen (alt) beholdes så lenge tingen har den
   if(db){const{id:_,...body}=o||{};chain[k]=(chain[k]||Promise.resolve()).then(()=>o?db.doc(k).set(body):db.doc(k).delete()).catch(()=>{old?D[c].set(id,old):D[c].delete(id);draw();toast('Endringen ble ikke lagret. Prøv igjen.')})}
   return[c,id,old];
 }
 // Bilder slettes først når angrefristen er ute og ingen pynt bruker dem.
 let gone=[];const assetsP=(async()=>{try{return await window.claude?.use('assets')||null}catch{return null}})();
-async function sweep(ids){if(!ids.length)return;const a=await assetsP;for(const p of ids)if(a&&!vals('items').some(i=>i.photo===p))a.delete(p).catch(()=>{})}
+async function sweep(ids){if(!ids.length)return;const a=await assetsP;for(const p of ids)if(a&&!vals('items').some(i=>i.photo===p||i.alt===p||i.pb===p))a.delete(p).catch(()=>{})}
 function act(ch,text){const g=gone;gone=[];const u=ch.map(x=>write(...x));draw();toast(text,u);sweep(g)}
 function toast(t,u){undo=u;(document.querySelector('dialog[open]')||document.body).append($('toast'));$('toast').hidden=false;$('toast').firstChild.textContent=t;$('toast').lastChild.hidden=!u;clearTimeout(tt);tt=setTimeout(()=>{$('toast').hidden=true;undo=null;sweep(gone);gone=[]},7000)}
 $('toast').lastChild.onclick=()=>{undo?.reverse().forEach(x=>write(...x));$('toast').hidden=true;clearTimeout(tt);line='Angret. Ingen så noe.';draw();sweep(gone);gone=[]};
@@ -323,7 +323,7 @@ function find(list,rect){
   else line=one([`Der var den! ${l} skal ${IN[roomOf(i)]}.`,'Funnet! Nissenese, det der.',`${of('in').length} igjen i eskene.`]);
   draw();
 }
-const pend=new Map,local=new Map,src=i=>pend.get(i.id)||local.get(i.photo)||(/^[\w-]{8,64}$/.test(i.photo||'')?'/_blob/'+i.photo:''),thumb=i=>src(i)?`<img class="th" src="${esc(src(i))}" alt="">`:'';
+const pend=new Map,local=new Map,visId=i=>i.pbv&&i.pb?i.pb:i.photo,src=i=>pend.get(i.id)||local.get(visId(i))||(/^[\w-]{8,64}$/.test(visId(i)||'')?'/_blob/'+visId(i):''),thumb=i=>src(i)?`<img class="th" src="${esc(src(i))}" alt="">`:'';
 // Handlelista: alt som er ødelagt eller etterlyst, pluss det dere skriver inn selv
 const HP=['Batterier','Lyspærer','Skjøteledning til ute','Pyntekroker','Nye esker','Tusj og teip'],bad=i=>i.broken?' <span class="bad">Ødelagt</span>':i.fix?' <span class="bad">Reparasjon</span>':'';
 const need=()=>items().filter(i=>(i.broken||i.lost||i.fix)&&!i.skip),extra=()=>vals('shop').sort((a,b)=>cmp(a.text,b.text));
@@ -443,7 +443,8 @@ const framme=(name,rm,note='')=>{act([['items',uid(),{name,room:rm,kat:guess(nam
 $('fa').onsubmit=e=>{e.preventDefault();const n=$('a-name').value.trim();if(!n||!ready)return;$('a-name').value='';framme(n,$('a-room').value,$('a-note').value.trim());$('a-note').value='';$('a-name').focus()};
 $('addnew').onclick=()=>{if(ready)dlg('add')};$('wipe').onclick=()=>dlg('wipe');
 function pic(o){const u=src(o);$('i-img').hidden=$('i-nop').hidden=!u;if(u)$('i-img').src=u;else $('i-img').removeAttribute('src');$('i-pht').textContent=u?'Nytt bilde':'Legg til bilde';
-  const b=$('i-bf'),t=$('i-bft');b.hidden=!u||pend.has(o.id);b.disabled=false;b.textContent=o.alt?(o.bf?'Vis originalen':'Vis forbedret'):'Forbedre bildet';b.setAttribute('aria-pressed',!!(o.alt&&o.bf));
+  const b=$('i-bf'),t=$('i-bft'),p=$('i-pb');p.hidden=!u||!o.pb||pend.has(o.id);p.textContent=o.pbv?'Vis bildet':'Vis produktbildet';p.setAttribute('aria-pressed',!!o.pbv);b.hidden=!u||pend.has(o.id)||!!(o.pb&&o.pbv);b.disabled=false;b.textContent=o.alt?(o.bf?'Vis originalen':'Vis forbedret'):'Forbedre bildet';b.setAttribute('aria-pressed',!!(o.alt&&o.bf));
+  if(u&&o.pb&&o.pbv){t.hidden=false;t.textContent='Produktbildet er klippet ut av ditt eget bilde. Bildet er tatt vare på.';return}
   t.hidden=!u||!o.alt;t.textContent=!o.alt?'':o.bf?`${hvaTekst(o.bfh)} Originalen er tatt vare på.`:'Dette er originalen. Det forbedrede bildet er tatt vare på.'}
 const hvaTekst=h=>{const l=(Array.isArray(h)&&h.length?h:['lyset','skarpheten']).slice(0,4),t=l.length>1?l.slice(0,-1).join(', ')+' og '+l.at(-1):l[0];return t[0].toUpperCase()+t.slice(1)+' er justert.'};
 // Bytt mellom forbedret bilde og original, eller forbedre et bilde som ble lagret før bildeforbedringen kom
@@ -454,8 +455,9 @@ async function fiksGammelt(id){const o=D.items.get(id),u=o&&src(o);if(!u)return;
     local.set(r.id,fx.c.toDataURL('image/jpeg',.7));local.set(i.photo,local.get(i.photo)||u);act([['items',id,{...i,photo:r.id,alt:i.photo,bf:true,bfh:fx.hva}]],'Bildet er forbedret');
   }catch{toast('Bildet kunne ikke forbedres nå. Prøv igjen senere.')}if(edit?.id===id&&edit.kind==='item')pic(D.items.get(id))}
 $('i-bf').onclick=()=>{const o=D.items.get(edit?.id);if(!o)return;if(!o.alt)return fiksGammelt(o.id);act([['items',o.id,{...o,photo:o.alt,alt:o.photo,bf:!o.bf}]],o.bf?'Originalbildet vises':'Det forbedrede bildet vises');pic(D.items.get(o.id))};
+$('i-pb').onclick=()=>{const o=D.items.get(edit?.id);if(!o?.pb)return;act([['items',o.id,{...o,pbv:!o.pbv}]],o.pbv?'Bildet vises':'Produktbildet vises');pic(D.items.get(o.id))};
 const close=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{edit=null;document.body.append($('toast'))});
-$('i-nop').onclick=()=>{const o=D.items.get(edit?.id);if(!o)return;const n={...o,photo:''};delete n.alt;delete n.bf;delete n.bfh;act([['items',o.id,n]],'Bildet er tatt bort');pic(D.items.get(o.id))};
+$('i-nop').onclick=()=>{const o=D.items.get(edit?.id);if(!o)return;const n={...o,photo:''};for(const k of['alt','bf','bfh','pb','pbv'])delete n[k];act([['items',o.id,n]],'Bildet er tatt bort');pic(D.items.get(o.id))};
 $('i-file').onchange=async e=>{const f=e.target.files[0],id=edit?.id;e.target.value='';if(!f||!id)return;try{await savePhoto(id,cut(await load(f),null))}catch{toast('Bildet kunne ikke leses. Bruk JPG eller PNG.')}};
 document.addEventListener('error',e=>{if(e.target.matches?.('.th,.card img'))e.target.style.visibility='hidden'},true);
 // ---- Nisselinsa: bilde -> Claude foreslår -> du godkjenner -> album
@@ -463,7 +465,7 @@ const sampleP=(async()=>{try{return await window.claude?.use('sample')||null}cat
 let jobs=[],cands=[],busy=0,stream=null,blind='',dest='hus',solo=true,idx=0;
 const SS={get:k=>{try{return sessionStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch{}}};
 const canvas=(s,x,y,w,h,max)=>{const k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(s,x,y,w,h,0,0,c.width,c.height);return c};
-const load=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image;i.onload=()=>{const c=canvas(i,0,0,i.naturalWidth,i.naturalHeight,1400);URL.revokeObjectURL(u);ok(c)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('decode'))};i.src=u});
+const load=(f,mx=1400)=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image;i.onload=()=>{const c=canvas(i,0,0,i.naturalWidth,i.naturalHeight,mx);URL.revokeObjectURL(u);ok(c)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('decode'))};i.src=u});
 const blobOf=(c,q)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('blob')),'image/jpeg',q));
 function cut(c,b){ // utsnitt med litt luft rundt, gjort kvadratisk der bildet tillater det
   if(!b)return canvas(c,0,0,c.width,c.height,720);
@@ -472,16 +474,19 @@ function cut(c,b){ // utsnitt med litt luft rundt, gjort kvadratisk der bildet t
 }
 // Bildet forbedres før det lagres (bildefiks.js). Originalen lagres også, så dere kan bytte tilbake.
 const opp=async(a,b)=>{try{return await a.upload(b)}catch(e){if(e?.code!=='store_unavailable')throw e;await new Promise(f=>setTimeout(f,1500));return a.upload(b)}};
-async function savePhoto(id,c){
+// pbP: produktbildet fra linsa (produktbilde.js), som et løfte siden det kan være underveis når tingen godkjennes
+async function savePhoto(id,c,pbP){
   const name=D.items.get(id)?.name||'pynten',no=t=>{pend.delete(id);draw();toast(t)};
   await new Promise(f=>setTimeout(f));const fx=bildeFiks(c),v=fx.c;
   pend.set(id,v.toDataURL('image/jpeg',.7));draw();if(edit?.id===id&&edit.kind==='item')pic(D.items.get(id));
+  const pb=pbP?await pbP:null;if(pb&&pend.has(id)){pend.set(id,pb.toDataURL('image/jpeg',.8));draw()}
   const a=await assetsP;if(!a)return no(`${name} er lagret, men uten bilde. Bilder kan bare lagres av dem som har redigeringstilgang.`);
   try{
     const r=await opp(a,await blobOf(v,.82));let r0=null;if(fx.endret)try{r0=await opp(a,await blobOf(c,.82))}catch{}
-    const i=D.items.get(id);if(!i){pend.delete(id);a.delete(r.id).catch(()=>{});if(r0)a.delete(r0.id).catch(()=>{});return}
-    local.set(r.id,pend.get(id));if(r0)local.set(r0.id,c.toDataURL('image/jpeg',.7));pend.delete(id);
-    const o={...i,photo:r.id};delete o.alt;delete o.bf;delete o.bfh;if(r0)Object.assign(o,{alt:r0.id,bf:true,bfh:fx.hva});write('items',id,o);draw();if(edit?.id===id&&edit.kind==='item')pic(D.items.get(id));
+    let r1=null;if(pb)try{r1=await opp(a,await blobOf(pb,.85))}catch{}
+    const i=D.items.get(id);if(!i){pend.delete(id);a.delete(r.id).catch(()=>{});if(r0)a.delete(r0.id).catch(()=>{});if(r1)a.delete(r1.id).catch(()=>{});return}
+    local.set(r.id,v.toDataURL('image/jpeg',.7));if(r1)local.set(r1.id,pend.get(id));if(r0)local.set(r0.id,c.toDataURL('image/jpeg',.7));pend.delete(id);
+    const o={...i,photo:r.id};for(const k of['alt','bf','bfh','pb','pbv'])delete o[k];if(r0)Object.assign(o,{alt:r0.id,bf:true,bfh:fx.hva});if(r1)Object.assign(o,{pb:r1.id,pbv:true});write('items',id,o);draw();if(edit?.id===id&&edit.kind==='item')pic(D.items.get(id));
   }catch(e){no(e?.code==='quota_or_state'?`Bildelageret er fullt. ${name} er lagret uten bilde.`:`Bildet av ${name} ble ikke lagret. Åpne pynten og prøv igjen.`)}
 }
 const PROMPT=(n=1,utenom=null)=>`Du hjelper en familie med å registrere julepynten sin. ${n>1?`Du får ${n} bilder fra en kort video der kameraet sveiper over pynten. Samme gjenstand synes ofte i flere bilder: ta den med bare én gang. Se på bildene og finn`:'Se på bildet og finn'} hver ting som er, eller kan brukes som, julepynt: juletre, nisser, stjerner, kuler, kranser, lys, staker, lyslenker, bordpynt, duker, figurer, krybber og lignende. Ta også med det som hører til julebordet: bestikk, selskapsglass, servise, fat, duker og løpere.
@@ -507,7 +512,7 @@ ${n>1?'Svar med bare et JSON-objekt: {"pynt": liste av objekter med feltene unde
 "materiale": ett ord som glass, porselen, sølv, tre, filt, keramikk, metall, plast, stoff eller papir, eller null hvis du er usikker
 "serie": navnet på serien eller samlingen tingen hører til, gjerne ett fra lista over serier under, ellers null
 "serie_sikker": true bare hvis merke, stempel eller mønster tydelig viser serien. Gjett aldri merke ut fra formen alene.
-${n>1?`"bilde": nummeret (1 til ${n}) på bildet der tingen synes best\n`:''}"ramme": [venstre, topp, høyre, bunn] rundt tingen${n>1?' i det bildet':''}, 0 til 1000 av bildets bredde og høyde
+${n>1?`"bilde": nummeret (1 til ${n}) på bildet der tingen synes best\n`:''}"ramme": [venstre, topp, høyre, bunn] rundt tingen${n>1?' i det bildet':''}, 0 til 1000 av bildets bredde og høyde (ikke piksler: høyre kant er 1000 og bunnen er 1000, uansett hvor stort bildet er)
 "sikker": true eller false
 "alternativer": høyst 3 andre navn tingen kan ha når du ikke er sikker, ellers []
 "samme": navnet fra lista under hvis dette tydelig er samme gjenstand, ellers null
@@ -542,33 +547,45 @@ function propose(j,x){
   c.alts=[...new Set([c.hus,...(Array.isArray(x.alternativer)?x.alternativer:[]).filter(v=>typeof v==='string').map(v=>v.trim().slice(0,100))])].filter(v=>v&&nk(v)!==nk(nm)).filter((v,i,a)=>a.findIndex(w=>nk(w)===nk(v))===i).slice(0,3);j.navn=[...(j.navn||[]),nm].filter(Boolean);
   c.cv=(j.cvs&&j.cvs[Math.max(1,Math.min(j.cvs.length,Math.round(+x.bilde)||1))-1])||j.cv;cands.push(c);j.left++;card(c);
 }
+// Produktbildene lages ett og ett i bakgrunnen, så lista kan brukes med en gang
+let pbKo=Promise.resolve(),pbStor={};
+// Opplastede bilder leses på nytt i høyere oppløsning, så små ting blir skarpere. Bare ett stort bilde holdes i minnet om gangen.
+async function pbKilde(c){const f=!c.j.cvs&&c.j.fil;if(!f)return c.cv;if(pbStor.f!==f)pbStor={f,c:await load(f,3200).catch(()=>c.cv)};return pbStor.c}
+function lagPb(c){if(!c.box||typeof produktBilde!=='function')return;c.pbOn=true;c.pbP=pbKo=pbKo.then(()=>new Promise(f=>setTimeout(f,30))).then(async()=>{if(c.bort)return null;try{c.pb=produktBilde(await pbKilde(c),c.box,c.name).c}catch{c.pbOn=false}visKort(c);return c.pb||null});const k=pbKo;k.then(()=>{if(pbKo===k)pbStor={}})}
+function visKort(c){const e=$('c-'+c.id);if(!e)return;const p=e.querySelector('[data-pb]');if(p){p.hidden=!c.pb;p.classList.toggle('on',!!c.pbOn);p.setAttribute('aria-pressed',!!c.pbOn)}
+  e.querySelector('.cr img').src=(c.pbOn&&c.pb||cut(c.cv,c.full?null:c.box)).toDataURL('image/jpeg',.8)}
 function card(c){
   const e=document.createElement('div'),s=D.items.get(c.same);e.className='cand';e.id='c-'+c.id;
-  e.innerHTML=`<button class="cr" data-hel="${c.id}" aria-label="Bytt mellom utsnitt og helt bilde"><img alt=""></button><div><input data-f="name" value="${esc(c.name)}" placeholder="Hva er dette?" aria-label="Navn" maxlength="100" required>${c.alts?.length?`<div class="calt" role="group" aria-label="Kan også være"><span>Usikker? Velg det som stemmer, eller skriv selv:</span>${[c.orig,...c.alts].map(v=>`<button type="button" data-alt="${c.id}" data-v="${esc(v)}" aria-pressed="${nk(v)===nk(c.name)}"${v===c.hus?' class="hus"':''}>${esc(v)}</button>`).join('')}</div>`:''}<select data-f="kat" aria-label="Kategori">${KAT.map(k=>`<option value="${k[0]}"${k[0]===c.kat?' selected':''}>${k[2]}</option>`).join('')}</select><div class="two"><select data-f="room" aria-label="Rom">${ROOMS.map(r=>`<option${r===c.room?' selected':''}>${r}</option>`).join('')}</select><input data-f="qty" type="number" min="1" max="999" inputmode="numeric" value="${c.qty}" aria-label="Antall"></div><p>${esc([c.sure?'':'Usikker, sjekk navnet.',c.note&&c.note+'.',s?`Ligner på ${s.name}, som dere har fra før.`:''].filter(Boolean).join(' '))}</p>${c.ser?`<button type="button" class="cser${c.serOn?' on':''}" data-cser="${c.id}" aria-pressed="${c.serOn}">Serie: ${esc(c.ser)}${c.serOk?'':' (usikker)'}</button>`:''}</div><div class="cflag"><button type="button" data-mark="${c.id}" class="mk on" aria-pressed="true">Ta med</button><button type="button" data-brk="${c.id}" aria-pressed="false">${UIK('knust')} Ødelagt</button><button type="button" data-fix="${c.id}" aria-pressed="false">${UIK('reparer')} Reparasjon</button></div><div class="acts">${s?`<button class="go" data-samme="${c.id}">Samme, bruk bildet</button><button data-ok="${c.id}">Ny pynt</button>`:`<button class="go" data-ok="${c.id}">Godkjenn</button>`}<button data-nei="${c.id}">Nei takk</button></div>`;
+  e.innerHTML=`<div class="crv"><button class="cr" data-hel="${c.id}" aria-label="Bytt mellom utsnitt og helt bilde"><img alt=""></button><button type="button" class="pbk" data-pb="${c.id}" aria-pressed="false" hidden>Produktbilde</button></div><div><input data-f="name" value="${esc(c.name)}" placeholder="Hva er dette?" aria-label="Navn" maxlength="100" required>${c.alts?.length?`<div class="calt" role="group" aria-label="Kan også være"><span>Usikker? Velg det som stemmer, eller skriv selv:</span>${[c.orig,...c.alts].map(v=>`<button type="button" data-alt="${c.id}" data-v="${esc(v)}" aria-pressed="${nk(v)===nk(c.name)}"${v===c.hus?' class="hus"':''}>${esc(v)}</button>`).join('')}</div>`:''}<select data-f="kat" aria-label="Kategori">${KAT.map(k=>`<option value="${k[0]}"${k[0]===c.kat?' selected':''}>${k[2]}</option>`).join('')}</select><div class="two"><select data-f="room" aria-label="Rom">${ROOMS.map(r=>`<option${r===c.room?' selected':''}>${r}</option>`).join('')}</select><input data-f="qty" type="number" min="1" max="999" inputmode="numeric" value="${c.qty}" aria-label="Antall"></div><p>${esc([c.sure?'':'Usikker, sjekk navnet.',c.note&&c.note+'.',s?`Ligner på ${s.name}, som dere har fra før.`:''].filter(Boolean).join(' '))}</p>${c.ser?`<button type="button" class="cser${c.serOn?' on':''}" data-cser="${c.id}" aria-pressed="${c.serOn}">Serie: ${esc(c.ser)}${c.serOk?'':' (usikker)'}</button>`:''}</div><div class="cflag"><button type="button" data-mark="${c.id}" class="mk on" aria-pressed="true">Ta med</button><button type="button" data-brk="${c.id}" aria-pressed="false">${UIK('knust')} Ødelagt</button><button type="button" data-fix="${c.id}" aria-pressed="false">${UIK('reparer')} Reparasjon</button></div><div class="acts">${s?`<button class="go" data-samme="${c.id}">Samme, bruk bildet</button><button data-ok="${c.id}">Ny pynt</button>`:`<button class="go" data-ok="${c.id}">Godkjenn</button>`}<button data-nei="${c.id}">Nei takk</button></div>`;
   e.querySelector('img').src=cut(c.cv,c.full?null:c.box).toDataURL('image/jpeg',.7);
   e.oninput=v=>{const f=v.target.dataset.f;if(!f)return;c[f]=v.target.value;if(f==='name')e.querySelectorAll('[data-alt]').forEach(b=>b.setAttribute('aria-pressed',nk(b.dataset.v)===nk(c.name)));if(f==='kat')c.fri=false;if(c.fri&&f!=='qty'){c.kat=guess(c.name,c.room);e.querySelector('[data-f=kat]').value=c.kat}};
-  $('tray').append(e);tray();
+  $('tray').append(e);tray();lagPb(c);
 }
 function tray(){$('nocand')?.remove();if(!cands.length)$('tray').insertAdjacentHTML('beforeend',`<div class="wait" id="nocand">${busy?'Nissen pusser brillene og ser etter …':'Ta et bilde først. Forslagene kommer hit ett og ett, og bare det du godkjenner, blir lagret.'}</div>`);
   const n=cands.length,mk=cands.filter(c=>c.keep).length;$('see').hidden=!n;$('see').textContent=`Se over ${n}`;$('lagre').hidden=!n;$('lagre').textContent=`Godkjenn (${mk})`;$('left').textContent='';if(idx>=n)idx=Math.max(0,n-1);if(!n)$('lens').classList.remove('apv');showCard();draw()}
 function showCard(){const T=$('tray');T.classList.toggle('one',solo);cands.forEach((c,i)=>$('c-'+c.id)?.classList.toggle('now',i===idx));const n=cands.length;$('navf').hidden=!n||!solo||n<2;$('counter').textContent=n?`${idx+1} av ${n}`:'';$('prevc').disabled=idx<=0;$('nextc').disabled=idx>=n-1;$('listtog').hidden=n<2;$('listtog').textContent=solo?'Vis alle':'Vis ett om gangen'}
 function drop(c){cands=cands.filter(x=>x!==c);$('c-'+c.id)?.remove();if(!--c.j.left&&c.j.s==='ferdig'){jobs=jobs.filter(j=>j!==c.j);film()}tray()}
 function film(){$('film').innerHTML=jobs.map(j=>`<div class="${j.s}">${j.s==='ferdig'?`<button class="vis" data-vis="${j.id}"><img src="${j.t}" alt="">${j.cvs?`Autoskann: ${j.n} funn`:`${j.n} forslag`}</button>${blind||j.tom?'':`<button class="mer" data-flere="${j.id}">Finn flere</button>`}<button class="mer" data-selv="${j.id}">+ Legg til</button>`:`<img src="${j.t}" alt="">${j.s==='vent'?'I kø':j.s==='ser'?(j.flere?'Ser etter flere …':'Ser etter …'):esc(j.msg)}${j.s==='feil'?`<button data-igjen="${j.id}">Prøv igjen</button>`:''}${j.s==='feil'||j.s==='ingen'?`<button data-selv="${j.id}">Skriv selv</button>`:''}`}</div>`).join('')}
-function add(cv){jobs.push({id:uid(),cv,t:canvas(cv,0,0,cv.width,cv.height,200).toDataURL('image/jpeg',.7),s:'vent',left:0,n:0});film();next()}
+function add(cv,fil){jobs.push({id:uid(),cv,fil,t:canvas(cv,0,0,cv.width,cv.height,200).toDataURL('image/jpeg',.7),s:'vent',left:0,n:0});film();next()}
 function next(){for(const j of jobs)if(busy<2&&j.s==='vent')look(j)}
+// Bildet sendes i en størrelse modellen ser uendret. Da kjenner vi skalaen hvis svaret likevel kommer i piksler.
+const sendt=c=>{const a=c.width*c.height,l=Math.max(c.width,c.height);return a>1.15e6?canvas(c,0,0,c.width,c.height,Math.floor(l*Math.sqrt(1.15e6/a))):c};
+// Av og til svarer linsa med piksler i stedet for 0–1000. Da går noen av tallene over 1000, og hele svaret regnes om.
+function rammer(j,l,c){const gyldig=x=>Array.isArray(x?.ramme)&&x.ramme.length===4;if(l.some(x=>gyldig(x)&&x.ramme.some(v=>+v>1005)))j.px=true;
+  return j.px?l.map(x=>gyldig(x)?{...x,ramme:x.ramme.map((v,i)=>+v/(i%2?c.height:c.width)*1000)}:x):l}
 async function look(j){
   busy++;j.s='ser';film();tray();
   try{
     const sm=blind?null:await sampleP,lim=sm&&await sm.limits().catch(()=>null);
     if(!lim?.images)throw{code:blind||'images_unavailable'};
     if(j.cvs){
-      const r=await sm.json(PROMPT(j.cvs.length,j.flere?j.navn||[]:null),{images:await Promise.all(j.cvs.map(c=>blobOf(c,.8)))}),ki=x=>{const i=KAT.findIndex(k=>nk(k[1])===nk(x?.kategori));return i<0?99:i};
-      const l=(Array.isArray(r?.pynt)?r.pynt:Array.isArray(r)?r:[]).slice(0,30).sort((a,b)=>ki(a)-ki(b)||String(a?.navn).localeCompare(String(b?.navn),'nb')),andre=(Array.isArray(r?.andre)?r.andre:[]).slice(0,8).map(x=>String(x).slice(0,40));
+      const sv=j.cvs.map(sendt),r=await sm.json(PROMPT(sv.length,j.flere?j.navn||[]:null),{images:await Promise.all(sv.map(c=>blobOf(c,.8)))}),ki=x=>{const i=KAT.findIndex(k=>nk(k[1])===nk(x?.kategori));return i<0?99:i};
+      const l=rammer(j,Array.isArray(r?.pynt)?r.pynt:Array.isArray(r)?r:[],sv[0]).slice(0,30).sort((a,b)=>ki(a)-ki(b)||String(a?.navn).localeCompare(String(b?.navn),'nb')),andre=(Array.isArray(r?.andre)?r.andre:[]).slice(0,8).map(x=>String(x).slice(0,40));
       if(j.flere){flereFerdig(j,l);return}
       j.n=l.length;if(l.length){j.s='ferdig';l.forEach(x=>propose(j,x));solo=false;idx=cands.findIndex(c=>c.j===j);$('lens').classList.add('apv')}else{j.s='ingen';j.msg='Fant ingen pynt'}
       toast(`Autoskann: ${l.length?`fant ${l.length} ${l.length===1?'ting':'ting'} som er julepynt`:'fant ingen julepynt'}.${andre.length?` Hoppet over: ${andre.join(', ')}.`:''}`);
     }else{
-    const r=await sm.json(PROMPT(1,j.flere?j.navn||[]:null),{images:await blobOf(j.cv,.85)}),l=(Array.isArray(r)?r:[]).slice(0,20);
+    const sv=sendt(j.cv),r=await sm.json(PROMPT(1,j.flere?j.navn||[]:null),{images:await blobOf(sv,.85)}),l=rammer(j,Array.isArray(r)?r:[],sv).slice(0,20);
     if(j.flere)flereFerdig(j,l);
     else{j.n=l.length;if(l.length){j.s='ferdig';l.forEach(x=>propose(j,x));if(l.length>1){solo=false;toast(`Fant ${l.length} ting i bildet. Trykk «${j.n} forslag» for å se lista.`)}}else{j.s='ingen';j.msg='Fant ingen pynt'}}}
   }catch(e){
@@ -579,7 +596,7 @@ async function look(j){
   }
   busy--;film();tray();next();
 }
-async function files(l){const f=[...l].slice(0,10);if(l.length>10)toast('Tar de ti første bildene. Last opp resten etterpå.');for(const x of f)try{add(await load(x))}catch{toast('Et bilde kunne ikke leses. Bruk JPG eller PNG.')}}
+async function files(l){const f=[...l].slice(0,10);if(l.length>10)toast('Tar de ti første bildene. Last opp resten etterpå.');for(const x of f)try{add(await load(x),x)}catch{toast('Et bilde kunne ikke leses. Bruk JPG eller PNG.')}}
 for(const i of['up1','up2'])$(i).onchange=async e=>{const l=[...e.target.files];e.target.value='';if(!l.length)return;if(lm==='les')try{readBox(await load(l[0]))}catch{rsay('Bildet kunne ikke leses. Bruk JPG eller PNG.')}else await files(l)};
 function camUI(){const on=!!stream;$('vid').hidden=$('liv').hidden=!on;$('idle').hidden=on;watch()}
 function camOff(){if(sk)skStopp();stream?.getTracks().forEach(t=>t.stop());stream=null;$('vid').srcObject=null;camUI()}
@@ -706,13 +723,14 @@ function godkjennMange(){
   if(keep.length){const ch=[];let box='';if(dest==='ny'){const n=newBox();ch.push(n);dest=cur=n[1]}if(dest!=='hus')box=dest;
     const sh=keep.map(c=>({id:uid(),shot:cut(c.cv,c.full?null:c.box),c}));
     sh.forEach(({id,c})=>ch.push(['items',id,{name:c.name.trim(),kat:c.kat,room:c.room,qty:Math.max(1,Math.min(999,Math.round(+c.qty)||1)),box,note:c.note,out:!box,lost:false,broken:!!c.broken,fix:!!c.fix,photo:'',...(c.ser&&c.serOn?{serier:[c.ser]}:{})}]));
-    obLaer(keep.map(c=>[c,c.name.trim()]));act(ch,`${keep.length} ting lagt i samlingen${skip?`, ${skip} hoppet over`:''}`);sh.forEach(({id,shot})=>savePhoto(id,shot));}
+    obLaer(keep.map(c=>[c,c.name.trim()]));act(ch,`${keep.length} ting lagt i samlingen${skip?`, ${skip} hoppet over`:''}`);sh.forEach(({id,shot,c})=>savePhoto(id,shot,c.pbOn&&c.pbP));}
+  cands.forEach(c=>{if(!keep.includes(c))c.bort=true});
   cands=[];jobs=[];$('tray').innerHTML='';film();$('lens').classList.remove('apv');$('lens').close();
   line=one(['Full fart i samlingen!','Det der var effektivt.','Nissen er imponert.']);draw();
 }
 $('lagre').onclick=godkjennMange;
 $('lens').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;const d=b.dataset,c=cands.find(x=>x.id===(d.ok||d.samme||d.nei||d.hel||d.mark||d.brk||d.fix||d.cser||d.alt)),j=jobs.find(x=>x.id===(d.igjen||d.selv||d.vis||d.flere));
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset,c=cands.find(x=>x.id===(d.ok||d.samme||d.nei||d.hel||d.mark||d.brk||d.fix||d.cser||d.alt||d.pb)),j=jobs.find(x=>x.id===(d.igjen||d.selv||d.vis||d.flere));
   if(d.alt){if(!c)return;const el=$('c-'+c.id),o=d.v===c.hus&&OB().ord.find(x=>nk(x.t)===nk(d.v));c.name=d.v;el.querySelector('[data-f=name]').value=d.v;
     if(o&&KAT.some(k=>k[0]===o.k)){c.kat=o.k;c.fri=false}else if(c.fri)c.kat=guess(c.name,c.room);el.querySelector('[data-f=kat]').value=c.kat;
     el.querySelectorAll('[data-alt]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
@@ -722,16 +740,17 @@ $('lens').addEventListener('click',e=>{
   if(d.mark||d.brk||d.fix){if(!c)return;const key=d.mark?'keep':d.brk?'broken':'fix';c[key]=!c[key];b.classList.toggle('on',c[key]);b.setAttribute('aria-pressed',c[key]);if((d.brk||d.fix)&&c[key]){const ob=$('c-'+c.id)?.querySelector(`[data-${d.brk?'fix':'brk'}]`);c[d.brk?'fix':'broken']=false;ob?.classList.remove('on');ob?.setAttribute('aria-pressed','false')}if(d.mark){$('c-'+c.id)?.classList.toggle('off',!c.keep);tray()}return}
   if(j){if(d.igjen){j.s='vent';film();next()}else{const w=j.s==='ferdig';j.s='ferdig';j.n=w?j.n+1:1;propose(j,{});idx=cands.length-1;$('lens').classList.add('apv');film();showCard();$('tray').querySelector('.cand.now [data-f=name]')?.focus()}return}
   if(!c)return;const el=$('c-'+c.id);
-  if(d.hel){if(c.box){c.full=!c.full;el.querySelector('img').src=cut(c.cv,c.full?null:c.box).toDataURL('image/jpeg',.7)}return}
-  if(d.nei)return drop(c);
+  if(d.pb){c.pbOn=!c.pbOn;visKort(c);return}
+  if(d.hel){if(c.box){if(c.pbOn&&c.pb)c.pbOn=false;else c.full=!c.full;visKort(c)}return}
+  if(d.nei){c.bort=true;return drop(c)}
   const shot=cut(c.cv,c.full?null:c.box);
-  if(d.samme){const i=D.items.get(c.same);drop(c);if(i){savePhoto(i.id,shot);toast(i.name+' har fått bilde')}return}
+  if(d.samme){const i=D.items.get(c.same);drop(c);if(i){savePhoto(i.id,shot,c.pbOn&&c.pbP);toast(i.name+' har fått bilde')}return}
   const inp=el.querySelector('[data-f=name]'),name=c.name.trim();if(!name){inp.focus();inp.reportValidity();return}
   const ch=[],id=uid();let box='';
   if(dest==='ny'){const n=newBox();ch.push(n);dest=cur=n[1]}
   if(dest!=='hus')box=dest;
   ch.push(['items',id,{name,kat:c.kat,room:c.room,qty:Math.max(1,Math.min(999,Math.round(+c.qty)||1)),box,note:c.note,out:!box,lost:false,broken:!!c.broken,fix:!!c.fix,photo:'',...(c.ser&&c.serOn?{serier:[c.ser]}:{})}]);
-  const r=b.getBoundingClientRect();obLaer([[c,name]]);drop(c);act(ch,`${name} er i samlingen`);savePhoto(id,shot);fly(r,$('lclose'),name);
+  const r=b.getBoundingClientRect();obLaer([[c,name]]);drop(c);act(ch,`${name} er i samlingen`);savePhoto(id,shot,c.pbOn&&c.pbP);fly(r,$('lclose'),name);
   line=one([`${name} er med i samlingen!`,'Et riktig blinkskudd.','Den kler kamera.']);draw();
 });
 $('fi').onsubmit=e=>{e.preventDefault();serLegg();const o=D.items.get(edit?.id),name=$('i-name').value.trim();if(!o||!name)return;act([['items',o.id,{...o,name,serier:serAv(),kat:$('i-kat').value,room:$('i-room').value,qty:Math.max(1,+$('i-qty').value||1),note:$('i-note').value.trim(),broken:$('i-bad').checked,fix:$('i-fix').checked,skip:($('i-bad').checked&&!o.broken)||($('i-fix').checked&&!o.fix)?false:!!o.skip}]],($('i-bad').checked&&!o.broken)||($('i-fix').checked&&!o.fix)?name+' er satt på handlelista':name+' er lagret');close()};
@@ -900,6 +919,7 @@ const HJELP=[
 ['serie','Hvordan merker jeg en serie eller samling?','Åpne tingen i <b>Samlingen</b>, og skriv serien under <b>Serie eller samling</b>, for eksempel Hardanger bestikk eller selskapsglass. Øverst i Samlingen kan du så vise bare den serien.'],
 ['flereting','Kan linsa finne flere ting i ett bilde?','Ja. Linsa finner opptil 20 ting i ett bilde, også bestikk, glass og servise til julebordet, og lager en liste der du retter hver ting før du godkjenner. Har den glemt noe, trykk <b>Finn flere</b>. Foreslår den en serie, står den på kortet. Står det «usikker», er serien ikke valgt: trykk på den hvis den stemmer.'],
 ['ordbok','Hvordan lærer linsa hva vi kaller tingene?','Når du retter navnet på et funn før du godkjenner, husker appen det i <b>Linsas ordbok</b> (Meny → Pynt). Neste gang får linsa vite hva dere kaller tingen. Er linsa usikker, får du et par forslag å trykke på. I ordboka ser du også hvor ofte linsa treffer, og du kan fjerne ord som er feil.'],
+['produktbilde','Hva er produktbilde?','Når linsa finner en ting, klipper appen den ut av bildet ditt og setter den på en lys bakgrunn. Ingenting tegnes eller diktes opp, så skader og riper synes fortsatt. Glass, duker og ting som er vanskelige å klippe ut, får en hvit ramme i stedet. Trykk <b>Produktbilde</b> på kortet, eller <b>Vis bildet</b> når du åpner tingen, for å bytte til ditt eget bilde.'],
 ['bildefiks','Hvorfor ser bildet annerledes ut enn det jeg tok?','Når et bilde lagres, retter appen lyset, fargene og skarpheten litt. Selve pynten endres ikke, så skader og riper synes fortsatt. Originalen tas vare på: åpne tingen og trykk <b>Vis originalen</b>.'],
 ['esketype','Kan jeg skrive hva slags eske det er?','Ja. Når du merker eller endrer en eske, velger du plastboks, pappeske, rulleboks under senga, kurv eller egen emballasje. Velg en størrelse, eller skriv målene selv. Appen regner ut hvor mange liter eska tar.'],
 ['lagres','Hvor lagres pynten?','Pynten lagres i Claude, sammen med denne siden.']];

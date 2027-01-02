@@ -286,6 +286,14 @@ await køyr(Pr('soster'),async({app,sveip,mål,sjå})=>{const p=await app();awai
  const c=await p.evaluate(()=>document.getElementById('jk-tittel').textContent);await mål(p,'sveip-jukeboks');const n=sjå(a!==c,'neste song med eitt sveip: '+a+' → '+c);
  return n},'Neste julesong med sveip');
 
+await køyr(Pr('soster'),async({app,tap,mål,sjå})=>{const p=await app();await tap(p,'#nav [data-go=pakk]','Pakk ned');await tap(p,'#oldbox','Registrer det som ligger i en eske');
+ const jpg=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=1600;c.height=1200;const x=c.getContext('2d');x.fillStyle='#9a8f78';x.fillRect(0,0,1600,1200);x.fillStyle='#b01c22';x.beginPath();x.moveTo(320,300);x.lineTo(460,800);x.lineTo(180,800);x.fill();return c.toDataURL('image/jpeg',.9).split(',')[1]});
+ await p.evaluate(a=>{window.ans=a},[{navn:'Rød nisse',kategori:'NISSE',rom:'Stue',antall:1,kjennetegn:'rød',ramme:[106,240,294,675],sikker:true,samme:null}]);
+ await p.setInputFiles('#up1',{name:'rom.jpg',mimeType:'image/jpeg',buffer:Buffer.from(jpg,'base64')});await p.waitForSelector('.cand [data-pb]:not([hidden])',{state:'attached',timeout:12000}).catch(()=>{});
+ await tap(p,'#see','Sjå over 1');await mål(p,'produktbilde');const k=await p.evaluate(()=>{const b=document.querySelector('.cand [data-pb]');return b?{t:b.textContent,p:b.getAttribute('aria-pressed')}:{}});const a=sjå(k.t==='Produktbilete'&&k.p==='true','ho ser produktbiletet på kortet, og knappen står på nynorsk');
+ await tap(p,'.cand [data-pb]','Byt til eige bilete');const s=sjå(await p.evaluate(()=>document.querySelector('.cand [data-pb]').getAttribute('aria-pressed')==='false'),'eitt trykk byter til hennar eige bilete');
+ return a&&s},'Sjå produktbiletet og byt til eige bilete');
+
 fs.writeFileSync(UT+'resultat.json',JSON.stringify(R,null,1));
 for(const r of R){console.log('\n'+r.navn+' – '+r.oppgåve+' ('+r.steg.length+' steg, '+r.tid+' s)');r.merknad.forEach(m=>console.log('  '+m));for(const[s,m]of Object.entries(r.sider))console.log('  ['+s+'] '+(m.rull?'RULLAR '+m.rull+' · ':'')+'små trykk: '+m.små+(m.små?' ('+m.småliste.slice(0,3).join(', ')+')':'')+' · minste skrift '+m.minSkrift+' px «'+m.minTekst+'»'+(m.minSkrift<r.skrift?' (UNDER '+r.skrift+')':'')+' · '+m.ord+' ord'+(r.ordGrense&&m.ord>r.ordGrense&&s==='heim'?' (OVER '+r.ordGrense+')':'')+(r.roleg&&m.anim?' · '+m.anim+' ANIMASJONAR':''));if(r.feil.length)console.log('  feil i konsollen: '+[...new Set(r.feil)].slice(0,3).join(' | '))}
 await b.close();await N.close()})().catch(e=>{console.log('STOPP',e.message.slice(0,500));process.exit(1)});
