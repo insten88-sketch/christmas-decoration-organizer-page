@@ -7,7 +7,8 @@ const lagre=()=>{try{localStorage.setItem(LAGER,JSON.stringify(inn))}catch{}};
 if(!inn.id){inn.id=crypto.randomUUID?.()||'';lagre()}
 // Modellkode → navn. Landbokstaven bak koden (SM-S942B, SM-S942U …) spiller ingen rolle.
 const MODELL=[[/^SM-S942/,'Samsung Galaxy S26'],[/^SM-S947/,'Samsung Galaxy S26+'],[/^SM-S948/,'Samsung Galaxy S26 Ultra'],[/^SM-S931/,'Samsung Galaxy S25'],[/^SM-S936/,'Samsung Galaxy S25+'],[/^SM-S938/,'Samsung Galaxy S25 Ultra'],[/^SM-S921/,'Samsung Galaxy S24'],[/^SM-S926/,'Samsung Galaxy S24+'],[/^SM-S928/,'Samsung Galaxy S24 Ultra'],[/^SM-[XTP]\d/,'Samsung Galaxy Tab'],[/^SM-/,'Samsung Galaxy'],
- [/^(Lenovo )?TB370/,'Lenovo Tab P12'],[/^(Lenovo )?TB330/,'Lenovo Tab M11'],[/^(Lenovo )?TB336/,'Lenovo Idea Tab'],[/^(Lenovo )?TB361/,'Lenovo Idea Tab Plus'],[/^(Lenovo )?TB373/,'Lenovo Idea Tab Pro'],[/^(Lenovo|TB[\d-])/,'Lenovo-nettbrett'],[/^Pixel/,m=>'Google '+m]];
+ [/^(Lenovo )?TB370/,'Lenovo Tab P12'],[/^(Lenovo )?TB330/,'Lenovo Tab M11'],[/^(Lenovo )?TB336/,'Lenovo Idea Tab'],[/^(Lenovo )?TB361/,'Lenovo Idea Tab Plus'],[/^(Lenovo )?TB373/,'Lenovo Idea Tab Pro'],[/^(Lenovo|TB[\d-])/,'Lenovo-nettbrett'],[/^Pixel/,m=>'Google '+m],
+ [/^(CPH2449|CPH2447|CPH2451|PHB110)/,'OnePlus 11'],[/^OnePlus/i,m=>m.replace(/^oneplus/i,'OnePlus')]];
 const modellNavn=m=>{const x=MODELL.find(([r])=>r.test(m));return x?(typeof x[1]==='function'?x[1](m):x[1]):m||''};
 const NETT=b=>/SamsungBrowser/.test(b)?'Samsung Internet':/Edg/.test(b)?'Edge':/OPR/.test(b)?'Opera':/Firefox|FxiOS/.test(b)?'Firefox':/Chrome|CriOS/.test(b)?'Chrome':/Safari/.test(b)?'Safari':'';
 const mq=q=>matchMedia(q).matches,kortside=()=>Math.min(screen.width,screen.height);

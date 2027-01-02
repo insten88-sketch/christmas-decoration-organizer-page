@@ -3,6 +3,24 @@
 Hver testrunde får en dato. Funn står under profilen de gjelder. **Status:** ✅ løst · 🔧 rettet i denne runden · ⏳ åpent · 💬 trenger beslutning.
 Alvor: **H** høy (stopper oppgaven) · **M** middels (tungvint) · **L** lav (pussig/kosmetisk).
 
+## Runde 27 – 2027-01-01 (Tre faner, enheter i Profil og verktøylinje for huset – bare nettversjonen)
+Versjon: Min konto har fanene Profil, Min nisse og Nissehuset. Enhetene står som én linje under mobilnummeret. Verktøyene for huset vises først når eieren trykker Rediger, og da til høyre for huset.
+
+| Test | Resultat |
+|---|---|
+| `npm test` | 570 ok · 0 feil |
+| Brukertest, ny meny | 31 oppgaver ok · 0 ✗ |
+
+### Funn
+- 🔧 **H (prosjekteier, OnePlus 11):** Valgene for huset sto under huset, så man så ikke hva som endret seg. Nå blir huset stående til venstre mens verktøyene ruller ned til høyre, også på mobil.
+- 🔧 **M (prosjekteier):** Fire faner var for mange. Enheter er slått sammen med Profil og forenklet.
+- ✅ **Mamma:** La inn mobilnummeret, ga mobilen eget navn og byttet lys på huset mens hun så det.
+- ✅ **Pappa:** Fant «Navn og adresse» i verktøylinja, og adressen kom av seg selv.
+- 🔧 **M (visuell sjekk, nettbrett på tvers):** Nissene foran huset gjorde at huset rullet bort. De skjules mens man redigerer.
+- 🔧 **M (visuell sjekk, 150 og 175 % tekst):** Enhetslinjen og fanenavnene ble for trange. Med så stor tekst på mobil legger verktøyene seg under huset, men huset blir stående øverst.
+- 💬 **L:** Andre enheter kan ikke lenger legges til for hånd. De dukker opp når man åpner kontoen på dem.
+- ⏳ **L:** OnePlus 11 gjenkjennes på modellkoden i Chrome. Prøvd med etterlignet nettleser, ikke på en ekte telefon.
+
 ## Runde 26 – 2027-01-01 (Kontoen, enhetene, Min nisse og universet – bare nettversjonen)
 Versjon: Kontoen har fire faner: Mitt hjem, Min nisse, Enheter og Konto. Nissen står stort på en valgfri bakgrunn, hver karakter har sin egen side, og universet er samlet på én side.
 

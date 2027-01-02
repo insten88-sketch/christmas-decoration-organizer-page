@@ -69,7 +69,7 @@
 .o-merk .ko-ik,.f>span .ko-ik{color:var(--ink)}
 .hj-rad b .ko-ik{width:18px;height:18px;margin-right:5px}
 .hj-rad.na{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:start;padding:12px}
-.hj-rad.na>.hj-scene,.hj-rad.na>.hj-skjema,.hj-rad.na>#ko-husvalg,.hj-rad.na>.hj-velg,.hj-rad.na>.kode,.hj-rad.na>.hj-del{grid-column:1/-1;margin-top:0}
+.hj-rad.na>.hj-flate,.hj-rad.na>.kode,.hj-rad.na>.hj-del{grid-column:1/-1;margin-top:0}
 .hj-bilde{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 3px 10px #0003}
 .hj-info .namerke{display:inline-block;margin-top:6px;background:#0f1917d9;color:#8ccfb0;padding:2px 10px;border-radius:99px;font-size:14px}
 .hj-forlat{grid-column:1/-1;justify-self:end;font-size:14px;padding:4px 8px}
@@ -89,7 +89,14 @@
 #kikkd{width:min(420px,calc(100% - 32px));margin:auto;border-radius:24px;padding:24px 22px 20px;box-shadow:0 30px 80px #0006}#kikkd[open]{animation:inn2 .45s cubic-bezier(.2,1.1,.4,1)}#kikkd h2{font:400 26px/1.2 var(--ser);margin:0}#kikkd p{margin:10px 0 18px;font-size:17px;line-height:1.45}#kikkd .acts{display:grid;gap:10px;margin:0}#kikkd .acts button{width:100%;min-height:52px;justify-content:center}
 /* Julehus i 3D: uten bakgrunn, snurrer rolig. Velgeren viser alle seks. */
 .hj-bilde.hj-3d{box-shadow:none;border-radius:0;aspect-ratio:4/3;width:100%;height:auto}
-.hj-velg,.hj-red{display:flex;align-items:center;justify-content:center;gap:4px;font-size:15px;padding:6px 12px}.hj-velg{width:100%}
+.hj-red{display:flex;align-items:center;justify-content:center;gap:4px;font-size:15px;padding:6px 12px}
+/* Redigering: huset til venstre, verktøylinja som rullegardin til høyre. Huset blir stående mens arket ruller, så endringene synes med en gang. Brytes først når teksten er svært stor. */
+.hj-rad.red>.hj-flate{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}.red .hj-scene{flex:1.3 1 124px;min-width:0;position:sticky;top:0;z-index:2;background:var(--soft);border-radius:16px}
+.hj-verkt{flex:1 1 124px;min-width:0;max-width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.hj-verkt[hidden]{display:none}
+.vk{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:6px 10px;text-align:left;font-size:15px;line-height:1.2}.vk[hidden]{display:none}.vk .ko-ik{margin:0}.vk span{flex:1;min-width:0;overflow-wrap:anywhere}.vk::after{content:"";flex:none;width:7px;height:7px;margin:0 3px 3px 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.vk[aria-expanded=true]{background:var(--nisseL);border-color:var(--nisse)}.vk[aria-expanded=true]::after{transform:rotate(225deg);margin:3px 3px 0 0}
+.hj-ark{min-width:0;padding:10px;border-radius:14px;background:var(--panel);animation:fane .2s ease-out}.rolig .hj-ark{animation:none}#konto .hj-ark .pf-hint{margin:0 0 8px;font-size:14px;line-height:1.35}.hj-ark .kj label{display:flex;margin:0 0 6px}.hj-ark .kj span{width:100%;padding:0 12px;font-size:15px;line-height:1.2}.hj-ark .ks-bryt{flex-wrap:wrap;gap:4px 8px}.hj-ark .ks-bryt span{flex:1 1 84px;min-width:0}.hj-ark button{max-width:100%}#hi-kode{width:100%}
+.red .hj-tun{display:none}
+@media(max-width:767px){.hj-rad.na.red{padding:10px 8px}}
 /* Alle i huset: frilagte nisser samlet i snøen foran huset. Snøen er lys også i nattmodus, så navnene er alltid mørke. */
 .hj-info{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px}.hj-info b{font-size:19px;line-height:1.25;overflow-wrap:anywhere}#konto .hj-rad .hj-adr{font-size:16px;color:var(--ink);margin-top:0;overflow-wrap:anywhere}.hj-rad.na>.hj-adr{grid-column:1/-1;margin-top:-8px!important}
 .hj-scene{--hb:440px;position:relative;isolation:isolate}#husstor .hj-scene{--hb:100%}.hj-scene .hj-stor{max-width:440px;margin:0 auto}
@@ -107,26 +114,24 @@
 .nv-boble.hf-boble{max-width:min(86%,290px);width:max-content}.nv-boble.hf-boble::after{left:var(--pil,50%)}
 .hf-sma{display:flex;flex-wrap:wrap;align-items:center;margin-top:5px}.hf-sma:empty{display:none}.hf-sma>*{margin-left:-7px}.hf-sma>:first-child{margin-left:0}.hf-sma>span:last-child{margin:0 0 0 8px;white-space:nowrap;font-size:14px;color:var(--mut)}.hf-sma .nisse-fig{box-shadow:0 0 0 2px var(--soft)}
 /* Adressen fra posisjonen, og skjemaet for å redigere huset */
-.hj-skjema{background:var(--panel);border-radius:14px;padding:12px}.hj-skjema:focus{outline:none}.hj-skjema .f{display:block;margin-bottom:10px}.hj-skjema input{width:100%}
-#konto .hj-skjema .acts{margin:14px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.hj-skjema .acts button{min-height:48px}
+.hj-skjema:focus{outline:none}.hj-skjema .f{display:block;margin-bottom:10px}.hj-skjema input{width:100%}
+#konto .hj-skjema .acts{margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr));gap:8px}.hj-skjema .acts button{min-height:48px;min-width:0}
 .adr{margin:8px 0 4px}.adr:empty{display:none}#konto .adr .adr-finn{width:100%;min-height:46px;margin:0}.adr-finn .ko-ik{margin:0}.adr-finn[aria-busy=true]{opacity:.65}
 #konto .adr .adr-sv{margin:8px 2px 0;font-weight:600;font-size:15px;line-height:1.35}.adr .adr-sv:empty{display:none}
 .adr-valg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.adr-valg[hidden]{display:none}#konto .adr-valg button{width:auto;min-height:44px;margin:0;padding:6px 14px;border-radius:999px;font-size:15px}.adr-valg [aria-pressed=true]{background:var(--nisseL);border-color:var(--nisse);color:var(--nisseM)}[data-t=natt] .adr-valg [aria-pressed=true]{color:var(--nisse)}
 .adr>small{display:block;margin:8px 2px 0;color:var(--mut);font-size:13.5px;line-height:1.35}
 #ko-feil:not(:empty){position:sticky;bottom:0;z-index:5;margin:12px -4px 0;padding:10px 12px;border-radius:12px;background:var(--panel);box-shadow:0 0 0 1px var(--line),0 6px 20px #0003}
 #hs-adr{margin:-4px 0 6px;color:var(--mut);font-size:16px}#husstor{max-height:calc(100svh - 24px);overflow:auto}
-#ko-husvalg{background:var(--panel);border-radius:14px;padding:10px}
-#hv-liste{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#hv-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,96px),1fr));gap:6px}
 .hv-knapp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 4px 6px;border-radius:12px;background:transparent;border:2px solid transparent}
 .hv-knapp canvas{width:100%;height:auto;aspect-ratio:4/3}
 .hv-knapp small{font-size:13.5px;line-height:1.2;text-align:center}
 .hv-knapp.valgt{border-color:var(--nisse);background:var(--soft)}
 .hv-knapp:focus-visible{outline:3px solid var(--nisse);outline-offset:2px}
-@media (max-width:420px){#hv-liste{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hv-merk{display:block;margin-top:6px;color:var(--mut);font-size:13.5px}
 /* Nisseambassadørene: runde bilder med lys bakgrunn, tynn kant så sirkelen synes på lys flate */
 img.nisse-fig{border-radius:50%;box-shadow:0 0 0 1px #0f19171f;-webkit-user-drag:none}#b-konto img.nisse-fig{width:30px;height:30px}
-/* Nissehuset med faner: Nissen min, Hjemmet og Konto */
+/* Min konto med faner: Profil, Min nisse og Nissehuset */
 .ko-x{position:absolute;top:10px;right:10px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:26px;line-height:1;background:transparent;border:0;color:var(--mut)}.ko-x:hover{background:var(--soft);color:var(--ink)}
 #konto .ko-topp{padding-right:40px}#ko-h:focus{outline:none}#ko-h:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
 .ko-gjest{background:var(--nisseL);border:1px dashed var(--nisse);border-radius:14px;padding:12px 14px;margin:4px 0 14px;color:var(--nisseM)}[data-t=natt] .ko-gjest{color:var(--nisse)}
@@ -134,7 +139,7 @@ img.nisse-fig{border-radius:50%;box-shadow:0 0 0 1px #0f19171f;-webkit-user-drag
 #ko-oppgr-boks{margin-top:12px;color:var(--ink)}#ko-oppgr-boks small{display:block;margin-top:8px;color:var(--mut);font-size:13px}
 #ko-oppgr-med button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;margin-bottom:10px}#ko-oppgr-med svg{width:20px;height:20px}
 #ko-oppgr-f .f{display:block}#ko-oppgr-f input{width:100%}#ko-oppgr-f .go{width:100%;margin-top:8px;min-height:46px}
-.ko-faner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;margin:4px 0 0;background:var(--soft);border-radius:18px}
+.ko-faner{display:grid;grid-template-columns:repeat(3,minmax(min-content,1fr));gap:4px;padding:4px;margin:4px 0 0;background:var(--soft);border-radius:18px}
 .ko-faner [role=tab]{display:grid;justify-items:center;gap:3px;min-height:54px;padding:6px 2px;border:0;border-radius:14px;background:transparent;color:var(--ink);font-weight:600;font-size:13.5px;line-height:1.15}.ko-faner .ko-ik{margin:0;width:22px;height:22px}
 .ko-faner [role=tab][aria-selected=true]{background:var(--panel);box-shadow:inset 0 -3px 0 var(--nisse),0 1px 3px #0002;color:var(--nisse);font-weight:700}
 .ko-fane{animation:fane .2s ease-out}@keyframes fane{from{opacity:0;transform:translateY(4px)}}.rolig .ko-fane{animation:none}
@@ -212,14 +217,13 @@ img.nisse-fig{border-radius:50%;box-shadow:0 0 0 1px #0f19171f;-webkit-user-drag
 @media(min-width:560px){.ko-gjest{display:grid;grid-template-columns:1fr auto;gap:0 14px;align-items:center}#konto .ko-gjest p{margin:0}.ko-gjest .go{width:auto}#ko-oppgr-boks{grid-column:1/-1}}
 /* Seksjoner, brytere og skjemaer i kontoen */
 .ks{margin:0 0 14px;padding:14px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--soft) 55%,var(--panel))}#konto .ks .pf-hint{margin:2px 0 10px;font-size:14.5px;line-height:1.4}
-.ks .pf-hint .ko-ik{width:17px;height:17px;margin-right:5px}.ks .f{margin-bottom:10px}.ks .kj{min-width:0}.ks-to{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:0 12px}#konto .ks-epost{margin:2px 0 14px}#kt-lagre{min-width:130px}
-.ks-bryt,.hi-kode{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;padding:8px 0;border-top:1px solid var(--line);font-weight:600;cursor:pointer}.ks .kj+.ks-bryt{margin-top:8px}.ks-bryt small,.hi-kode small{display:block;font-weight:400;font-size:14px;color:var(--mut)}.hi-kode{cursor:default}.hi-kode button{flex:none}
+.ks .pf-hint .ko-ik{width:17px;height:17px;margin-right:5px}.ks .f{margin-bottom:10px}.ks .kj{min-width:0}.ks-to{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(210px,40%)),1fr));gap:0 12px}#konto .ks-epost{margin:2px 0 14px}#kt-lagre{min-width:130px}
+.ks-bryt{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;padding:8px 0;border-top:1px solid var(--line);font-weight:600;cursor:pointer}.ks .kj+.ks-bryt{margin-top:8px}.ks-bryt small{display:block;font-weight:400;font-size:14px;color:var(--mut)}
 .ks-bryt input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:52px;min-width:52px;height:30px;min-height:0;padding:0;margin:0;border-radius:99px;border:2px solid var(--mut);background:var(--panel);cursor:pointer}.ks-bryt input::before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--mut);transition:transform .2s}.ks-bryt input:checked{background:var(--ok);border-color:var(--ok)}.ks-bryt input:checked::before{transform:translateX(22px);background:var(--bg)}.ks-bryt:has(:disabled),.ks .kj:disabled{opacity:.6}
 #konto #kp-konto .acts{margin:0}
-@media(min-width:900px){#kp-enhet:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}#kp-enhet .ko-app{grid-column:1/-1}}
-.en-kort{display:flex;align-items:center;gap:14px;margin:8px 0 12px;padding:12px;border-radius:14px;background:var(--panel)}.en-kort .ko-ik{width:44px;height:44px;margin:0;stroke-width:1.5}.en-kort b{font-size:18px;overflow-wrap:anywhere}.en-kort small,.en-liste small{display:block;color:var(--mut);font-size:14px;line-height:1.35}
+#kt-person .ko-ik{flex:none}#en-denne{margin-top:2px}#en-valg{padding:2px 2px 6px}#kt-bunn{margin-top:14px}
+.en-kort{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:4px 0 6px;padding:8px 8px 8px 12px;border-radius:14px;background:var(--panel)}.en-kort>div{flex:1 1 105px;min-width:0}.en-kort button{margin-left:auto}.en-kort .ko-ik{width:26px;height:26px;margin:0}.en-kort b{overflow-wrap:anywhere}.en-kort small,.en-liste small{display:block;color:var(--mut);font-size:14px;line-height:1.35}
 .en-liste{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}.en-liste li{display:flex;align-items:center;gap:10px;padding:8px 6px 8px 12px;border-radius:12px;background:var(--panel)}.en-liste li>.ko-ik{width:26px;height:26px;margin:0}.en-liste li>span{flex:1;min-width:0;overflow-wrap:anywhere}
-.en-ny{display:grid;gap:0 10px;grid-template-columns:minmax(0,1fr) 128px}.en-ny button{grid-column:1/-1}
 /* ---- Scenene bak nissene */
 .scene{background:#dbe7f1 url(../img/scener/sno.svg) 50% 100%/cover}.scene[data-bg=stove]{background-color:#c98a55;background-image:url(../img/scener/stove.svg)}.scene[data-bg=natt]{background-color:#12233f;background-image:url(../img/scener/natt.svg)}.scene[data-bg=loft]{background-color:#4f3324;background-image:url(../img/scener/loft.svg)}
 .nk-lag img{display:block;width:100%;height:auto}
@@ -276,7 +280,7 @@ img.nisse-fig{border-radius:50%;box-shadow:0 0 0 1px #0f19171f;-webkit-user-drag
 @media(max-width:900px){.un-fam{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.un-topp{grid-template-columns:1fr;padding-top:48px}.un-topp>div{padding-bottom:0}.un-topp>img{width:200px}.un-to,.un-verdi,.un-nye{grid-template-columns:1fr}.un-tommy{grid-template-columns:100px 1fr;gap:16px;align-items:start}}
 @media(max-width:640px){.un-fam{grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr))}} /* teller også med forstørret tekst */
-/* ---- Visning per enhet: bredde, trykkflater og tetthet. Valgene står i Min konto › Enheter. */
+/* ---- Visning per enhet: bredde, trykkflater og tetthet. Valgene står i Min konto › Profil. */
 [data-enhet=nettbrett] .w:not(.smal),[data-enhet=pc] .w:not(.smal){max-width:1120px}[data-enhet=nettbrett] .w.smal{max-width:860px}[data-enhet=mobil] .w{max-width:640px}
 [data-enhet=nettbrett] button,[data-enhet=nettbrett] input:not([type=checkbox],[type=radio]),[data-enhet=nettbrett] select{min-height:48px}
 [data-enhet=nettbrett] .album{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}[data-enhet=pc] .album{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}[data-enhet=mobil] .album{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
