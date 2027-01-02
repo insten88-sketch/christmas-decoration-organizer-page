@@ -197,6 +197,7 @@ Prosjekteier valgte tre gratis tiltak (A, B og C):
   - adventslysestake: fire levende lys
   - julestjerne: ikke planten
   - englespill, julekurv og julenek
+  - Utvidet 2027-01-02 til 53 ord, etter en gjennomgang av ekte julepynt i stue og kjøkken. De 23 nye er blant annet engel, telysholder, figurlys, julegardin, juletreteppe, kakeboks og julehus. Ikke målt ennå: om linsa treffer bedre med de nye ordene.
 - **B. Flervalg ved tvil:** linsa gir opptil tre andre navn når den er usikker, og man velger med ett trykk.
 - **C. Husets ordbok og treffprosent:**
   - Rettede navn lagres i samlingen `ordbok`, med ett dokument per hus (`ordbok/hus`, høyst 40 ord).
