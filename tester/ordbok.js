@@ -7,6 +7,7 @@ await p.click('#nav [data-go=pakk]');await p.waitForTimeout(300);await p.click('
 await ta([T('Lysestake','LYS',{sikker:false,alt:['Adventsstake','Lysbue','Lysestake']}),T('Julekule','TRE')],2);
 const lp=await S(p,()=>window.LP||'');
 ok('linsa får den norske juleordlista med kjennetegn',/- Adventsstake, LYS: elektrisk lysbue med sju lys/.test(lp)&&/- Julestjerne, STJERNE: .*Ikke planten julestjerne/.test(lp)&&/- Englespill, ENGEL/.test(lp));
+ok('juleordlista har 53 ulike ord med gyldig kategori, og skiller ting som ligner',await S(p,()=>JULEORD.length===53&&new Set(JULEORD.map(o=>o[0].toLowerCase())).size===53&&JULEORD.every(o=>o.length===3&&o[1]&&'TRE ENGEL NISSE STJERNE LYS BORD KJØKKEN KRANS STOFF KRYBBE UTE MIKS'.split(' ').includes(o[2])))&&/- Engel, ENGEL: .*Ikke englespill/.test(lp)&&/- Hjertepynt, MIKS: .*Ikke den flettede julekurven/.test(lp)&&/- Julehus, MIKS: .*Ikke pepperkakehus/.test(lp));
 ok('linsa blir bedt om alternativer når den er usikker',/"alternativer": høyst 3 andre navn/.test(lp)&&!/Husets ordbok/.test(lp));
 await p.click('#film .vis');await p.waitForTimeout(250);
 const v=await S(p,()=>[...document.querySelectorAll('.cand')].map(e=>[...e.querySelectorAll('[data-alt]')].map(b=>b.dataset.v+(b.getAttribute('aria-pressed')==='true'?'*':''))));
